@@ -19,4 +19,29 @@ export const IGNORE = {};
 
 // check.mjs stays quiet about these differences: state id -> ['start' | 'end' | 'links'].
 // Use it once you have looked at a difference and decided data/ is right.
-export const ACCEPT = {};
+export const ACCEPT = {
+  // Wikidata's item for the modern country carries a medieval founding date, a later constitution or
+  // the date of a different predecessor; our row shows when it became sovereign in its current line.
+  uk: ['start'], monaco: ['start'], netherlands: ['start'], romania: ['start'], hungary: ['start'], poland2: ['start'],
+  estonia2: ['start'], latvia2: ['start'], georgia2: ['start'], saudi: ['start'], oman: ['start'], ethiopia: ['start'],
+  bhutan: ['start'], syria2: ['start'], kuwait: ['start'], qatar: ['start'], nigeria: ['start'], sierraleone: ['start'],
+  srilanka: ['start'], timor: ['start'], laos: ['start'], malaysia: ['start'], hyderabad: ['start'], cuba: ['start'],
+  domrep: ['start'], colombia: ['start'], venezuela: ['start'], chile: ['start'], barbados: ['start'], stkitts: ['start'],
+  austria2: ['start', 'links'], guatemala: ['start'], honduras: ['start'], nicaragua: ['start'], costarica: ['start'],
+  liberia: ['start'], uruguay: ['start'], guineabissau: ['start'], malifed: ['start'], yemenn: ['start'],
+  // Restored states: Wikidata's item spans the older state too.
+  tuscany: ['start'], parma: ['start', 'end'], modena: ['start', 'end'], mecklenburg: ['start', 'end'], hessekassel: ['start', 'end'],
+  // Our item covers more than Wikidata's (earlier names on the same row).
+  ah: ['start'], korea1: ['start'], etruria: ['start'], serbia1: ['start'], hawaii: ['end'], cisalpine: ['end', 'links'],
+  batavian: ['end'], germany: ['start', 'end', 'links'], gdr: ['links'], fry: ['end'],
+  // We end sovereignty at the protectorate or the loss of independence; Wikidata ends at annexation or abolition.
+  prussia: ['end', 'links'], bavaria: ['end'], wurttemberg: ['end'], baden: ['end'], hesse: ['end'], saxony: ['end'],
+  transvaal1: ['end'], zulu: ['end'], ashanti: ['end'], merina: ['end'], buganda: ['end'], nguyen: ['end'], tahiti: ['end'],
+  mahdist: ['end'],
+  // Our date is the one we chose among several defensible ones (declaration vs recognition, treaty vs effect).
+  greece: ['start'], nejd2: ['start'], sikh: ['start'], ofs: ['start'], armenia2: ['start'], bahrain: ['start'],
+  bosnia: ['start'], djibouti: ['start'], twosicilies: ['end'], krakow: ['end'], ottoman: ['end'], bukhara: ['end'],
+  hejaz: ['end'], congofree: ['end'],
+  // Wikidata succession links we don't draw.
+  hre: ['links'], mughal: ['links'], frca: ['links'], grancol: ['links'],
+};
