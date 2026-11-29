@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World States Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference tool, atlas-precise
+   IDEA a political atlas's chronological chart: every state a coloured strand on true time scale
+   PICTURE the full-height strand chart itself, splitting and merging, with a details column
+   COLOUR white ground, near-black ink, one atlas colour per world region
+   TYPE Overpass 800 for the title, Overpass for everything else
+   LAYOUT top bar (title, search, zoom), region chips, chart + 340px panel; phone: chart over a bottom panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161c);--ink:light-dark(#14202b,#e8edf1);--muted:light-dark(#56616b,#9ba7b1);--line:light-dark(#dfe3e7,#26313b);--soft:light-dark(#f3f5f7,#18212a);--btn:light-dark(#ffffff,#1b252f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Overpass,system-ui,sans-serif;overflow:hidden}
+#app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-weight:800;font-size:clamp(22px,2.6vw,32px);line-height:1.05;letter-spacing:-.02em}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.ttl{flex:1 1 280px}
+.srch{position:relative;flex:1 1 280px;max-width:440px}
+#q{width:100%;height:42px;padding:0 14px;font:16px Overpass,system-ui,sans-serif;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:10px}
+#q:focus{outline:2px solid var(--ink);outline-offset:1px}
+#res{position:absolute;z-index:20;left:0;right:0;top:46px;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.14);max-height:60vh;overflow:auto}
+#res:empty{display:none}
+#res li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:7px;cursor:pointer}
+#res li[aria-selected=true],#res li:hover{background:var(--soft)}
+#res .k{color:var(--muted);font-size:13px;white-space:nowrap}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grp{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:9px;min-height:38px;min-width:38px;padding:0 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+button:active{transform:translateY(1px)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line);align-items:center}
+.chips button{flex:none;min-height:32px;font-size:13px;display:flex;align-items:center;gap:6px;border-radius:16px}
+.chips i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chips .help{flex:none;color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap;padding-left:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#stage{position:relative;min-height:0;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#tip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:7px;font-size:13px;line-height:1.35;max-width:260px;display:none}
+aside{border-left:1px solid var(--line);overflow:auto;padding:16px 18px 28px}
+aside h2{font-weight:800;font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 6px}
+aside h3{font-size:13px;color:var(--muted);font-weight:600;margin:18px 0 6px}
+aside p{margin:6px 0}
+.meta{color:var(--muted);font-size:14px}
+.lim{display:inline-block;font-size:12px;border:1px dashed var(--muted);border-radius:5px;padding:0 6px;margin-left:4px}
+.lnk{display:flex;flex-wrap:wrap;gap:6px}
+.lnk button{min-height:32px;font-size:14px;border-radius:16px;display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.lnk i{width:9px;height:9px;border-radius:50%}
+ol.ev{list-style:none;margin:0;padding:0}
+ol.ev li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px;padding:6px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:4px}
+ol.ev li:hover{background:var(--soft)}
+ol.ev .d{color:var(--muted);font-size:13px;white-space:nowrap;padding-top:1px}
+ol.ev .auto{color:var(--muted)}
+.dec{font-weight:800;font-size:15px;margin:16px 0 2px}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+#ptog{display:none}
+@media(max-width:820px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ aside{border-left:0;border-top:1px solid var(--line);max-height:36vh;padding:10px 16px 20px}
+ aside.min{max-height:46px;overflow:hidden}
+ #ptog{display:block;position:absolute;right:10px;bottom:10px;z-index:6;min-height:36px;font-size:13px}
+ .chips .help{display:none}
+ .grp span{display:none}
+}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="ttl"><h1>World States Timeline</h1><p class="sub" id="sub">Sovereign states since 1900: splits, mergers and renames</p></div>
+ <div class="srch"><input id="q" type="search" placeholder="Search a state or event, e.g. Velvet Divorce" autocomplete="off" aria-label="Search states and events"><ul id="res" role="listbox"></ul></div>
+ <div class="ctl">
+  <div class="grp"><span>Years</span><button id="zx-" aria-label="Zoom out years">−</button><button id="zx+" aria-label="Zoom in years">+</button></div>
+  <div class="grp"><span>Rows</span><button id="zy-" aria-label="Shrink rows">−</button><button id="zy+" aria-label="Grow rows">+</button></div>
+  <button id="fit">Show all</button>
+ </div>
+</header>
+<nav class="chips" id="chips" aria-label="Jump to region"></nav>
+<main>
+ <div id="stage"><canvas id="cv"></canvas><div id="tip"></div><button id="ptog">Details</button></div>
+ <aside id="panel"></aside>
+</main>
+</div>
