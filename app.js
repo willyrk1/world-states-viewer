@@ -1,279 +1,564 @@
+// World States Timeline viewer. Reads REGIONS, DATA, EVENTS (data/*.js) and DISPLAY (display.js).
+// Sections: helpers · model · layout · connectors & boxes · events · view · drawing · hit testing ·
+//           navigation · details panel · search · interaction · boot.
 {
-const T0=1900, now=new Date(), NOW=now.getFullYear()+(now.getMonth()*30.44+now.getDate()-1)/365.25;
-const AX=30, HH=28;
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const D=s=>{if(!s)return null;const [y,m=1,d=1]=String(s).split('-').map(Number);return y+((m-1)*30.44+(d-1))/365.25};
-const fmtD=s=>{if(!s)return '';const p=String(s).split('-').map(Number);return p.length===3?`${p[2]} ${MON[p[1]-1]} ${p[0]}`:p.length===2?`${MON[p[1]-1]} ${p[0]}`:String(p[0])};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL={light:{eu:'#2563c9',ca:'#9a5b22',me:'#c27410',af:'#1f8f50',sa:'#d13b30',ea:'#b02a78',se:'#12878d',am:'#6447c0'},
- dark:{eu:'#6ea2ff',ca:'#d99a5c',me:'#f0a640',af:'#5cc985',sa:'#ff7a6e',ea:'#ee6fb0',se:'#4fd0d4',am:'#a28cff'}};
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const CFG = DISPLAY;
+const T0 = CFG.startYear;
+const now = new Date();
+const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
+const AX = CFG.axisHeight, HH = CFG.headerHeight;
+
+// ---------- helpers ----------
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 'YYYY[-MM[-DD]]' -> fractional year
+const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
+const fmtD = s => {
+  if (!s) return '';
+  const p = String(s).split('-').map(Number);
+  return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${p[0]}` : p.length === 2 ? `${MON[p[1] - 1]} ${p[0]}` : String(p[0]);
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const OV = id => CFG.states[id] || {};   // per-state display overrides
+const FONT = 'Overpass, system-ui, sans-serif';
+
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 let pal, col;
-function theme(){const s=getComputedStyle(document.body);pal={bg:s.getPropertyValue('--bg').trim(),ink:s.getPropertyValue('--ink').trim(),muted:s.getPropertyValue('--muted').trim()};
- const dk=isDark();pal.bg=dk?'#10161c':'#ffffff';pal.ink=dk?'#e8edf1':'#14202b';pal.muted=dk?'#9ba7b1':'#56616b';pal.grid=dk?'rgba(232,237,241,.07)':'rgba(20,32,43,.07)';pal.war=dk?'rgba(232,237,241,.05)':'rgba(20,32,43,.045)';pal.hl=dk?'rgba(232,237,241,.10)':'rgba(20,32,43,.08)';col=COL[dk?'dark':'light'];}
+function theme() {
+  const dk = isDark();
+  pal = {
+    bg: dk ? '#10161c' : '#ffffff', ink: dk ? '#e8edf1' : '#14202b', muted: dk ? '#9ba7b1' : '#56616b',
+    grid: dk ? 'rgba(232,237,241,.07)' : 'rgba(20,32,43,.07)',
+    band: dk ? 'rgba(232,237,241,.05)' : 'rgba(20,32,43,.045)',
+    hl: dk ? 'rgba(232,237,241,.10)' : 'rgba(20,32,43,.08)',
+  };
+  col = CFG.colors[dk ? 'dark' : 'light'];
+}
+const colorOf = x => OV(x.id).color || col[x.reg];
 
 // ---------- model ----------
-const ENT={}, L=[];
-for(const reg of REGIONS)for(const r of DATA[reg.id]){const [id,name,s,e,o={}]=r;
- const x={id,name,reg:reg.id,s,e,a:s?D(s):T0,b:e?D(e):null,pre:!s,f:o.f||[],t:o.t||[],r:o.r,lim:!!o.lim,note:o.note||'',aka:o.aka||'',nm:o.n};
- ENT[id]=x;L.push(x);}
-const end=x=>x.b??NOW;
-for(const x of L){const ns=x.nm||[[x.s,x.name]];x.seg=ns.map((n,i)=>({a:i===0?x.a:D(n[0]),n:n[1]}));x.seg.forEach((g,i)=>g.b=i<x.seg.length-1?x.seg[i+1].a:end(x));}
-const nameAt=(x,t)=>{for(const g of x.seg)if(t<g.b)return g.n;return x.seg[x.seg.length-1].n};
-const ck=x=>x.r?ck(ENT[x.r]):x.id;
-const CH={};
-for(const x of L){x.ck=ck(x);(CH[x.ck]??={key:x.ck,reg:ENT[x.ck].reg,ents:[]}).ents.push(x);}
-for(const c of Object.values(CH)){c.ents.sort((p,q)=>p.a-q.a);c.a=c.ents[0].a;const p=c.ents[0].f.map(i=>ENT[i]).find(e=>e.ck!==c.key)||c.ents.flatMap(e=>e.t).map(i=>ENT[i]).find(e=>e.ck!==c.key);c.par=p&&p.reg===c.reg?p.ck:null;c.kids=[];}
-for(const c of Object.values(CH))if(c.par)CH[c.par].kids.push(c);
-const KIDS={}, INTO={};
-for(const x of L){for(const p of x.f)(KIDS[p]??=[]).push(x);for(const q of x.t)(INTO[q]??=[]).push(x);}
-// connectors (deduped)
-const CON=[];{const seen=new Set();
- for(const x of L){for(const p of x.f){if(ENT[p].ck===x.ck)continue;const k=p+'>'+x.id;if(!seen.has(k)){seen.add(k);CON.push({from:p,to:x.id,t:x.a,kind:'split'})}}
-  for(const q of x.t){if(ENT[q].ck===x.ck)continue;const k=x.id+'>'+q;if(!seen.has(k)){seen.add(k);CON.push({from:x.id,to:q,t:end(x),kind:'merge'})}}}}
-// row order, with a local "parent box" row per region for parents that spawned 3+ states there
-const crossFrom=e=>e.f.filter(p=>ENT[p].reg!==e.reg), crossTo=e=>e.t.filter(p=>ENT[p].reg!==e.reg);
-const gkey=c=>{for(const e of c.ents){const g=crossFrom(e)[0]||crossTo(e)[0];if(g)return g}return null};
-const link=(par,kid)=>{let m=-1;for(const e of kid.ents)for(const i of [...e.f,...e.t]){const j=par.ents.indexOf(ENT[i]);if(j>m)m=j}return m};
-const ORDER=[];let nH=0,nR=0;const PROX={};
-for(const reg of REGIONS){ORDER.push({k:'h',reg:reg.id,hb:nH,rb:nR});nH++;
- const roots=Object.values(CH).filter(c=>c.reg===reg.id&&!c.par);
- const byG={};for(const c of roots){const g=gkey(c);if(g)(byG[g]??=[]).push(c)}
- const blocks=[];const used=new Set();
- for(const [g,cs] of Object.entries(byG))if(cs.length>=3){cs.forEach(c=>used.add(c));blocks.push({g,cs:cs.sort((p,q)=>p.a-q.a||ENT[p.key].name.localeCompare(ENT[q.key].name)),a:Math.min(...cs.map(c=>c.a)),n:ENT[g].name});}
- for(const c of roots)if(!used.has(c))blocks.push({cs:[c],a:c.a,n:ENT[c.key].name});
- blocks.sort((p,q)=>p.a-q.a||(p.g?-1:0)-(q.g?-1:0)||p.n.localeCompare(q.n));
- const dfs=c=>{const it={k:'r',c,reg:reg.id,hb:nH,rb:nR};c.it=it;ORDER.push(it);nR++;c.kids.sort((p,q)=>link(c,q)-link(c,p)||p.a-q.a).forEach(dfs)};
- for(const b of blocks){if(b.g){const px={k:'p',of:b.g,reg:reg.id,hb:nH,r0:nR,mem:[],a:Infinity,b:-Infinity};ORDER.push(px);PROX[reg.id+'|'+b.g]=px;
-   b.cs.forEach(c=>c.ents.forEach(e=>{e.gp=px;px.mem.push(e.id)}));b.cs.forEach(dfs);px.r1=nR;}
-  else b.cs.forEach(dfs);}}
-// route connectors to a local parent box where one exists; others that are long become text tags
-const FAR=12;for(const x of L){x.farFrom=[];x.farTo=[];}
-for(const o of ORDER)if(o.k==='p'){o.mem=[];o.mg=[];}
-const markLong=c=>{const A=ENT[c.from],B=ENT[c.to],ia=CH[A.ck].it,ib=CH[B.ck].it;c.long=ia.reg!==ib.reg||Math.abs(ia.rb-ib.rb)>FAR;
- if(c.long){if(c.kind==='split')B.farFrom.push(c.from);else A.farTo.push(c.to);}};
-for(const c of CON){const A=ENT[c.from],B=ENT[c.to],near=c.kind==='split'?B:A,farId=c.kind==='split'?c.from:c.to;
- if(near.gp&&near.gp.of===farId&&ENT[farId].reg!==near.reg){const px=near.gp;
-  if(c.kind==='split'){c.via=px;c.long=false;px.a=Math.min(px.a,c.t);px.b=Math.max(px.b,c.t);px.mem.push(near.id);}else px.mg.push(c);continue;}
- markLong(c);}
-// incoming boxes: absorptions into the same parent within 5 years of each other share one box on the right
-const INB=[];
-for(const px of ORDER.filter(o=>o.k==='p')){const ms=px.mg.sort((p,q)=>p.t-q.t);let cl=[];
- const flush=()=>{if(cl.length>=2){const rows=cl.map(c=>CH[ENT[c.from].ck].it.rb);const q={k:'q',of:px.of,reg:px.reg,hb:px.hb,rmin:Math.min(...rows),rmax:Math.max(...rows),a:Math.min(...cl.map(c=>c.t)),b:Math.max(...cl.map(c=>c.t)),mem:cl.map(c=>c.from)};
-   cl.forEach(c=>{c.via=q;c.long=false});INB.push(q);}else cl.forEach(markLong);cl=[];};
- for(const c of ms){if(cl.length&&c.t-cl[cl.length-1].t>5)flush();cl.push(c);}flush();}
-const PXL=[...ORDER.filter(o=>o.k==='p'&&o.mem.length),...INB];
-const tagNames=(ids,t)=>[...new Set(ids.map(i=>nameAt(ENT[i],t)))].join(', ');
-// events
-const EV=EVENTS.map(e=>({...e,ta:D(e.a),tb:D(e.b||e.a),kind:'event'}));
-const EVI=Object.fromEntries(EV.map(e=>[e.id,e]));
-const REN=[];for(const x of L)x.seg.forEach((g,i)=>{if(i>0)REN.push({id:'r-'+x.id+'-'+i,n:`${x.seg[i-1].n} renamed ${g.n}`,a:(x.nm[i][0]),ta:g.a,tb:g.a,ids:[x.id],kind:'rename'})});
-const EVALL=[...EV,...REN];const EVA=Object.fromEntries(EVALL.map(e=>[e.id,e]));
-document.getElementById('sub').textContent=`${L.length} sovereign states and ${EV.length} key events since 1900: splits, mergers and renames. Dashed lines have limited recognition.`;
+// ENT: id -> state; L: all states. Each state: a/b = start/end as fractional years (b null = today),
+// pre = existed before T0, f/t = came from / went into, r = continues the row of, seg = name segments.
+const ENT = {}, L = [];
+{
+  const hidden = id => OV(id).hide;
+  const raw = [];
+  for (const reg of REGIONS) for (const r of DATA[reg.id] || []) if (!hidden(r[0])) raw.push([reg.id, r]);
+  const known = new Set(raw.map(([, r]) => r[0]));
+  const keep = (ids, who) => (ids || []).filter(i => known.has(i) || (hidden(i) ? false : (console.warn(`${who}: unknown id '${i}'`), false)));
+  for (const [reg, [id, name, s, e, o = {}]] of raw) {
+    const x = {
+      id, name, reg, s, e, a: s ? Math.max(D(s), T0) : T0, b: e ? D(e) : null, pre: !s || D(s) < T0,
+      f: keep(o.f, id), t: keep(o.t, id), r: o.r && known.has(o.r) ? o.r : undefined,
+      lim: !!o.lim, note: o.note || '', aka: o.aka || '', nm: o.n, q: o.q,
+    };
+    ENT[id] = x; L.push(x);
+  }
+}
+const end = x => x.b ?? NOW;
+for (const x of L) {
+  const ns = x.nm || [[x.s, x.name]];
+  x.seg = ns.map((n, i) => ({ a: i === 0 ? x.a : Math.max(D(n[0]), T0), n: n[1] }));
+  x.seg.forEach((g, i) => g.b = i < x.seg.length - 1 ? x.seg[i + 1].a : end(x));
+  // drop name segments that ended before the chart starts
+  while (x.seg.length > 1 && x.seg[1].a <= T0) { x.seg.shift(); x.nm = x.nm.slice(1); }
+}
+const nameAt = (x, t) => { for (const g of x.seg) if (t < g.b) return g.n; return x.seg[x.seg.length - 1].n; };
+
+// Chains: states sharing a row (via r). Keyed by the first state's id.
+const chainKey = x => x.r ? chainKey(ENT[x.r]) : x.id;
+const CH = {};
+for (const x of L) { x.ck = chainKey(x); (CH[x.ck] ??= { key: x.ck, reg: ENT[x.ck].reg, ents: [] }).ents.push(x); }
+for (const c of Object.values(CH)) {
+  c.ents.sort((p, q) => p.a - q.a);
+  c.a = c.ents[0].a;
+  // parent chain: where its first state came from, else what any of its states went into (same region only)
+  const p = c.ents[0].f.map(i => ENT[i]).find(e => e.ck !== c.key) || c.ents.flatMap(e => e.t).map(i => ENT[i]).find(e => e.ck !== c.key);
+  c.par = p && p.reg === c.reg ? p.ck : null;
+  const u = OV(c.key).under;
+  if (u === false) c.par = null;
+  else if (u && ENT[u]) c.par = ENT[u].ck !== c.key && ENT[u].reg === c.reg ? ENT[u].ck : c.par;
+  c.kids = [];
+}
+for (const c of Object.values(CH)) if (c.par) CH[c.par].kids.push(c);
+const KIDS = {}, INTO = {};
+for (const x of L) { for (const p of x.f) (KIDS[p] ??= []).push(x); for (const q of x.t) (INTO[q] ??= []).push(x); }
+
+// Connectors between chains (deduped). split: from parent to new state at its start; merge: at the state's end.
+const CON = [];
+{
+  const seen = new Set();
+  for (const x of L) {
+    for (const p of x.f) { if (ENT[p].ck === x.ck) continue; const k = p + '>' + x.id; if (!seen.has(k)) { seen.add(k); CON.push({ from: p, to: x.id, t: x.a, kind: 'split' }); } }
+    for (const q of x.t) { if (ENT[q].ck === x.ck) continue; const k = x.id + '>' + q; if (!seen.has(k)) { seen.add(k); CON.push({ from: x.id, to: q, t: end(x), kind: 'merge' }); } }
+  }
+}
+
+// ---------- layout: row order ----------
+// ORDER is the list of rows top to bottom: k:'h' region header, k:'r' chain row, k:'p' outgoing parent box
+// (takes no row). hb = headers above, rb = rows above; a row's top is hb*HH + rb*rowHeight.
+const crossFrom = e => e.f.filter(p => ENT[p].reg !== e.reg), crossTo = e => e.t.filter(p => ENT[p].reg !== e.reg);
+// the outside parent a root chain groups under (first cross-region link of any of its states)
+const groupKey = c => { for (const e of c.ents) { const g = crossFrom(e)[0] || crossTo(e)[0]; if (g) return g; } return null; };
+// how late in par's chain kid attaches (offshoots of the latest stage sit closest)
+const linkIndex = (par, kid) => { let m = -1; for (const e of kid.ents) for (const i of [...e.f, ...e.t]) { const j = par.ents.indexOf(ENT[i]); if (j > m) m = j; } return m; };
+const order = key => OV(key).order ?? 0;
+const ORDER = []; let nH = 0, nR = 0; const PROX = {};
+for (const reg of REGIONS) {
+  ORDER.push({ k: 'h', reg: reg.id, hb: nH, rb: nR }); nH++;
+  const roots = Object.values(CH).filter(c => c.reg === reg.id && !c.par);
+  const byG = {};
+  for (const c of roots) { const g = groupKey(c); if (g && OV(g).box !== false) (byG[g] ??= []).push(c); }
+  const blocks = [], used = new Set();
+  for (const [g, cs] of Object.entries(byG)) {
+    if (cs.length < CFG.parentBoxMin && OV(g).box !== true) continue;
+    cs.forEach(c => used.add(c));
+    blocks.push({ g, cs: cs.sort((p, q) => order(p.key) - order(q.key) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name)), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
+  }
+  for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
+  blocks.sort((p, q) => p.o - q.o || p.a - q.a || (p.g ? -1 : 0) - (q.g ? -1 : 0) || p.n.localeCompare(q.n));
+  const dfs = c => {
+    const it = { k: 'r', c, reg: reg.id, hb: nH, rb: nR }; c.it = it; ORDER.push(it); nR++;
+    c.kids.sort((p, q) => order(p.key) - order(q.key) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a).forEach(dfs);
+  };
+  for (const b of blocks) {
+    if (b.g) {
+      const px = { k: 'p', of: b.g, reg: reg.id, hb: nH, r0: nR, mem: [], a: Infinity, b: -Infinity };
+      ORDER.push(px); PROX[reg.id + '|' + b.g] = px;
+      b.cs.forEach(c => c.ents.forEach(e => { e.gp = px; px.mem.push(e.id); }));
+      b.cs.forEach(dfs); px.r1 = nR;
+    } else b.cs.forEach(dfs);
+  }
+}
+
+// ---------- connectors & boxes ----------
+// Links into a local parent box go via the box; other long ones become "from X" / "→ X" tags.
+for (const x of L) { x.farFrom = []; x.farTo = []; }
+for (const o of ORDER) if (o.k === 'p') { o.mem = []; o.mg = []; }
+const forcedLinks = c => OV(c.from).links || OV(c.to).links;
+const markLong = c => {
+  const A = ENT[c.from], B = ENT[c.to], ia = CH[A.ck].it, ib = CH[B.ck].it, force = forcedLinks(c);
+  c.long = force === 'tag' ? true : force === 'curve' ? false : ia.reg !== ib.reg || Math.abs(ia.rb - ib.rb) > CFG.farRows;
+  if (c.long) { if (c.kind === 'split') B.farFrom.push(c.from); else A.farTo.push(c.to); }
+};
+for (const c of CON) {
+  const near = c.kind === 'split' ? ENT[c.to] : ENT[c.from], farId = c.kind === 'split' ? c.from : c.to;
+  if (near.gp && near.gp.of === farId && ENT[farId].reg !== near.reg) {
+    const px = near.gp;
+    if (c.kind === 'split') { c.via = px; c.long = false; px.a = Math.min(px.a, c.t); px.b = Math.max(px.b, c.t); px.mem.push(near.id); }
+    else px.mg.push(c);
+    continue;
+  }
+  markLong(c);
+}
+// incoming boxes: absorptions into the same parent close in time share one box on the right
+const INB = [];
+for (const px of ORDER.filter(o => o.k === 'p')) {
+  const ms = px.mg.sort((p, q) => p.t - q.t);
+  let cl = [];
+  const flush = () => {
+    if (cl.length >= CFG.incomingBoxMin) {
+      const rows = cl.map(c => CH[ENT[c.from].ck].it.rb);
+      const q = { k: 'q', of: px.of, reg: px.reg, hb: px.hb, rmin: Math.min(...rows), rmax: Math.max(...rows), a: Math.min(...cl.map(c => c.t)), b: Math.max(...cl.map(c => c.t)), mem: cl.map(c => c.from) };
+      cl.forEach(c => { c.via = q; c.long = false; }); INB.push(q);
+    } else cl.forEach(markLong);
+    cl = [];
+  };
+  for (const c of ms) { if (cl.length && c.t - cl[cl.length - 1].t > CFG.incomingBoxYears) flush(); cl.push(c); }
+  flush();
+}
+const BOXES = [...ORDER.filter(o => o.k === 'p' && o.mem.length), ...INB];
+const tagNames = (ids, t) => [...new Set(ids.map(i => nameAt(ENT[i], t)))].join(', ');
+
+// ---------- events ----------
+const EV = EVENTS.map(e => ({ ...e, ids: e.ids.filter(i => ENT[i]), ta: D(e.a), tb: D(e.b || e.a), kind: 'event' }));
+const EVI = Object.fromEntries(EV.map(e => [e.id, e]));
+const REN = [];
+for (const x of L) x.seg.forEach((g, i) => { if (i > 0) REN.push({ id: 'r-' + x.id + '-' + i, n: `${x.seg[i - 1].n} renamed ${g.n}`, a: x.nm[i][0], ta: g.a, tb: g.a, ids: [x.id], kind: 'rename' }); });
+const EVALL = [...EV, ...REN];
+const EVA = Object.fromEntries(EVALL.map(e => [e.id, e]));
+const BANDS = CFG.bands.map(b => ({ a: D(b.from), b: D(b.to), n: b.label }));
+document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0}: splits, mergers and renames. Dashed lines have limited recognition.`;
 
 // ---------- view ----------
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage'),tip=document.getElementById('tip');
-let W=800,H=600,dpr=1;
-const v={x0:T0-2,ppy:6,sy:0,rh:17};
-const top=it=>it.hb*HH+it.rb*v.rh;
-const total=()=>nH*HH+nR*v.rh;
-const X=t=>(t-v.x0)*v.ppy, T=px=>px/v.ppy+v.x0;
-const minP=()=>W/(NOW+2-(T0-3)), maxP=()=>W/0.25;
-function clamp(){v.ppy=Math.min(maxP(),Math.max(minP(),v.ppy));const span=W/v.ppy;v.x0=Math.min(NOW+2-span,Math.max(T0-3,v.x0));v.rh=Math.min(44,Math.max(5,v.rh));v.sy=Math.min(Math.max(0,total()-(H-AX)+30),Math.max(0,v.sy));}
-const lineY=it=>AX+top(it)-v.sy+(v.rh>=13?v.rh*0.72:v.rh/2);
-let sel=null, hov=null, hiE=new Set(), dirty=false;
-const req=()=>{if(!dirty){dirty=true;requestAnimationFrame(draw)}};
-
-const GAP=44;
-function boxGeo(it){const P=ENT[it.of],fs=Math.max(11,Math.min(13,v.rh*0.62)),font=`800 ${fs}px Overpass, system-ui, sans-serif`;ctx.font=font;
- const nm=nameAt(P,it.k==='q'?it.b:(it.a+it.b)/2)+' ↑',bw=ctx.measureText(nm).width+16,bh=Math.max(10,Math.min(v.rh+4,24));
- let cy,bx,ax;
- if(it.k==='q'){cy=AX-v.sy+it.hb*HH+(it.rmin+it.rmax+1)/2*v.rh;bx=X(it.b)+GAP;ax=bx;}
- else{cy=AX-v.sy+it.hb*HH+(it.r0+it.r1)/2*v.rh;bx=X(it.a)-GAP-bw;if(bx<4)bx=4;ax=bx+bw;}
- it.bx=bx;it.bw=bw;it.cy=cy;it.bh=bh;return {nm,bw,bh,cy,bx,ax,font}}
-function draw(){dirty=false;
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
- const ta=T(0),tb=T(W),lab=v.rh>=13,th=Math.max(1.6,Math.min(7,v.rh*0.22)),fs=Math.max(11,Math.min(14,v.rh*0.58));
- const step=tickStep();
- ctx.save();ctx.beginPath();ctx.rect(0,AX,W,H-AX);ctx.clip();
- // wars
- for(const [a,b,n] of [[D('1914-07-28'),D('1918-11-11'),'World War I'],[D('1939-09-01'),D('1945-09-02'),'World War II']]){
-  const x1=X(a),x2=X(b);if(x2<0||x1>W)continue;ctx.fillStyle=pal.war;ctx.fillRect(x1,AX,x2-x1,H-AX);}
- // grid
- ctx.strokeStyle=pal.grid;ctx.lineWidth=1;ctx.beginPath();for(const t of ticks(step,ta,tb)){const x=Math.round(X(t))+.5;ctx.moveTo(x,AX);ctx.lineTo(x,H)}ctx.stroke();
- // event span
- if(sel&&sel.type==='e'){const e=EVA[sel.id],x1=X(e.ta),x2=Math.max(X(e.tb),x1+2);ctx.fillStyle=pal.hl;ctx.fillRect(x1-1,AX,x2-x1+2,H-AX);}
- // visible rows
- const vis=[];for(const it of ORDER){if(it.k!=='r')continue;const y=AX+top(it)-v.sy;if(y>H||y+v.rh<AX)continue;vis.push(it);}
- if(sel&&sel.type==='s'){const it=CH[ENT[sel.id].ck].it,y=AX+top(it)-v.sy;ctx.fillStyle=col[it.reg]+'22';ctx.fillRect(0,y,W,v.rh);}
- const dim=sel?0.28:1;
- // connectors
- const vy0=AX-200,vy1=H+200;
- for(const c of CON){const x=X(c.t);if((x<-40&&!c.via)||x>W+40)continue;const A=ENT[c.from],B=ENT[c.to],gv=c.via?boxGeo(c.via):null,ya=gv&&c.kind==='split'?gv.cy:lineY(CH[A.ck].it),yb=gv&&c.kind==='merge'?gv.cy:lineY(CH[B.ck].it);
-  if(Math.max(ya,yb)<AX||Math.min(ya,yb)>H)continue;
-  const on=sel&&(sel.type==='s'?(c.from===sel.id||c.to===sel.id):(hiE.has(c.from)&&hiE.has(c.to)));
-  const hv=hov&&(c.from===hov.id||c.to===hov.id);if(c.long&&!on&&!hv)continue;
-  const dx=Math.min(26,Math.abs(yb-ya)*0.3+6);ctx.strokeStyle=col[(c.kind==='split'?B:A).reg];ctx.globalAlpha=on||hv?1:sel?0.1:0.38;ctx.lineWidth=on||hv?2.2:1.2;ctx.setLineDash([]);
-  ctx.beginPath();if(gv){const bx=gv.ax,mx=(bx+x)/2;if(c.kind==='split'){ctx.moveTo(bx,ya);ctx.bezierCurveTo(mx,ya,mx,yb,x,yb)}else{ctx.moveTo(x,ya);ctx.bezierCurveTo(mx,ya,mx,yb,bx,yb)}}else if(c.kind==='split'){ctx.moveTo(x-dx,ya);ctx.bezierCurveTo(x-dx/2,ya,x-dx/2,yb,x,yb)}else{ctx.moveTo(x,ya);ctx.bezierCurveTo(x+dx/2,ya,x+dx/2,yb,x+dx,yb)}ctx.stroke();}
- ctx.globalAlpha=1;
- // lines
- for(const it of vis){const ly=lineY(it),C=col[it.reg],es=it.c.ents;
-  for(let i=1;i<es.length;i++){const p=es[i-1],q=es[i];if(q.a-end(p)>0.01){const x1=X(end(p)),x2=X(q.a);if(x2<0||x1>W)continue;ctx.globalAlpha=(sel&&!(hiE.has(p.id)||hiE.has(q.id))?dim:1)*0.55;ctx.strokeStyle=C;ctx.lineWidth=1;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(x1,ly);ctx.lineTo(x2,ly);ctx.stroke();}}
-  for(const x of es){const x1=X(x.a),x2=X(end(x));if(x2<-10||x1>W+10)continue;const on=hiE.has(x.id),h=hov===x;
-   ctx.globalAlpha=sel&&!on?dim:1;ctx.strokeStyle=C;ctx.lineWidth=th*(h||(sel&&sel.id===x.id)?1.5:1);ctx.lineCap='butt';ctx.setLineDash(x.lim?[Math.max(4,th*2),Math.max(3,th*1.4)]:[]);
-   ctx.beginPath();ctx.moveTo(x1,ly);ctx.lineTo(x2,ly);ctx.stroke();ctx.setLineDash([]);
-   if(x.pre){ctx.lineWidth=1.2;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(X(T0-1.6),ly);ctx.lineTo(x1,ly);ctx.stroke();ctx.setLineDash([]);}
-   ctx.lineWidth=1.3;for(let i=1;i<x.seg.length;i++){const sx=X(x.seg[i].a);ctx.beginPath();ctx.moveTo(sx,ly-th*1.4);ctx.lineTo(sx,ly+th*1.4);ctx.stroke();}
-   const r=Math.max(2,th*0.75);ctx.fillStyle=pal.bg;ctx.lineWidth=1.4;
-   if(!x.pre){ctx.beginPath();ctx.arc(x1,ly,r,0,7);ctx.fill();ctx.stroke();}
-   if(x.b!=null){ctx.beginPath();ctx.arc(x2,ly,r,0,7);ctx.fill();ctx.stroke();}}}
- // labels
- ctx.textBaseline='alphabetic';
- for(const it of vis){const ly=lineY(it);
-  for(const x of it.c.ents){const on=hiE.has(x.id);if(!lab&&!(sel&&sel.id===x.id)&&hov!==x)continue;
-   for(const g of x.seg){let lx=Math.max(X(g.a),0)+4;const rx=X(g.b)-4;let room=rx-lx;if(room<22||rx<0||lx>W)continue;
-    ctx.font=`${on?800:600} ${fs}px Overpass, system-ui, sans-serif`;let s=g.n;if(ctx.measureText(s).width>room){while(s.length>1&&ctx.measureText(s+'…').width>room)s=s.slice(0,-1);s+='…';if(s.length<3)continue;}
-    ctx.globalAlpha=sel&&!on?0.4:1;ctx.fillStyle=pal.ink;const by=lab?ly-th/2-3:ly-th-3;ctx.lineWidth=3;ctx.strokeStyle=pal.bg;ctx.strokeText(s,lx,by);ctx.fillText(s,lx,by);
-    let used=lx+ctx.measureText(s).width;ctx.font=`400 ${fs}px Overpass, system-ui, sans-serif`;ctx.fillStyle=pal.muted;
-    if(g===x.seg[0]&&x.farFrom.length&&s===g.n){const tg='from '+tagNames(x.farFrom,x.a),w=ctx.measureText(tg).width;if(used+8+w<=rx){ctx.strokeText(tg,used+8,by);ctx.fillText(tg,used+8,by);used+=8+w;}}
-    if(g===x.seg[x.seg.length-1]&&x.farTo.length&&x.b!=null){const tg='→ '+tagNames(x.farTo,x.b),w=ctx.measureText(tg).width,tx=X(x.b)-8-w;if(tx>used+10&&tx<W){ctx.strokeText(tg,tx,by);ctx.fillText(tg,tx,by);}}}}}
- ctx.globalAlpha=1;
- // parent boxes
- for(const it of PXL){const g=boxGeo(it),P=ENT[it.of],C=col[P.reg];
-  const on=(sel&&hiE.has(it.of)&&it.mem.some(m=>hiE.has(m)))||(hov&&(hov.id===it.of||it.mem.includes(hov.id)));
-  if(on){const py=lineY(CH[P.ck].it),lx=g.bx+g.bw/2;ctx.globalAlpha=1;ctx.strokeStyle=C;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(lx,g.cy);ctx.lineTo(lx,py);ctx.stroke();ctx.fillStyle=C;ctx.beginPath();ctx.arc(lx,py,3.5,0,7);ctx.fill();}
-  if(g.cy<AX-20||g.cy>H+20)continue;
-  ctx.globalAlpha=sel&&!on?dim:1;ctx.font=g.font;
-  if(v.rh>=7){ctx.fillStyle=C;ctx.beginPath();ctx.roundRect(g.bx,g.cy-g.bh/2,g.bw,g.bh,6);ctx.fill();ctx.fillStyle=pal.bg;ctx.textBaseline='middle';ctx.fillText(g.nm,g.bx+8,g.cy+1);ctx.textBaseline='alphabetic';}}
- ctx.globalAlpha=1;
- // war labels
- ctx.font=`600 12px Overpass, system-ui, sans-serif`;ctx.fillStyle=pal.muted;
- for(const [a,b,n] of [[D('1914-07-28'),D('1918-11-11'),'World War I'],[D('1939-09-01'),D('1945-09-02'),'World War II']]){const x1=X(a),x2=X(b);if(x2-x1>ctx.measureText(n).width+8&&x2>0&&x1<W){const lx=Math.max(x1+4,4);if(lx+ctx.measureText(n).width<x2)ctx.fillText(n,lx,H-8);}}
- // region headers
- for(const it of ORDER){if(it.k!=='h')continue;const y=AX+top(it)-v.sy;if(y>H||y+HH<AX)continue;const reg=REGIONS.find(r=>r.id===it.reg);
-  ctx.fillStyle=pal.bg;ctx.fillRect(0,y,W,HH);ctx.fillStyle=col[it.reg]+'26';ctx.fillRect(0,y,W,HH);ctx.fillStyle=col[it.reg];ctx.fillRect(0,y+HH-2,W,2);
-  ctx.fillStyle=pal.ink;ctx.font=`800 14px Overpass, system-ui, sans-serif`;ctx.fillText(reg.name,10,y+19);}
- ctx.restore();
- // axis
- ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,AX);ctx.fillStyle=pal.grid;ctx.fillRect(0,AX-1,W,1);
- ctx.fillStyle=pal.ink;ctx.font=`600 13px Overpass, system-ui, sans-serif`;
- for(const t of ticks(step,ta,tb)){const x=X(t);ctx.fillRect(Math.round(x),AX-6,1,6);let s;if(step>=1)s=String(Math.round(t));else{const m=Math.round((t-Math.floor(t+1e-6))*12)%12;s=m===0?String(Math.round(t)):MON[m];}
-  const w=ctx.measureText(s).width;if(x-w/2>-2&&x+w/2<W+2)ctx.fillText(s,x-w/2,19);}
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage'), tip = document.getElementById('tip');
+let W = 800, H = 600, dpr = 1;
+// x0 = year at the left edge, ppy = pixels per year, sy = vertical scroll, rh = row height
+const v = { x0: T0 - 2, ppy: 6, sy: 0, rh: CFG.rowHeight };
+const top = it => it.hb * HH + it.rb * v.rh;
+const total = () => nH * HH + nR * v.rh;
+const X = t => (t - v.x0) * v.ppy, T = px => px / v.ppy + v.x0;
+const minP = () => W / (NOW + 2 - (T0 - 3)), maxP = () => W / 0.25;
+function clamp() {
+  v.ppy = Math.min(maxP(), Math.max(minP(), v.ppy));
+  const span = W / v.ppy;
+  v.x0 = Math.min(NOW + 2 - span, Math.max(T0 - 3, v.x0));
+  v.rh = Math.min(44, Math.max(5, v.rh));
+  v.sy = Math.min(Math.max(0, total() - (H - AX) + 30), Math.max(0, v.sy));
 }
-function tickStep(){for(const s of [1/12,0.25,0.5,1,2,5,10,20,50,100])if(s*v.ppy>=(s<1?46:58))return s;return 100}
-function ticks(s,a,b){const out=[];if(s>=1){for(let t=Math.ceil(a/s)*s;t<=b;t+=s)out.push(t)}else{const sm=Math.round(s*12);for(let m=Math.ceil(a*12/sm)*sm;m/12<=b;m+=sm)out.push(m/12)}return out}
+const lineY = it => AX + top(it) - v.sy + (v.rh >= 13 ? v.rh * 0.72 : v.rh / 2);
+let sel = null, hov = null, hiE = new Set(), dirty = false;
+const req = () => { if (!dirty) { dirty = true; requestAnimationFrame(draw); } };
 
-function resize(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);clamp();req();}
-const ro=new ResizeObserver(resize);ro.observe(stage);
+// ---------- drawing ----------
+function boxGeo(it) {
+  const P = ENT[it.of], fs = Math.max(11, Math.min(13, v.rh * 0.62)), font = `800 ${fs}px ${FONT}`;
+  ctx.font = font;
+  const nm = nameAt(P, it.k === 'q' ? it.b : (it.a + it.b) / 2) + ' ↑', bw = ctx.measureText(nm).width + 16, bh = Math.max(10, Math.min(v.rh + 4, 24));
+  let cy, bx, ax;
+  if (it.k === 'q') { cy = AX - v.sy + it.hb * HH + (it.rmin + it.rmax + 1) / 2 * v.rh; bx = X(it.b) + CFG.boxGap; ax = bx; }
+  else { cy = AX - v.sy + it.hb * HH + (it.r0 + it.r1) / 2 * v.rh; bx = X(it.a) - CFG.boxGap - bw; if (bx < 4) bx = 4; ax = bx + bw; }
+  it.bx = bx; it.bw = bw; it.cy = cy; it.bh = bh;
+  return { nm, bw, bh, cy, bx, ax, font };
+}
+function draw() {
+  dirty = false;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  const ta = T(0), tb = T(W), lab = v.rh >= 13, th = Math.max(1.6, Math.min(7, v.rh * 0.22)), fs = Math.max(11, Math.min(14, v.rh * 0.58));
+  const step = tickStep();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, AX, W, H - AX); ctx.clip();
+  // shaded bands
+  for (const { a, b } of BANDS) { const x1 = X(a), x2 = X(b); if (x2 < 0 || x1 > W) continue; ctx.fillStyle = pal.band; ctx.fillRect(x1, AX, x2 - x1, H - AX); }
+  // grid
+  ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (const t of ticks(step, ta, tb)) { const x = Math.round(X(t)) + .5; ctx.moveTo(x, AX); ctx.lineTo(x, H); }
+  ctx.stroke();
+  // selected event span
+  if (sel && sel.type === 'e') { const e = EVA[sel.id], x1 = X(e.ta), x2 = Math.max(X(e.tb), x1 + 2); ctx.fillStyle = pal.hl; ctx.fillRect(x1 - 1, AX, x2 - x1 + 2, H - AX); }
+  // visible rows
+  const vis = [];
+  for (const it of ORDER) { if (it.k !== 'r') continue; const y = AX + top(it) - v.sy; if (y > H || y + v.rh < AX) continue; vis.push(it); }
+  if (sel && sel.type === 's') { const it = CH[ENT[sel.id].ck].it, y = AX + top(it) - v.sy; ctx.fillStyle = col[it.reg] + '22'; ctx.fillRect(0, y, W, v.rh); }
+  const dim = sel ? 0.28 : 1;
+  // connectors
+  for (const c of CON) {
+    const x = X(c.t); if ((x < -40 && !c.via) || x > W + 40) continue;
+    const A = ENT[c.from], B = ENT[c.to], gv = c.via ? boxGeo(c.via) : null;
+    const ya = gv && c.kind === 'split' ? gv.cy : lineY(CH[A.ck].it), yb = gv && c.kind === 'merge' ? gv.cy : lineY(CH[B.ck].it);
+    if (Math.max(ya, yb) < AX || Math.min(ya, yb) > H) continue;
+    const on = sel && (sel.type === 's' ? (c.from === sel.id || c.to === sel.id) : (hiE.has(c.from) && hiE.has(c.to)));
+    const hv = hov && (c.from === hov.id || c.to === hov.id);
+    if (c.long && !on && !hv) continue;
+    const dx = Math.min(26, Math.abs(yb - ya) * 0.3 + 6);
+    ctx.strokeStyle = colorOf(c.kind === 'split' ? B : A); ctx.globalAlpha = on || hv ? 1 : sel ? 0.1 : 0.38; ctx.lineWidth = on || hv ? 2.2 : 1.2; ctx.setLineDash([]);
+    ctx.beginPath();
+    if (gv) {
+      const bx = gv.ax, mx = (bx + x) / 2;
+      if (c.kind === 'split') { ctx.moveTo(bx, ya); ctx.bezierCurveTo(mx, ya, mx, yb, x, yb); } else { ctx.moveTo(x, ya); ctx.bezierCurveTo(mx, ya, mx, yb, bx, yb); }
+    } else if (c.kind === 'split') { ctx.moveTo(x - dx, ya); ctx.bezierCurveTo(x - dx / 2, ya, x - dx / 2, yb, x, yb); }
+    else { ctx.moveTo(x, ya); ctx.bezierCurveTo(x + dx / 2, ya, x + dx / 2, yb, x + dx, yb); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // state lines
+  for (const it of vis) {
+    const ly = lineY(it), es = it.c.ents;
+    // dotted gap between consecutive states on one row
+    for (let i = 1; i < es.length; i++) {
+      const p = es[i - 1], q = es[i];
+      if (q.a - end(p) > 0.01) {
+        const x1 = X(end(p)), x2 = X(q.a); if (x2 < 0 || x1 > W) continue;
+        ctx.globalAlpha = (sel && !(hiE.has(p.id) || hiE.has(q.id)) ? dim : 1) * 0.55; ctx.strokeStyle = colorOf(q); ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke();
+      }
+    }
+    for (const x of es) {
+      const x1 = X(x.a), x2 = X(end(x)); if (x2 < -10 || x1 > W + 10) continue;
+      const on = hiE.has(x.id), h = hov === x, C = colorOf(x);
+      ctx.globalAlpha = sel && !on ? dim : 1; ctx.strokeStyle = C; ctx.lineWidth = th * (h || (sel && sel.id === x.id) ? 1.5 : 1); ctx.lineCap = 'butt';
+      ctx.setLineDash(x.lim ? [Math.max(4, th * 2), Math.max(3, th * 1.4)] : []);
+      ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke(); ctx.setLineDash([]);
+      if (x.pre) { ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(T0 - 1.6), ly); ctx.lineTo(x1, ly); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.lineWidth = 1.3;
+      for (let i = 1; i < x.seg.length; i++) { const sx = X(x.seg[i].a); ctx.beginPath(); ctx.moveTo(sx, ly - th * 1.4); ctx.lineTo(sx, ly + th * 1.4); ctx.stroke(); }
+      const r = Math.max(2, th * 0.75); ctx.fillStyle = pal.bg; ctx.lineWidth = 1.4;
+      if (!x.pre) { ctx.beginPath(); ctx.arc(x1, ly, r, 0, 7); ctx.fill(); ctx.stroke(); }
+      if (x.b != null) { ctx.beginPath(); ctx.arc(x2, ly, r, 0, 7); ctx.fill(); ctx.stroke(); }
+    }
+  }
+  // labels
+  ctx.textBaseline = 'alphabetic';
+  for (const it of vis) {
+    const ly = lineY(it);
+    for (const x of it.c.ents) {
+      const on = hiE.has(x.id); if (!lab && !(sel && sel.id === x.id) && hov !== x) continue;
+      for (const g of x.seg) {
+        const lx = Math.max(X(g.a), 0) + 4, rx = X(g.b) - 4, room = rx - lx;
+        if (room < 22 || rx < 0 || lx > W) continue;
+        ctx.font = `${on ? 800 : 600} ${fs}px ${FONT}`;
+        let s = g.n;
+        if (ctx.measureText(s).width > room) { while (s.length > 1 && ctx.measureText(s + '…').width > room) s = s.slice(0, -1); s += '…'; if (s.length < 3) continue; }
+        ctx.globalAlpha = sel && !on ? 0.4 : 1; ctx.fillStyle = pal.ink;
+        const by = lab ? ly - th / 2 - 3 : ly - th - 3;
+        ctx.lineWidth = 3; ctx.strokeStyle = pal.bg; ctx.strokeText(s, lx, by); ctx.fillText(s, lx, by);
+        let used = lx + ctx.measureText(s).width;
+        ctx.font = `400 ${fs}px ${FONT}`; ctx.fillStyle = pal.muted;
+        if (g === x.seg[0] && x.farFrom.length && s === g.n) {
+          const tg = 'from ' + tagNames(x.farFrom, x.a), w = ctx.measureText(tg).width;
+          if (used + 8 + w <= rx) { ctx.strokeText(tg, used + 8, by); ctx.fillText(tg, used + 8, by); used += 8 + w; }
+        }
+        if (g === x.seg[x.seg.length - 1] && x.farTo.length && x.b != null) {
+          const tg = '→ ' + tagNames(x.farTo, x.b), w = ctx.measureText(tg).width, tx = X(x.b) - 8 - w;
+          if (tx > used + 10 && tx < W) { ctx.strokeText(tg, tx, by); ctx.fillText(tg, tx, by); }
+        }
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  // parent boxes
+  for (const it of BOXES) {
+    const g = boxGeo(it), P = ENT[it.of], C = colorOf(P);
+    const on = (sel && hiE.has(it.of) && it.mem.some(m => hiE.has(m))) || (hov && (hov.id === it.of || it.mem.includes(hov.id)));
+    if (on) {
+      const py = lineY(CH[P.ck].it), lx = g.bx + g.bw / 2;
+      ctx.globalAlpha = 1; ctx.strokeStyle = C; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(lx, g.cy); ctx.lineTo(lx, py); ctx.stroke();
+      ctx.fillStyle = C; ctx.beginPath(); ctx.arc(lx, py, 3.5, 0, 7); ctx.fill();
+    }
+    if (g.cy < AX - 20 || g.cy > H + 20) continue;
+    ctx.globalAlpha = sel && !on ? dim : 1; ctx.font = g.font;
+    if (v.rh >= 7) {
+      ctx.fillStyle = C; ctx.beginPath(); ctx.roundRect(g.bx, g.cy - g.bh / 2, g.bw, g.bh, 6); ctx.fill();
+      ctx.fillStyle = pal.bg; ctx.textBaseline = 'middle'; ctx.fillText(g.nm, g.bx + 8, g.cy + 1); ctx.textBaseline = 'alphabetic';
+    }
+  }
+  ctx.globalAlpha = 1;
+  // band labels
+  ctx.font = `600 12px ${FONT}`; ctx.fillStyle = pal.muted;
+  for (const { a, b, n } of BANDS) {
+    const x1 = X(a), x2 = X(b), w = ctx.measureText(n).width;
+    if (x2 - x1 > w + 8 && x2 > 0 && x1 < W) { const lx = Math.max(x1 + 4, 4); if (lx + w < x2) ctx.fillText(n, lx, H - 8); }
+  }
+  // region headers
+  for (const it of ORDER) {
+    if (it.k !== 'h') continue;
+    const y = AX + top(it) - v.sy; if (y > H || y + HH < AX) continue;
+    const reg = REGIONS.find(r => r.id === it.reg);
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, y, W, HH); ctx.fillStyle = col[it.reg] + '26'; ctx.fillRect(0, y, W, HH); ctx.fillStyle = col[it.reg]; ctx.fillRect(0, y + HH - 2, W, 2);
+    ctx.fillStyle = pal.ink; ctx.font = `800 14px ${FONT}`; ctx.fillText(reg.name, 10, y + 19);
+  }
+  ctx.restore();
+  // axis
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, AX); ctx.fillStyle = pal.grid; ctx.fillRect(0, AX - 1, W, 1);
+  ctx.fillStyle = pal.ink; ctx.font = `600 13px ${FONT}`;
+  for (const t of ticks(step, ta, tb)) {
+    const x = X(t); ctx.fillRect(Math.round(x), AX - 6, 1, 6);
+    let s;
+    if (step >= 1) s = String(Math.round(t));
+    else { const m = Math.round((t - Math.floor(t + 1e-6)) * 12) % 12; s = m === 0 ? String(Math.round(t)) : MON[m]; }
+    const w = ctx.measureText(s).width; if (x - w / 2 > -2 && x + w / 2 < W + 2) ctx.fillText(s, x - w / 2, 19);
+  }
+}
+function tickStep() { for (const s of [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]) if (s * v.ppy >= (s < 1 ? 46 : 58)) return s; return 100; }
+function ticks(s, a, b) {
+  const out = [];
+  if (s >= 1) { for (let t = Math.ceil(a / s) * s; t <= b; t += s) out.push(t); }
+  else { const sm = Math.round(s * 12); for (let m = Math.ceil(a * 12 / sm) * sm; m / 12 <= b; m += sm) out.push(m / 12); }
+  return out;
+}
+
+function resize() { const r = stage.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); clamp(); req(); }
+new ResizeObserver(resize).observe(stage);
 
 // ---------- hit testing ----------
-function rowAt(py){const c=py-AX+v.sy;for(const it of ORDER){if(it.k==='p')continue;const t=top(it),h=it.k==='h'?HH:v.rh;if(c>=t&&c<t+h)return it}return null}
-function entAt(px,py){if(py<AX)return null;for(const b of PXL)if(b.bx!=null&&px>=b.bx&&px<=b.bx+b.bw&&Math.abs(py-b.cy)<=b.bh/2)return ENT[b.of];const it=rowAt(py);if(!it||it.k!=='r')return null;const t=T(px),tol=6/v.ppy;return it.c.ents.find(x=>t>=x.a-tol&&t<=end(x)+tol)||null}
+function rowAt(py) { const c = py - AX + v.sy; for (const it of ORDER) { if (it.k === 'p') continue; const t = top(it), h = it.k === 'h' ? HH : v.rh; if (c >= t && c < t + h) return it; } return null; }
+function entAt(px, py) {
+  if (py < AX) return null;
+  for (const b of BOXES) if (b.bx != null && px >= b.bx && px <= b.bx + b.bw && Math.abs(py - b.cy) <= b.bh / 2) return ENT[b.of];
+  const it = rowAt(py); if (!it || it.k !== 'r') return null;
+  const t = T(px), tol = 6 / v.ppy;
+  return it.c.ents.find(x => t >= x.a - tol && t <= end(x) + tol) || null;
+}
 
 // ---------- animation / navigation ----------
-let anim=null;
-function animTo(to){const from={...v},t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:480;
- anim=to;const st=n=>{if(anim!==to)return;const p=Math.min(1,(n-t0)/dur),e=p<.5?2*p*p:1-((-2*p+2)**2)/2;
-  v.ppy=Math.exp(Math.log(from.ppy)+(Math.log(to.ppy)-Math.log(from.ppy))*e);v.x0=from.x0+(to.x0-from.x0)*e;v.rh=from.rh+(to.rh-from.rh)*e;v.sy=from.sy+(to.sy-from.sy)*e;clamp();req();if(p<1)requestAnimationFrame(st);else anim=null};requestAnimationFrame(st);}
-function viewFor(ta,tb,chains,minSpan){
- const span=Math.max((tb-ta)*1.5,minSpan),ppy=Math.min(maxP(),Math.max(minP(),W/span)),x0=(ta+tb)/2-W/ppy/2;
- const its=chains.map(c=>c.it);let rh=v.rh;const vh=H-AX-40;
- const ext=r=>{const tops=its.map(it=>it.hb*HH+it.rb*r);return [Math.min(...tops),Math.max(...tops)+r]};
- const hbs=its.map(i=>i.hb),rbs=its.map(i=>i.rb),fit=(vh-(Math.max(...hbs)-Math.min(...hbs))*HH)/(Math.max(...rbs)-Math.min(...rbs)+1);
- rh=Math.max(5,Math.min(44,Math.max(rh,15),fit));const [a,b]=ext(rh);
- return {ppy,x0,rh,sy:(a+b)/2-(H-AX)/2};}
-function goEntity(id){const x=ENT[id];animTo(viewFor(x.a,end(x),[CH[x.ck]],12));}
-function goEvent(id){const e=EVA[id];const cs=[...new Set(e.ids.map(i=>CH[ENT[i].ck]))];animTo(viewFor(e.ta,e.tb,cs,10));}
+let anim = null;
+function animTo(to) {
+  const from = { ...v }, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 480;
+  anim = to;
+  const st = n => {
+    if (anim !== to) return;
+    const p = Math.min(1, (n - t0) / dur), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
+    v.ppy = Math.exp(Math.log(from.ppy) + (Math.log(to.ppy) - Math.log(from.ppy)) * e); v.x0 = from.x0 + (to.x0 - from.x0) * e; v.rh = from.rh + (to.rh - from.rh) * e; v.sy = from.sy + (to.sy - from.sy) * e;
+    clamp(); req(); if (p < 1) requestAnimationFrame(st); else anim = null;
+  };
+  requestAnimationFrame(st);
+}
+function viewFor(ta, tb, chains, minSpan) {
+  const span = Math.max((tb - ta) * 1.5, minSpan), ppy = Math.min(maxP(), Math.max(minP(), W / span)), x0 = (ta + tb) / 2 - W / ppy / 2;
+  const its = chains.map(c => c.it), vh = H - AX - 40;
+  const ext = r => { const tops = its.map(it => it.hb * HH + it.rb * r); return [Math.min(...tops), Math.max(...tops) + r]; };
+  const hbs = its.map(i => i.hb), rbs = its.map(i => i.rb), fit = (vh - (Math.max(...hbs) - Math.min(...hbs)) * HH) / (Math.max(...rbs) - Math.min(...rbs) + 1);
+  const rh = Math.max(5, Math.min(44, Math.max(v.rh, 15), fit)); const [a, b] = ext(rh);
+  return { ppy, x0, rh, sy: (a + b) / 2 - (H - AX) / 2 };
+}
+function goEntity(id) { const x = ENT[id]; animTo(viewFor(x.a, end(x), [CH[x.ck]], 12)); }
+function goEvent(id) { const e = EVA[id]; const cs = [...new Set(e.ids.map(i => CH[ENT[i].ck]))]; if (cs.length) animTo(viewFor(e.ta, e.tb, cs, 10)); }
 
-// ---------- selection & panel ----------
-const panel=document.getElementById('panel');
-const dot=reg=>`<i style="background:${col[reg]}"></i>`;
-const chip=x=>`<button data-s="${esc(x.id)}">${dot(x.reg)}${esc(x.name)}</button>`;
-const span=x=>`${x.pre?'Before 1900':fmtD(x.s)} – ${x.e?fmtD(x.e):'today'}`;
-function select(s,nav){sel=s;hiE=new Set();
- if(s&&s.type==='s'){const x=ENT[s.id];hiE.add(x.id);x.f.forEach(i=>hiE.add(i));x.t.forEach(i=>hiE.add(i));(KIDS[x.id]||[]).forEach(k=>hiE.add(k.id));(INTO[x.id]||[]).forEach(k=>hiE.add(k.id));CH[x.ck].ents.forEach(e=>hiE.add(e.id));
-  if(nav)goEntity(s.id);renderEntity(x);setHash('s-'+x.id.replace(/_/g,'-'));}
- else if(s&&s.type==='e'){const e=EVA[s.id];e.ids.forEach(i=>hiE.add(i));if(nav)goEvent(s.id);renderEvent(e);setHash(e.kind==='event'?e.id:'');}
- else{renderHome();setHash('');}
- if(nav)panel.classList.remove('min');panel.scrollTop=0;req();}
-function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(_){}}
-function evRow(e){return `<li data-e="${esc(e.id)}"><span class="d">${esc(fmtD(e.a))}</span><span${e.kind==='rename'?' class="auto"':''}>${esc(e.n)}</span></li>`}
-function renderHome(){const byDec={};for(const e of EV)(byDec[Math.floor(e.ta/10)*10]??=[]).push(e);
- panel.innerHTML=`<h2>Key events</h2><p class="meta">Pick an event to jump the chart to it, or click any line.</p>`+Object.entries(byDec).map(([d,l])=>`<div class="dec">${d}s</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('')+
- `<p class="note">Prototype dataset compiled by hand: sovereign states and a few de facto ones, dated to the day where known. Wartime occupations with governments in exile are shown as continuous unless the state was annexed or dissolved.</p>`;}
-function renderEntity(x){const c=CH[x.ck],i=c.ents.indexOf(x),prev=c.ents[i-1],next=c.ents[i+1];
- const from=[...x.f.map(k=>ENT[k]),...(prev&&!x.f.includes(prev.id)?[prev]:[])];
- const to=[...x.t.map(k=>ENT[k]),...(KIDS[x.id]||[]).filter(k=>k!==next),...(next?[next]:[])];
- const evs=EVALL.filter(e=>e.ids.includes(x.id)).sort((p,q)=>p.ta-q.ta);
- panel.innerHTML=`<div class="top"><button data-home>← All events</button><button data-go="${esc(x.id)}">Zoom to</button></div>
- <h2>${esc(x.name)}${x.lim?'<span class="lim">limited recognition</span>':''}</h2>
- <p class="meta"><span class="sw" style="background:${col[x.reg]}"></span>${esc(REGIONS.find(r=>r.id===x.reg).name)} · ${esc(span(x))}</p>
- ${x.note?`<p>${esc(x.note)}</p>`:''}
- ${x.seg.length>1?`<h3>Names</h3><ol class="ev">${x.seg.map((g,j)=>`<li style="cursor:default"><span class="d">${j?esc(fmtD(x.nm[j][0])):(x.pre?'before 1900':esc(fmtD(x.s)))}</span><span>${esc(g.n)}</span></li>`).join('')}</ol>`:''}
- <h3>Came from</h3>${from.length?`<div class="lnk">${from.map(chip).join('')}</div>`:`<p class="meta">${x.pre?'Existed before 1900':'No predecessor state in this dataset'}</p>`}
- <h3>Led to</h3>${to.length?`<div class="lnk">${to.map(chip).join('')}</div>`:`<p class="meta">${x.b==null?'Still exists':'Dissolved'}</p>`}
- <h3>Events</h3>${evs.length?`<ol class="ev">${evs.map(evRow).join('')}</ol>`:`<p class="meta">No named events yet.</p>`}`;}
-function renderEvent(e){const xs=e.ids.map(i=>ENT[i]);
- panel.innerHTML=`<div class="top"><button data-home>← All events</button><button data-goe="${esc(e.id)}">Zoom to</button></div>
- <h2>${esc(e.n)}</h2><p class="meta">${esc(fmtD(e.a))}${e.b?' – '+esc(fmtD(e.b)):''}${e.aka?' · also: '+esc(e.aka):''}</p>
- ${e.d?`<p>${esc(e.d)}</p>`:''}<h3>States involved</h3><div class="lnk">${xs.map(chip).join('')}</div>`;}
-panel.addEventListener('click',ev=>{const b=ev.target.closest('[data-s],[data-e],[data-home],[data-go],[data-goe]');if(!b)return;
- if(b.dataset.s)select({type:'s',id:b.dataset.s},true);else if(b.dataset.e)select({type:'e',id:b.dataset.e},true);
- else if(b.dataset.go)goEntity(b.dataset.go);else if(b.dataset.goe)goEvent(b.dataset.goe);else select(null);});
+// ---------- selection & details panel ----------
+const panel = document.getElementById('panel');
+const dot = x => `<i style="background:${colorOf(x)}"></i>`;
+const chip = x => `<button data-s="${esc(x.id)}">${dot(x)}${esc(x.name)}</button>`;
+const span = x => `${x.pre ? (x.s ? fmtD(x.s) : 'Before ' + T0) : fmtD(x.s)} – ${x.e ? fmtD(x.e) : 'today'}`;
+function select(s, nav) {
+  sel = s; hiE = new Set();
+  if (s && s.type === 's') {
+    const x = ENT[s.id];
+    hiE.add(x.id); x.f.forEach(i => hiE.add(i)); x.t.forEach(i => hiE.add(i)); (KIDS[x.id] || []).forEach(k => hiE.add(k.id)); (INTO[x.id] || []).forEach(k => hiE.add(k.id)); CH[x.ck].ents.forEach(e => hiE.add(e.id));
+    if (nav) goEntity(s.id); renderEntity(x); setHash('s-' + x.id.replace(/_/g, '-'));
+  } else if (s && s.type === 'e') {
+    const e = EVA[s.id]; e.ids.forEach(i => hiE.add(i)); if (nav) goEvent(s.id); renderEvent(e); setHash(e.kind === 'event' ? e.id : '');
+  } else { renderHome(); setHash(''); }
+  if (nav) panel.classList.remove('min');
+  panel.scrollTop = 0; req();
+}
+function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (_) {} }
+function evRow(e) { return `<li data-e="${esc(e.id)}"><span class="d">${esc(fmtD(e.a))}</span><span${e.kind === 'rename' ? ' class="auto"' : ''}>${esc(e.n)}</span></li>`; }
+function renderHome() {
+  const byDec = {};
+  for (const e of [...EV].sort((p, q) => p.ta - q.ta)) (byDec[Math.floor(e.ta / 10) * 10] ??= []).push(e);
+  panel.innerHTML = `<h2>Key events</h2><p class="meta">Pick an event to jump the chart to it, or click any line.</p>` +
+    Object.entries(byDec).map(([d, l]) => `<div class="dec">${d}s</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
+    `<p class="note">Sovereign states and a few de facto ones, dated to the day where known. Compiled by hand and checked against Wikidata. Wartime occupations with governments in exile are shown as continuous unless the state was annexed or dissolved.</p>`;
+}
+function renderEntity(x) {
+  const c = CH[x.ck], i = c.ents.indexOf(x), prev = c.ents[i - 1], next = c.ents[i + 1];
+  const from = [...x.f.map(k => ENT[k]), ...(prev && !x.f.includes(prev.id) ? [prev] : [])];
+  const to = [...x.t.map(k => ENT[k]), ...(KIDS[x.id] || []).filter(k => k !== next), ...(next ? [next] : [])];
+  const evs = EVALL.filter(e => e.ids.includes(x.id)).sort((p, q) => p.ta - q.ta);
+  const before = x.s ? fmtD(x.s) : 'before ' + T0;
+  panel.innerHTML = `<div class="top"><button data-home>← All events</button><button data-go="${esc(x.id)}">Zoom to</button>${x.q ? `<a class="wd" href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener">Wikidata</a>` : ''}</div>
+ <h2>${esc(x.name)}${x.lim ? '<span class="lim">limited recognition</span>' : ''}</h2>
+ <p class="meta"><span class="sw" style="background:${colorOf(x)}"></span>${esc(REGIONS.find(r => r.id === x.reg).name)} · ${esc(span(x))}</p>
+ ${x.note ? `<p>${esc(x.note)}</p>` : ''}
+ ${x.seg.length > 1 ? `<h3>Names</h3><ol class="ev">${x.seg.map((g, j) => `<li style="cursor:default"><span class="d">${j ? esc(fmtD(x.nm[j][0])) : esc(before)}</span><span>${esc(g.n)}</span></li>`).join('')}</ol>` : ''}
+ <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(chip).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0 : 'No predecessor state in this dataset'}</p>`}
+ <h3>Led to</h3>${to.length ? `<div class="lnk">${to.map(chip).join('')}</div>` : `<p class="meta">${x.b == null ? 'Still exists' : 'Dissolved'}</p>`}
+ <h3>Events</h3>${evs.length ? `<ol class="ev">${evs.map(evRow).join('')}</ol>` : `<p class="meta">No named events yet.</p>`}`;
+}
+function renderEvent(e) {
+  const xs = e.ids.map(i => ENT[i]);
+  panel.innerHTML = `<div class="top"><button data-home>← All events</button><button data-goe="${esc(e.id)}">Zoom to</button></div>
+ <h2>${esc(e.n)}</h2><p class="meta">${esc(fmtD(e.a))}${e.b ? ' – ' + esc(fmtD(e.b)) : ''}${e.aka ? ' · also: ' + esc(e.aka) : ''}</p>
+ ${e.d ? `<p>${esc(e.d)}</p>` : ''}<h3>States involved</h3><div class="lnk">${xs.map(chip).join('')}</div>`;
+}
+panel.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-s],[data-e],[data-home],[data-go],[data-goe]'); if (!b) return;
+  if (b.dataset.s) select({ type: 's', id: b.dataset.s }, true);
+  else if (b.dataset.e) select({ type: 'e', id: b.dataset.e }, true);
+  else if (b.dataset.go) goEntity(b.dataset.go);
+  else if (b.dataset.goe) goEvent(b.dataset.goe);
+  else select(null);
+});
 
 // ---------- search ----------
-const q=document.getElementById('q'),res=document.getElementById('res');let hits=[],hi=0;
-const IDX=[...L.map(x=>({o:x,type:'s',txt:[x.name,...x.seg.map(g=>g.n),x.aka].join(' | ').toLowerCase(),lbl:x.name,k:`State · ${x.pre?'pre-1900':x.s.slice(0,4)}–${x.e?x.e.slice(0,4):'today'}`})),
- ...EVALL.map(e=>({o:e,type:'e',txt:[e.n,e.aka||''].join(' | ').toLowerCase(),lbl:e.n,k:`${e.kind==='rename'?'Rename':'Event'} · ${String(e.a).slice(0,4)}`}))];
-function search(){const s=q.value.trim().toLowerCase();if(!s){res.innerHTML='';hits=[];return}
- hits=IDX.map(r=>{const i=r.txt.indexOf(s);if(i<0)return null;return {r,sc:(r.lbl.toLowerCase().startsWith(s)?0:i===0||r.txt[i-1]===' '||r.txt[i-1]==='|'?1:2)+(r.type==='e'&&r.o.kind==='rename'?0.5:0)}}).filter(Boolean).sort((a,b)=>a.sc-b.sc||a.r.lbl.localeCompare(b.r.lbl)).slice(0,12).map(h=>h.r);
- hi=0;res.innerHTML=hits.length?hits.map((h,i)=>`<li role="option" data-i="${i}" aria-selected="${i===hi}"><span>${esc(h.lbl)}</span><span class="k">${esc(h.k)}</span></li>`).join(''):`<li aria-disabled="true"><span class="k">No matches</span></li>`;}
-function pick(i){const h=hits[i];if(!h)return;res.innerHTML='';q.value=h.lbl;q.blur();select({type:h.type,id:h.o.id},true);}
-q.addEventListener('input',search);
-q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!hits.length)return;hi=(hi+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;[...res.children].forEach((li,i)=>li.setAttribute('aria-selected',i===hi))}else if(e.key==='Enter'){pick(hi)}else if(e.key==='Escape'){res.innerHTML='';q.blur()}});
-res.addEventListener('pointerdown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();pick(+li.dataset.i)}});
-q.addEventListener('blur',()=>setTimeout(()=>res.innerHTML='',150));
+const q = document.getElementById('q'), res = document.getElementById('res');
+let hits = [], hi = 0;
+const IDX = [
+  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? x.s.slice(0, 4) : 'pre-' + T0}–${x.e ? x.e.slice(0, 4) : 'today'}` })),
+  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${String(e.a).slice(0, 4)}` })),
+];
+function search() {
+  const s = q.value.trim().toLowerCase(); if (!s) { res.innerHTML = ''; hits = []; return; }
+  hits = IDX.map(r => {
+    const i = r.txt.indexOf(s); if (i < 0) return null;
+    return { r, sc: (r.lbl.toLowerCase().startsWith(s) ? 0 : i === 0 || r.txt[i - 1] === ' ' || r.txt[i - 1] === '|' ? 1 : 2) + (r.type === 'e' && r.o.kind === 'rename' ? 0.5 : 0) };
+  }).filter(Boolean).sort((a, b) => a.sc - b.sc || a.r.lbl.localeCompare(b.r.lbl)).slice(0, 12).map(h => h.r);
+  hi = 0;
+  res.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" data-i="${i}" aria-selected="${i === hi}"><span>${esc(h.lbl)}</span><span class="k">${esc(h.k)}</span></li>`).join('') : `<li aria-disabled="true"><span class="k">No matches</span></li>`;
+}
+function pick(i) { const h = hits[i]; if (!h) return; res.innerHTML = ''; q.value = h.lbl; q.blur(); select({ type: h.type, id: h.o.id }, true); }
+q.addEventListener('input', search);
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!hits.length) return; hi = (hi + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; [...res.children].forEach((li, i) => li.setAttribute('aria-selected', i === hi)); }
+  else if (e.key === 'Enter') pick(hi);
+  else if (e.key === 'Escape') { res.innerHTML = ''; q.blur(); }
+});
+res.addEventListener('pointerdown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+q.addEventListener('blur', () => setTimeout(() => res.innerHTML = '', 150));
 
 // ---------- interaction ----------
-function zoomX(f,px){const t=T(px);v.ppy*=f;clamp();v.x0=t-px/v.ppy;clamp();req()}
-function zoomY(f,py){const c=py-AX+v.sy;const it=rowAt(py)||ORDER[ORDER.length-1];const t0=top(it),frac=(c-t0)/(it.k==='h'?HH:v.rh);v.rh*=f;clamp();v.sy=top(it)+frac*(it.k==='h'?HH:v.rh)-(py-AX);clamp();req()}
-stage.addEventListener('wheel',e=>{e.preventDefault();anim=null;const r=stage.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const d=e.deltaMode===1?e.deltaY*16:e.deltaY,dx=e.deltaMode===1?e.deltaX*16:e.deltaX;
- if(e.ctrlKey||e.metaKey)zoomX(Math.exp(-d*0.01),px);else if(e.altKey)zoomY(Math.exp(-d*0.004),py);
- else if(e.shiftKey){v.x0+=(d||dx)/v.ppy;clamp();req()}else{v.x0+=dx/v.ppy;v.sy+=d;clamp();req()}},{passive:false});
-const P=new Map();let drag=null,pinch=null;
-stage.addEventListener('pointerdown',e=>{if(e.target!==cv)return;cv.setPointerCapture(e.pointerId);anim=null;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(P.size===1)drag={x:e.clientX,y:e.clientY,x0:v.x0,sy:v.sy,moved:false};
- else if(P.size===2){const [a,b]=[...P.values()];drag=null;pinch={dx:Math.abs(a.x-b.x),dy:Math.abs(a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,v:{...v}};}});
-cv.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
- if(P.has(e.pointerId))P.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&P.size===2){const [a,b]=[...P.values()],cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;Object.assign(v,pinch.v);
-  const t=T(pinch.cx-r.left);if(pinch.dx>40){v.ppy=pinch.v.ppy*Math.abs(a.x-b.x)/pinch.dx;clamp();}v.x0=t-cx/v.ppy;
-  if(pinch.dy>40){const py0=pinch.cy-r.top,it=rowAt(py0)||ORDER[0],fr=(py0-AX+v.sy-top(it))/(it.k==='h'?HH:v.rh);v.rh=pinch.v.rh*Math.abs(a.y-b.y)/pinch.dy;clamp();v.sy=top(it)+fr*(it.k==='h'?HH:v.rh)-(cy-AX);}
-  else v.sy=pinch.v.sy-(cy-(pinch.cy-r.top));clamp();req();return;}
- if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;stage.classList.add('drag')}if(drag.moved){v.x0=drag.x0-dx/v.ppy;v.sy=drag.sy-dy;clamp();req();tip.style.display='none'}return}
- const x=entAt(px,py);if(x!==hov){hov=x;req()}
- if(x&&e.pointerType==='mouse'){const t=T(px);tip.innerHTML=`<b>${esc(nameAt(x,t))}</b><br>${esc(span(x))}${x.lim?'<br>Limited recognition':''}`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw-6,px+14)+'px';tip.style.top=Math.min(H-60,py+14)+'px';}else tip.style.display='none';});
-function up(e){const r=stage.getBoundingClientRect();if(drag&&!drag.moved&&P.size===1){const x=entAt(e.clientX-r.left,e.clientY-r.top);select(x?{type:'s',id:x.id}:null,false);}
- P.delete(e.pointerId);if(P.size<2)pinch=null;if(P.size===0){drag=null;stage.classList.remove('drag')}else if(P.size===1){const p=[...P.values()][0];drag={x:p.x,y:p.y,x0:v.x0,sy:v.sy,moved:true}}}
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('pointerleave',()=>{if(hov){hov=null;req()}tip.style.display='none'});
-const $=id=>document.getElementById(id);
-$('zx+').onclick=()=>zoomX(1.6,W/2);$('zx-').onclick=()=>zoomX(1/1.6,W/2);
-$('zy+').onclick=()=>zoomY(1.3,AX+(H-AX)/2);$('zy-').onclick=()=>zoomY(1/1.3,AX+(H-AX)/2);
-$('fit').onclick=()=>animTo({ppy:minP(),x0:T0-3,rh:17,sy:0});
-$('ptog').onclick=()=>panel.classList.toggle('min');
-document.addEventListener('keydown',e=>{if(e.target===q)return;if(e.key==='+'||e.key==='=')zoomX(1.4,W/2);else if(e.key==='-')zoomX(1/1.4,W/2);else if(e.key==='/'){e.preventDefault();q.focus()}else if(e.key==='Escape')select(null)});
-const chips=$('chips');
-chips.innerHTML=REGIONS.map(r=>`<button data-r="${r.id}"><i style="background:${COL.light[r.id]}"></i>${esc(r.name)}</button>`).join('')+`<span class="help">Drag to pan · scroll moves rows · Ctrl/⌘+scroll or pinch zooms years · Alt+scroll zooms rows</span>`;
-chips.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const it=ORDER.find(o=>o.k==='h'&&o.reg===b.dataset.r);animTo({...v,sy:top(it)});});
-function recolor(){theme();chips.querySelectorAll('[data-r] i').forEach(i=>i.style.background=col[i.parentNode.dataset.r]);req()}
-new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
+function zoomX(f, px) { const t = T(px); v.ppy *= f; clamp(); v.x0 = t - px / v.ppy; clamp(); req(); }
+function zoomY(f, py) {
+  const c = py - AX + v.sy, it = rowAt(py) || ORDER[ORDER.length - 1], t0 = top(it), frac = (c - t0) / (it.k === 'h' ? HH : v.rh);
+  v.rh *= f; clamp(); v.sy = top(it) + frac * (it.k === 'h' ? HH : v.rh) - (py - AX); clamp(); req();
+}
+stage.addEventListener('wheel', e => {
+  e.preventDefault(); anim = null;
+  const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+  if (e.ctrlKey || e.metaKey) zoomX(Math.exp(-d * 0.01), px);
+  else if (e.altKey) zoomY(Math.exp(-d * 0.004), py);
+  else if (e.shiftKey) { v.x0 += (d || dx) / v.ppy; clamp(); req(); }
+  else { v.x0 += dx / v.ppy; v.sy += d; clamp(); req(); }
+}, { passive: false });
+const P = new Map(); let drag = null, pinch = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== cv) return;
+  cv.setPointerCapture(e.pointerId); anim = null; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (P.size === 1) drag = { x: e.clientX, y: e.clientY, x0: v.x0, sy: v.sy, moved: false };
+  else if (P.size === 2) { const [a, b] = [...P.values()]; drag = null; pinch = { dx: Math.abs(a.x - b.x), dy: Math.abs(a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, v: { ...v } }; }
+});
+cv.addEventListener('pointermove', e => {
+  const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (P.has(e.pointerId)) P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && P.size === 2) {
+    const [a, b] = [...P.values()], cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+    Object.assign(v, pinch.v);
+    const t = T(pinch.cx - r.left);
+    if (pinch.dx > 40) { v.ppy = pinch.v.ppy * Math.abs(a.x - b.x) / pinch.dx; clamp(); }
+    v.x0 = t - cx / v.ppy;
+    if (pinch.dy > 40) {
+      const py0 = pinch.cy - r.top, it = rowAt(py0) || ORDER[0], fr = (py0 - AX + v.sy - top(it)) / (it.k === 'h' ? HH : v.rh);
+      v.rh = pinch.v.rh * Math.abs(a.y - b.y) / pinch.dy; clamp(); v.sy = top(it) + fr * (it.k === 'h' ? HH : v.rh) - (cy - AX);
+    } else v.sy = pinch.v.sy - (cy - (pinch.cy - r.top));
+    clamp(); req(); return;
+  }
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; stage.classList.add('drag'); }
+    if (drag.moved) { v.x0 = drag.x0 - dx / v.ppy; v.sy = drag.sy - dy; clamp(); req(); tip.style.display = 'none'; }
+    return;
+  }
+  const x = entAt(px, py); if (x !== hov) { hov = x; req(); }
+  if (x && e.pointerType === 'mouse') {
+    const t = T(px);
+    tip.innerHTML = `<b>${esc(nameAt(x, t))}</b><br>${esc(span(x))}${x.lim ? '<br>Limited recognition' : ''}`;
+    tip.style.display = 'block'; const tw = tip.offsetWidth; tip.style.left = Math.min(W - tw - 6, px + 14) + 'px'; tip.style.top = Math.min(H - 60, py + 14) + 'px';
+  } else tip.style.display = 'none';
+});
+function up(e) {
+  const r = stage.getBoundingClientRect();
+  if (drag && !drag.moved && P.size === 1) { const x = entAt(e.clientX - r.left, e.clientY - r.top); select(x ? { type: 's', id: x.id } : null, false); }
+  P.delete(e.pointerId); if (P.size < 2) pinch = null;
+  if (P.size === 0) { drag = null; stage.classList.remove('drag'); }
+  else if (P.size === 1) { const p = [...P.values()][0]; drag = { x: p.x, y: p.y, x0: v.x0, sy: v.sy, moved: true }; }
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerleave', () => { if (hov) { hov = null; req(); } tip.style.display = 'none'; });
+const $ = id => document.getElementById(id);
+$('zx+').onclick = () => zoomX(1.6, W / 2); $('zx-').onclick = () => zoomX(1 / 1.6, W / 2);
+$('zy+').onclick = () => zoomY(1.3, AX + (H - AX) / 2); $('zy-').onclick = () => zoomY(1 / 1.3, AX + (H - AX) / 2);
+$('fit').onclick = () => animTo({ ppy: minP(), x0: T0 - 3, rh: CFG.rowHeight, sy: 0 });
+$('ptog').onclick = () => panel.classList.toggle('min');
+document.addEventListener('keydown', e => {
+  if (e.target === q) return;
+  if (e.key === '+' || e.key === '=') zoomX(1.4, W / 2); else if (e.key === '-') zoomX(1 / 1.4, W / 2);
+  else if (e.key === '/') { e.preventDefault(); q.focus(); } else if (e.key === 'Escape') select(null);
+});
+const chips = $('chips');
+chips.innerHTML = REGIONS.map(r => `<button data-r="${r.id}"><i style="background:${CFG.colors.light[r.id]}"></i>${esc(r.name)}</button>`).join('') + `<span class="help">Drag to pan · scroll moves rows · Ctrl/⌘+scroll or pinch zooms years · Alt+scroll zooms rows</span>`;
+chips.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const it = ORDER.find(o => o.k === 'h' && o.reg === b.dataset.r); animTo({ ...v, sy: top(it) }); });
+function recolor() { theme(); chips.querySelectorAll('[data-r] i').forEach(i => i.style.background = col[i.parentNode.dataset.r]); req(); }
+new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 
 // ---------- boot ----------
-if(matchMedia('(max-width:820px)').matches)panel.classList.add('min');
-theme();recolor();resize();v.ppy=minP();v.x0=T0-3;clamp();
-function fromHash(){const h=decodeURIComponent(location.hash.slice(1));const sid=h.slice(2).replace(/-/g,'_');if(h.startsWith('s-')&&ENT[sid])select({type:'s',id:sid},true);else if(EVI[h])select({type:'e',id:h},true);else select(null)}
-fromHash();window.addEventListener('hashchange',fromHash);
-if(document.fonts)document.fonts.ready.then(req);
+if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
+theme(); recolor(); resize(); v.ppy = minP(); v.x0 = T0 - 3; clamp();
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1)), sid = h.slice(2).replace(/-/g, '_');
+  if (h.startsWith('s-') && ENT[sid]) select({ type: 's', id: sid }, true);
+  else if (EVI[h]) select({ type: 'e', id: h }, true);
+  else select(null);
+}
+fromHash(); window.addEventListener('hashchange', fromHash);
+if (document.fonts) document.fonts.ready.then(req);
 }

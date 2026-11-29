@@ -7,3 +7,4 @@ v3 — per-region parent boxes ("France ↑", "United Kingdom ↑", "Soviet Unio
 v4 — parent boxes centered vertically on their group, set 44px left of the first branch, curves fan out from the box; boxes take no row of their own and draw on top.
 v5 — separate incoming boxes on the right for absorptions (clusters of 2+ within 5 years); single absorptions get a "→ X" tag. Outgoing boxes only feed new states.
 v6 — row order: states that merged into a line group under it (Montenegro under Serbia); offshoots of the latest stage sit closest (Kosovo, Montenegro directly under Serbia).
+v7 (unpublished) — extends back to 1800: about 80 pre-1900 states (Napoleonic Europe, the German and Italian states, Spanish American independence, the 19th-century kingdoms of Africa, Asia and the Pacific) and 23 events. Data split into data/<region>.js with Wikidata ids; display knobs and per-state overrides in display.js; build.mjs checks the data; Wikidata scripts in wikidata/.

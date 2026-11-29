@@ -1,0 +1,84 @@
+// Check the data, then assemble index.html (one self-contained page) from
+// head.html + data/*.js (order in data/files.json) + display.js + app.js.
+//   node build.mjs            check and build (stops on errors; warnings are printed)
+//   node build.mjs --check    check only
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const read = f => readFileSync(path.join(here, f), 'utf8');
+const files = JSON.parse(read('data/files.json')).map(f => 'data/' + f);
+const sources = [...files, 'display.js'].map(f => [f, read(f)]);
+
+// ---- checks ----
+const ctx = vm.createContext({});
+for (const [f, src] of sources) vm.runInContext(src, ctx, { filename: f });
+const { REGIONS, DATA, EVENTS, DISPLAY } = vm.runInContext('({REGIONS, DATA, EVENTS, DISPLAY})', ctx);
+const errors = [], warnings = [];
+const DATE = /^\d{3,4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
+const num = s => { const [y, m = 1, d = 1] = s.split('-').map(Number); return y + (m - 1) / 12 + (d - 1) / 365; };
+const ids = new Map();
+for (const reg of REGIONS) {
+  if (!DATA[reg.id]) errors.push(`region '${reg.id}' has no data file`);
+  for (const row of DATA[reg.id] || []) {
+    const [id, name, s, e, o = {}] = row;
+    const at = `${reg.id}/${id}`;
+    if (!/^[a-z][a-z0-9_]*$/.test(id)) errors.push(`${at}: id must be lower-case letters, digits, _`);
+    if (ids.has(id)) errors.push(`${at}: duplicate id (also in ${ids.get(id).reg})`);
+    ids.set(id, { reg: reg.id, name, s, e, o });
+    for (const [k, v] of [['start', s], ['end', e]]) if (v != null && !DATE.test(v)) errors.push(`${at}: bad ${k} date '${v}'`);
+    if (s && e && num(e) < num(s)) errors.push(`${at}: ends before it starts`);
+    if (e && Number(e.slice(0, 4)) < DISPLAY.startYear) warnings.push(`${at}: ends before the chart starts (${DISPLAY.startYear})`);
+    const known = new Set(['f', 't', 'r', 'n', 'lim', 'q', 'note', 'aka']);
+    for (const k of Object.keys(o)) if (!known.has(k)) warnings.push(`${at}: unknown option '${k}'`);
+    if (o.q && !/^Q\d+$/.test(o.q)) errors.push(`${at}: q must look like 'Q123'`);
+    if (o.n) {
+      let last = -Infinity;
+      o.n.forEach(([d], i) => {
+        if (i > 0 && (d == null || !DATE.test(d))) errors.push(`${at}: name ${i} needs a date`);
+        if (d && DATE.test(d)) { if (num(d) < last) errors.push(`${at}: names out of order`); last = num(d); if (e && num(d) > num(e)) errors.push(`${at}: name dated after the end`); }
+      });
+    }
+  }
+}
+for (const [id, x] of ids) {
+  for (const k of ['f', 't']) for (const ref of x.o[k] || []) if (!ids.has(ref)) errors.push(`${x.reg}/${id}: ${k} refers to unknown id '${ref}'`);
+  if (x.o.r && !ids.has(x.o.r)) errors.push(`${x.reg}/${id}: r refers to unknown id '${x.o.r}'`);
+  if (x.o.r && ids.get(x.o.r)?.reg !== x.reg) errors.push(`${x.reg}/${id}: r must point to a state in the same region`);
+}
+// states sharing a row must not overlap in time
+const chain = id => { const seen = new Set(); while (ids.get(id)?.o.r && !seen.has(id)) { seen.add(id); id = ids.get(id).o.r; } return id; };
+const rows = {};
+for (const [id, x] of ids) (rows[chain(id)] ??= []).push([id, x]);
+for (const list of Object.values(rows)) {
+  list.sort((p, q) => (p[1].s ? num(p[1].s) : -1e9) - (q[1].s ? num(q[1].s) : -1e9));
+  for (let i = 1; i < list.length; i++) {
+    const [pid, p] = list[i - 1], [qid] = list[i];
+    if (!p.e) errors.push(`${qid} continues the row of ${pid}, but ${pid} has no end date`);
+    else if (list[i][1].s && num(list[i][1].s) < num(p.e) - 0.01) warnings.push(`${qid} starts before ${pid} ends on the same row`);
+  }
+}
+const evIds = new Set();
+for (const ev of EVENTS) {
+  if (!/^[a-z0-9-]+$/.test(ev.id)) errors.push(`event ${ev.id}: id must be lower-case letters, digits, hyphens`);
+  if (evIds.has(ev.id)) errors.push(`event ${ev.id}: duplicate id`);
+  evIds.add(ev.id);
+  for (const k of ['a', 'b']) if (ev[k] != null && !DATE.test(ev[k])) errors.push(`event ${ev.id}: bad date ${k} '${ev[k]}'`);
+  for (const ref of ev.ids) if (!ids.has(ref)) errors.push(`event ${ev.id}: unknown state '${ref}'`);
+}
+for (const id of Object.keys(DISPLAY.states)) if (!ids.has(id)) warnings.push(`display.js: states.${id} is not a state id`);
+for (const b of DISPLAY.bands) for (const k of ['from', 'to']) if (!DATE.test(b[k])) errors.push(`display.js: band '${b.label}' has a bad ${k} date`);
+
+for (const w of warnings) console.warn('warning:', w);
+for (const e of errors) console.error('error:', e);
+console.log(`${ids.size} states, ${EVENTS.length} events: ${errors.length} errors, ${warnings.length} warnings`);
+if (errors.length) process.exit(1);
+
+// ---- build ----
+if (!process.argv.includes('--check')) {
+  const scripts = [...sources, ['app.js', read('app.js')]].map(([f, src]) => `<script>\n// ---- ${f} ----\n${src.trim()}\n</script>`).join('\n');
+  writeFileSync(path.join(here, 'index.html'), `${read('head.html')}${scripts}\n</body>\n</html>\n`);
+  console.log('wrote index.html');
+}

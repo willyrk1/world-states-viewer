@@ -1,0 +1,54 @@
+// How the chart looks and lays out. Every knob is here; app.js reads DISPLAY and nothing else is hard-coded.
+// After editing, run `node build.mjs` and reload index.html.
+const DISPLAY = {
+  // Left edge of the chart. A state whose start is null existed before this year
+  // and is drawn with a dotted lead-in.
+  startYear: 1800,
+
+  // ---- Sizes (px) ----
+  axisHeight: 30,      // year axis at the top
+  headerHeight: 28,    // region header rows
+  rowHeight: 17,       // initial row height (the Rows +/- buttons change it, 5..44)
+
+  // ---- Connectors ----
+  // A split/merge link becomes a "from X" / "→ X" text tag instead of a curve when its ends are
+  // in different regions or more than this many rows apart. The curve still shows on hover/select.
+  farRows: 12,
+  // A parent with at least this many offshoots in one region gets an outgoing box there ("France ↑").
+  parentBoxMin: 3,
+  // Absorptions into the same parent at most this many years apart share an incoming box on the right,
+  // if there are at least incomingBoxMin of them.
+  incomingBoxMin: 2,
+  incomingBoxYears: 5,
+  boxGap: 44,          // gap between a box and the first/last link it feeds
+
+  // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
+  bands: [
+    { from: '1803-05-18', to: '1815-11-20', label: 'Napoleonic Wars' },
+    { from: '1914-07-28', to: '1918-11-11', label: 'World War I' },
+    { from: '1939-09-01', to: '1945-09-02', label: 'World War II' },
+  ],
+
+  // ---- Region colours ----
+  colors: {
+    light: { eu: '#2563c9', ca: '#9a5b22', me: '#c27410', af: '#1f8f50', sa: '#d13b30', ea: '#b02a78', se: '#12878d', am: '#6447c0' },
+    dark:  { eu: '#6ea2ff', ca: '#d99a5c', me: '#f0a640', af: '#5cc985', sa: '#ff7a6e', ea: '#ee6fb0', se: '#4fd0d4', am: '#a28cff' },
+  },
+
+  // ---- Per-state overrides, keyed by state id ----
+  // hide: true          leave the state out of the chart (links to it are dropped)
+  // order: n            sort among its siblings: lower first (default 0). Siblings are the top-level
+  //                     rows of a region, or the rows nested under one chain.
+  // under: 'id'         nest this state's row chain under the chain of 'id' (same region)
+  // under: false        never nest it; make it a top-level row
+  // box: false          never give this state an outgoing/incoming box; true = always (even below parentBoxMin)
+  // links: 'tag'        always show this state's split/merge links as text tags
+  // links: 'curve'      always draw them as curves, however far apart
+  // color: '#rrggbb'    line colour (both themes) instead of the region colour
+  states: {
+    // Restored Italian duchies came "from France" (Napoleon's annexations) but belong with Italy.
+    parma: { under: 'italy' },
+    modena: { under: 'italy' },
+    etruria: { under: 'italy' },
+  },
+};

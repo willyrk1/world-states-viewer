@@ -1,40 +1,98 @@
 # World States Timeline
 
-An interactive timeline of every sovereign state since 1900, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce.
+An interactive timeline of every sovereign state since 1800, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce or the Unification of Italy.
 
-Live version: https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh
+Live version (v6, from 1900): https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh
+
+## Working on it
+
+Needs only Node (18+). No packages to install.
+
+```
+node serve.mjs          # preview at http://localhost:8137, rebuilt on every reload
+node build.mjs          # check the data and write index.html (the single self-contained page)
+node build.mjs --check  # check only
+```
+
+`build.mjs` stops on errors (unknown ids, bad dates, overlapping states on one row, broken events) and prints warnings.
 
 ## Files
 
-- `data.js`: the dataset. `REGIONS`, `DATA` (states by region) and `EVENTS` (named events).
-- `app.js`: the viewer. It draws on a canvas and handles layout, zoom/pan, search, the details panel and deep links.
-- `head.html`: the page shell and CSS.
-- `build.py`: joins the three files into one self-contained `index.html`. Run `python build.py`.
-- `versions/`: snapshots of each published version, plus `CHANGELOG.md`.
+| What you want to change | File |
+| --- | --- |
+| A state's dates, names, links | `data/<region>.js` (`eu`, `ca`, `me`, `af`, `sa`, `ea`, `se`, `am`) |
+| Regions and the data format | `data/regions.js` |
+| Named events | `data/events.js` |
+| How anything is drawn: start year, sizes, link/box rules, shaded periods, colours, per-state placement | `display.js` |
+| Page shell and CSS | `head.html` |
+| The viewer itself | `app.js` |
+| Wikidata import and checks | `wikidata/` |
 
-## Data format (data.js)
+`index.html` is generated; don't edit it by hand. `versions/` holds the published snapshots v1–v6 and their changelog.
+
+## Data format (data/*.js)
 
 Each state is `[id, name, start, end, opts]`:
-- `start` / `end` are `'YYYY-MM-DD'`, `'YYYY-MM'` or `'YYYY'`. `null` start means it existed before 1900; `null` end means it still exists.
+- `start` / `end` are `'YYYY-MM-DD'`, `'YYYY-MM'` or `'YYYY'`. `null` start means it existed before the chart starts (`DISPLAY.startYear`); `null` end means it still exists.
 - `opts.f`: ids it came from (a split or independence)
 - `opts.t`: ids it merged into or was absorbed by
-- `opts.r`: id of the state whose row it continues (e.g. Czechia continues Czechoslovakia's row)
+- `opts.r`: id of the state whose row it continues (Czechia continues Czechoslovakia's row; Algeria continues the Regency of Algiers)
 - `opts.n`: names over time, `[[date|null, name], ...]`
 - `opts.lim`: limited recognition (drawn dashed)
+- `opts.q`: the Wikidata item, e.g. `'Q170174'`
 - `opts.note`, `opts.aka` (search aliases)
 
 Events are `{id, n, aka, a, b, ids, d}`: id (letters/digits/hyphens, used as the URL `#hash`), name, aliases, start and end dates, the states involved, and a description.
 
+### What counts as a state
+
+Sovereign states and a few de facto ones. Protectorates, colonies, vassals and member states of the Holy Roman Empire are not shown as states: a state's line ends when it became a protectorate or was annexed, and starts when it became sovereign. Wartime occupations with a government in exile are shown as continuous. A few judgment calls are written into each state's `note`.
+
+## Display controls (display.js)
+
+Global knobs: `startYear`, row/header/axis sizes, `farRows` (when a link becomes a "from X" tag), `parentBoxMin`, `incomingBoxMin` / `incomingBoxYears`, `boxGap`, shaded `bands` (Napoleonic Wars, the World Wars), region `colors`.
+
+Per-state overrides go in `DISPLAY.states`, keyed by state id:
+
+| Option | Effect |
+| --- | --- |
+| `hide: true` | leave the state out (links to it are dropped) |
+| `order: n` | sort among its siblings, lower first (default 0) |
+| `under: 'id'` | nest this state's row under the row of `'id'` (same region) |
+| `under: false` | make it a top-level row |
+| `box: false` / `true` | never / always give it an outgoing or incoming box |
+| `links: 'tag'` / `'curve'` | force its links to text tags / curves |
+| `color: '#rrggbb'` | line colour instead of the region colour |
+
+Example: `parma: { under: 'italy' }` keeps the restored Duchy of Parma with Italy, although it came "from France".
+
 ## Layout rules (app.js)
 
-- States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region. Offshoots of the latest stage sit closest.
-- Long links (another region, or more than 12 rows away) become "from X" / "→ X" tags. Their curve shows on hover or select.
-- A parent with 3+ offshoots in a region gets a local outgoing box (e.g. "France ↑"). Groups of 2+ absorptions within 5 years get an incoming box on the right. Selecting a state draws one line from its box up to the real parent row.
+- States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region (or the one set with `under`). Offshoots of the latest stage sit closest.
+- Long links (another region, or more than `farRows` rows away) become "from X" / "→ X" tags. Their curve shows on hover or select.
+- A parent with `parentBoxMin`+ offshoots in a region gets a local outgoing box (e.g. "Spain ↑" in the Americas). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
+
+## Wikidata (wikidata/)
+
+`data/` is the source of truth and is edited by hand. Wikidata is used to find states and to check ours:
+
+```
+node wikidata/fetch.mjs           # pull candidate states (1800–1900 by default) and the tagged ones into wikidata/cache/
+node wikidata/fetch.mjs ids       # refresh only the states already tagged with q
+node wikidata/review.mjs          # candidates not yet in data/, as TSV (region guessed from coordinates)
+node wikidata/review.mjs --stub Q170588   # a data/ line to start from
+node wikidata/find.mjs "Kingdom of Fiji"  # search Wikidata by name
+node wikidata/check.mjs           # where our dates and links disagree with Wikidata
+```
+
+Settings are in `wikidata/config.mjs`: the years and notability threshold to fetch, which Wikidata classes are not states, candidates to ignore, and differences you have reviewed and accepted (`ACCEPT`). The cache is committed so the review and check scripts run offline and diffs show what changed upstream.
+
+Wikidata is a guide, not an authority: its items often cover a different span than ours (it dates "United Kingdom" from 1922 and keeps 1801–1922 as a separate item, and gives many states their medieval founding date). Expect `check.mjs` to report differences that are deliberate; accept those in `config.mjs`.
 
 ## Open ideas
 
 1. Fold states that never change (Switzerland, Andorra…) into one row per region.
 2. A focus view that shows only a state's family.
-3. Era buttons: Empires collapse 1914–23, Decolonization 1945–80, End of the Cold War 1989–93.
+3. Era buttons: Napoleonic Europe 1800–15, Latin American independence 1810–30, Empires collapse 1914–23, Decolonization 1945–80, End of the Cold War 1989–93.
 4. Next/previous event stepping.
-5. Extend back to 1800 or earlier and pull the data from Wikidata (start/end dates, "replaces" and "replaced by" links), keeping `data.js` as the format.
+5. More pre-1900 states: the smaller German states, Indian and Malay states that kept their sovereignty, more African kingdoms (Lesotho, Eswatini, the Toucouleur and Wassoulou empires). `wikidata/review.mjs` lists candidates.
