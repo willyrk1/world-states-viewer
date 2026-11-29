@@ -68,7 +68,10 @@ for (const ev of EVENTS) {
   for (const k of ['a', 'b']) if (ev[k] != null && !DATE.test(ev[k])) errors.push(`event ${ev.id}: bad date ${k} '${ev[k]}'`);
   for (const ref of ev.ids) if (!ids.has(ref)) errors.push(`event ${ev.id}: unknown state '${ref}'`);
 }
-for (const id of Object.keys(DISPLAY.states)) if (!ids.has(id)) warnings.push(`display.js: states.${id} is not a state id`);
+for (const [id, o] of Object.entries(DISPLAY.states)) {
+  if (!ids.has(id)) warnings.push(`display.js: states.${id} is not a state id`);
+  for (const k of ['under', 'before', 'after']) if (typeof o[k] === 'string' && !ids.has(o[k])) warnings.push(`display.js: states.${id}.${k} '${o[k]}' is not a state id`);
+}
 for (const b of DISPLAY.bands) for (const k of ['from', 'to']) if (!DATE.test(b[k])) errors.push(`display.js: band '${b.label}' has a bad ${k} date`);
 
 for (const w of warnings) console.warn('warning:', w);

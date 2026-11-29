@@ -116,6 +116,15 @@ for (const reg of REGIONS) {
   }
   for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
   blocks.sort((p, q) => p.o - q.o || p.a - q.a || (p.g ? -1 : 0) - (q.g ? -1 : 0) || p.n.localeCompare(q.n));
+  // before/after overrides: move a top-level block (with everything nested under it) next to another one
+  const blockOf = id => ENT[id] && blocks.find(b => b.cs.some(c => c.key === ENT[id].ck));
+  for (const [id, o] of Object.entries(CFG.states || {})) {
+    if (!o.before && !o.after) continue;
+    const b = blockOf(id), t = blockOf(o.before || o.after);
+    if (!b || !t || t === b) continue;
+    blocks.splice(blocks.indexOf(b), 1);
+    blocks.splice(blocks.indexOf(t) + (o.before ? 0 : 1), 0, b);
+  }
   const dfs = c => {
     const it = { k: 'r', c, reg: reg.id, hb: nH, rb: nR }; c.it = it; ORDER.push(it); nR++;
     c.kids.sort((p, q) => order(p.key) - order(q.key) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a).forEach(dfs);

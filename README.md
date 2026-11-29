@@ -60,6 +60,7 @@ Per-state overrides go in `DISPLAY.states`, keyed by state id:
 | `order: n` | sort among its siblings, lower first (default 0) |
 | `under: 'id'` | nest this state's row under the row of `'id'` (same region) |
 | `under: false` | make it a top-level row |
+| `before: 'id'` / `after: 'id'` | move this top-level row (with everything nested under it) right above / below the top-level row holding `'id'`; applied in the order listed |
 | `box: false` / `true` | never / always give it an outgoing or incoming box |
 | `links: 'tag'` / `'curve'` | force its links to text tags / curves |
 | `color: '#rrggbb'` | line colour instead of the region colour |

@@ -41,6 +41,8 @@ const DISPLAY = {
   //                     rows of a region, or the rows nested under one chain.
   // under: 'id'         nest this state's row chain under the chain of 'id' (same region)
   // under: false        never nest it; make it a top-level row
+  // before: 'id'        put this top-level row (and everything nested under it) right above the
+  // after: 'id'         top-level row holding 'id' / right below it. Applied in the order listed here.
   // box: false          never give this state an outgoing/incoming box; true = always (even below parentBoxMin)
   // links: 'tag'        always show this state's split/merge links as text tags
   // links: 'curve'      always draw them as curves, however far apart
@@ -50,5 +52,12 @@ const DISPLAY = {
     parma: { under: 'italy' },
     modena: { under: 'italy' },
     etruria: { under: 'italy' },
+    // Keep the German states together: the Italian rows and Liechtenstein go above the Holy Roman Empire,
+    // and Prussia (with what came from it) right below it.
+    liechtenstein: { under: false, before: 'hre' },
+    italy: { before: 'hre' },
+    twosicilies: { before: 'hre' },
+    papal: { before: 'hre' },
+    prussia: { after: 'hre' },
   },
 };
