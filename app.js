@@ -91,6 +91,11 @@ const CON = [];
     for (const p of x.f) { if (ENT[p].ck === x.ck) continue; const k = p + '>' + x.id; if (!seen.has(k)) { seen.add(k); CON.push({ from: p, to: x.id, t: x.a, kind: 'split' }); } }
     for (const q of x.t) { if (ENT[q].ck === x.ck) continue; const k = x.id + '>' + q; if (!seen.has(k)) { seen.add(k); CON.push({ from: x.id, to: q, t: end(x), kind: 'merge' }); } }
   }
+  // links between the same two rows (Syria into the UAR in 1958 and back out in 1961): remember the
+  // nearest other one, so the two curves can be kept from crossing when they are close
+  const pairKey = c => [ENT[c.from].ck, ENT[c.to].ck].sort().join('|'), byPair = {};
+  for (const c of CON) (byPair[pairKey(c)] ??= []).push(c);
+  for (const c of CON) for (const o of byPair[pairKey(c)]) if (o !== c && (!c.near || Math.abs(o.t - c.t) < Math.abs(c.near.t - c.t))) c.near = o;
 }
 
 // ---------- layout: row order ----------
@@ -247,7 +252,8 @@ function draw() {
     const on = sel && (sel.type === 's' ? (c.from === sel.id || c.to === sel.id) : (hiE.has(c.from) && hiE.has(c.to)));
     const hv = hov && (c.from === hov.id || c.to === hov.id);
     if (c.long && !on && !hv) continue;
-    const dx = Math.min(26, Math.abs(yb - ya) * 0.3 + 6);
+    let dx = Math.min(26, Math.abs(yb - ya) * 0.3 + 6);
+    if (c.near) dx = Math.min(dx, Math.max(2, Math.abs(X(c.near.t) - x) / 2 - 2));
     ctx.strokeStyle = colorOf(c.kind === 'split' ? B : A); ctx.globalAlpha = on || hv ? 1 : sel ? 0.1 : 0.38; ctx.lineWidth = on || hv ? 2.2 : 1.2; ctx.setLineDash([]);
     ctx.beginPath();
     if (gv) {
