@@ -28,7 +28,7 @@ DATA.eu=[
 ['saxony','Kingdom of Saxony','1806-12-20','1867-07-01',{f:['hre'],t:['germany'],q:'Q153015',aka:'Saxony'}],
 ['mecklenburg','Mecklenburg-Schwerin','1806-08-06','1867-07-01',{f:['hre'],t:['germany'],q:'Q158445',aka:'Grand Duchy of Mecklenburg-Schwerin'}],
 ['nassau','Duchy of Nassau','1806-08-30','1866-09-20',{f:['hre'],t:['prussia'],q:'Q836680',aka:'Nassau'}],
-['berg','Grand Duchy of Berg','1806-03-15','1813-11',{f:['hre'],q:'Q249428',note:'Napoleonic client state; its lands went to Prussia in 1815.'}],
+['berg','Grand Duchy of Berg','1806-03-15','1813-11',{f:['hre'],t:['prussia'],q:'Q249428',note:'Napoleonic client state; under Allied administration from November 1813, its lands went to Prussia at the Congress of Vienna (1815).'}],
 ['westphalia','Kingdom of Westphalia','1807-08-18','1813-10-26',{f:['prussia'],q:'Q153943',note:'Napoleonic kingdom under Jérôme Bonaparte, built largely from Prussian, Hessian and Hanoverian lands.'}],
 ['hanover','Kingdom of Hanover','1814-10-12','1866-09-20',{f:['westphalia'],t:['prussia'],q:'Q164079',aka:'Hanover, Hannover',note:'In personal union with the United Kingdom until 1837.'}],
 ['hessekassel','Electorate of Hesse','1813-11-21','1866-09-20',{f:['westphalia'],t:['prussia'],q:'Q529605',aka:'Hesse-Kassel, Hesse-Cassel, Kurhessen'}],
