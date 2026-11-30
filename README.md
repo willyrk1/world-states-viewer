@@ -2,7 +2,7 @@
 
 An interactive timeline of every sovereign state since 1800, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce or the Unification of Italy.
 
-Live version (v8, from 1800): https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh
+Live version (v8.1, from 1800): https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh
 
 ## Working on it
 
@@ -28,7 +28,7 @@ node build.mjs --check  # check only
 | The viewer itself | `app.js` |
 | Wikidata import and checks | `wikidata/` |
 
-`index.html` is generated; don't edit it by hand. `versions/` holds the published snapshots v1–v8 and their changelog.
+`index.html` is generated; don't edit it by hand. `versions/` holds the published snapshots v1–v8.1 and their changelog.
 
 ## Data format (data/*.js)
 
@@ -60,7 +60,7 @@ Per-state overrides go in `DISPLAY.states`, keyed by state id:
 | `order: n` | sort among its siblings, lower first (default 0) |
 | `under: 'id'` | nest this state's row under the row of `'id'` (same region) |
 | `under: false` | make it a top-level row |
-| `before: 'id'` / `after: 'id'` | move this top-level row (with everything nested under it) right above / below the top-level row holding `'id'`; also reorders two rows inside one box group (e.g. both under "Spain ↑"); applied in the order listed |
+| `before: 'id'` / `after: 'id'` | move this top-level row (with everything nested under it) right above / below the top-level row holding `'id'` (or the lane group of `'id'`, e.g. `'ottoman'` in Europe); also reorders two rows inside one box group (e.g. both under "Spain ↑"); applied in the order listed |
 | `box: false` / `true` | never / always group the states linked to it (as a lane or boxes) |
 | `lane: true` / `false` | show this outside parent as a lane / as boxes (overrides `lanes`) |
 | `links: 'tag'` / `'curve'` | force its links to text tags / curves |

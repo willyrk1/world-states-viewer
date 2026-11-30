@@ -253,10 +253,11 @@ for (const reg of REGIONS) {
   for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
   blocks.sort((p, q) => p.o - q.o || p.a - q.a || (p.g ? -1 : 0) - (q.g ? -1 : 0) || p.n.localeCompare(q.n));
   // before/after overrides: move a top-level block (with everything nested under it) next to another one
-  const blockOf = id => ENT[id] && blocks.find(b => b.cs.some(c => c.key === ENT[id].ck));
+  // (a target can also be the outside parent of a lane group, e.g. 'ottoman' for the Ottoman lane in Europe)
+  const blockOf = (id, lane) => ENT[id] && (blocks.find(b => b.cs.some(c => c.key === ENT[id].ck)) || lane && blocks.find(b => b.g && (b.g === id || b.g === ENT[id].ck)));
   for (const [id, o] of Object.entries(CFG.states || {})) {
     if (!o.before && !o.after) continue;
-    const b = blockOf(id), t = blockOf(o.before || o.after);
+    const b = blockOf(id), t = blockOf(o.before || o.after, true);
     if (!b || !t) continue;
     if (t === b) continue; // both in one group: applied when the group is laid out (groupMoves)
     blocks.splice(blocks.indexOf(b), 1);

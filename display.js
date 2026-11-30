@@ -82,6 +82,9 @@ const DISPLAY = {
     etruria: { under: 'france', order: -3 },
     ragusa: { order: -2 },
     batavian: { order: -1 },
+    // Austria-Hungary (with Austria, Hungary, Czechoslovakia, the State of SCS) right above the Ottoman lane,
+    // so the 1918 curve from the State of SCS into Yugoslavia is short.
+    ah: { before: 'ottoman' },
     // Scandinavia below the Russia group: Denmark (Iceland above Norway under it), then Sweden.
     denmark: { after: 'russia' },
     sweden: { after: 'denmark' },
