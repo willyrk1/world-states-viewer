@@ -208,6 +208,7 @@ for (const px of ORDER.filter(o => o.k === 'p')) {
   for (const c of ms) { if (cl.length && c.t - cl[cl.length - 1].t > CFG.incomingBoxYears) flush(); cl.push(c); }
   flush();
 }
+const MERGEIN = {}; for (const c of CON) if (c.kind === 'merge') (MERGEIN[c.to] ??= []).push(c);
 const BOXES = [...ORDER.filter(o => o.k === 'p' && o.mem.length), ...INB];
 const LANES = ORDER.filter(o => o.k === 'l' && o.b >= o.a);
 // the row a connector end is drawn on: the state's own row, or the lane standing in for an outside power
@@ -278,6 +279,7 @@ function draw() {
   // connectors. Links between neighbouring rows are drawn on top, after the labels (pass 1): otherwise the
   // white outline of a label starting at the same date ("Vietnam" in 1976) erases them.
   const drawCons = pass => { for (const c of CON) {
+    if (pass === 0) c.ex = null;
     const x = X(c.t); if ((x < -40 && !c.via) || x > W + 40) continue;
     const A = ENT[c.from], B = ENT[c.to], gv = c.via ? boxGeo(c.via) : null;
     const ya = gv && c.kind === 'split' ? gv.cy : lineY(rowOf(c, c.from)), yb = gv && c.kind === 'merge' ? gv.cy : lineY(rowOf(c, c.to));
@@ -288,9 +290,10 @@ function draw() {
     // Between neighbouring rows an S-curve hides behind the two lines and the end dot, so draw a wider
     // straight diagonal there instead (South Vietnam into Vietnam).
     const short = Math.abs(yb - ya) <= v.rh * 1.5;
-    if (short !== (pass === 1)) continue;
     let dx = short ? 16 : Math.min(26, Math.abs(yb - ya) * 0.3 + 6);
     if (c.near) dx = Math.min(dx, Math.max(2, Math.abs(X(c.near.t) - x) / 2 - 2));
+    if (c.kind === 'merge' && !gv) c.ex = x + dx; // where it lands, so the target's label can start after it
+    if (short !== (pass === 1)) continue;
     const k1 = short ? 1 / 3 : 1 / 2, k2 = short ? 2 / 3 : 1 / 2;
     ctx.strokeStyle = colorOf(c.kind === 'split' ? B : A); ctx.globalAlpha = on || hv ? 1 : sel ? 0.1 : 0.38; ctx.lineWidth = on || hv ? 2.2 : 1.2; ctx.setLineDash([]);
     ctx.beginPath();
@@ -354,7 +357,10 @@ function draw() {
     for (const x of it.c.ents) {
       const on = hiE.has(x.id); if (!lab && !(sel && sel.id === x.id) && hov !== x) continue;
       for (const g of x.seg) {
-        const lx = Math.max(X(g.a), 0) + 4, rx = X(g.b) - 4, room = rx - lx;
+        let lx = Math.max(X(g.a), 0) + 4;
+        // start the label after a merge curve that lands where it would begin (South Vietnam into Vietnam)
+        for (const c of MERGEIN[x.id] || []) if (c.ex != null && c.ex + 4 > lx && X(c.t) < lx + 8) lx = c.ex + 4;
+        const rx = X(g.b) - 4, room = rx - lx;
         if (room < 22 || rx < 0 || lx > W) continue;
         ctx.font = `${on ? 800 : 600} ${fs}px ${FONT}`;
         let s = g.n;
