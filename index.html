@@ -691,6 +691,13 @@ const DISPLAY = {
 //           navigation · details panel · search · interaction · boot.
 {
 const CFG = DISPLAY;
+// Debug mode (local use; see README "Debugging the layout"): ?debug shows the crossing count and marks each
+// crossing; ?try={"id":{"newRow":true},...} merges extra per-state overrides into DISPLAY.states for this load.
+const QS = new URLSearchParams(location.search), DEBUG = QS.has('debug') || QS.has('try');
+if (QS.has('try')) {
+  try { for (const [id, o] of Object.entries(JSON.parse(QS.get('try')))) CFG.states[id] = { ...CFG.states[id], ...o }; }
+  catch (err) { console.warn('?try is not valid JSON:', err.message); }
+}
 const T0 = CFG.startYear;
 const now = new Date();
 const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
@@ -953,6 +960,47 @@ const LANES = ORDER.filter(o => o.k === 'l' && o.b >= o.a);
 // the row a connector end is drawn on: the state's own row, or the lane standing in for an outside power
 const rowOf = (c, id) => c.lane && c.lane.of === id ? c.lane : CH[ENT[id].ck].it;
 const LANEPAD = 26; // px a lane runs past its first and last link, so the curves have room
+
+// ---------- debug: crossings ----------
+// A curve drawn between two rows of a region at time t crosses every row between them whose line exists at t.
+// Long links (tags) and box links are not drawn as row-to-row curves and are not counted.
+const CROSS = [];
+if (DEBUG) {
+  const rows = ORDER.filter(o => o.k === 'r');
+  for (const c of CON) {
+    if (c.long || c.via) continue;
+    const ia = rowOf(c, c.from), ib = rowOf(c, c.to);
+    if (ia.reg !== ib.reg) continue;
+    const lo = Math.min(ia.rb, ib.rb), hi = Math.max(ia.rb, ib.rb);
+    for (const r of rows) if (r.rb > lo && r.rb < hi && alive(r.c, c.t)) CROSS.push({ link: c.from + ' > ' + c.to, kind: c.kind, t: c.t, row: r.c.key, it: r });
+  }
+  // measure(over): crossing count with extra overrides, by loading the page in a hidden frame (needs serve.mjs)
+  const measure = over => new Promise(res => {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-4000px;top:0;width:1200px;height:800px';
+    f.src = location.pathname + '?debug&try=' + encodeURIComponent(JSON.stringify(over || {}));
+    f.onload = () => setTimeout(() => { const d = f.contentWindow.TIMELINE_DEBUG; f.remove(); res(d ? d.count : null); }, 50);
+    document.body.appendChild(f);
+  });
+  // greedy(ids, make, base): try make(id) for each id on top of base, keep what lowers the count (two passes)
+  const greedy = async (ids, make = id => ({ [id]: { newRow: true } }), base = {}) => {
+    let over = { ...base }, best = await measure(over); const start = best, kept = [];
+    for (let pass = 0; pass < 2; pass++) for (const id of ids) {
+      if (kept.includes(id)) continue;
+      const cand = { ...over }; for (const [k, o] of Object.entries(make(id))) cand[k] = { ...cand[k], ...o };
+      const x = await measure(cand); if (x != null && x < best) { best = x; over = cand; kept.push(id); }
+    }
+    return { start, best, kept, over };
+  };
+  window.TIMELINE_DEBUG = {
+    count: CROSS.length,
+    crossings: CROSS.map(({ link, kind, t, row }) => ({ link, kind, year: Math.round(t * 10) / 10, crosses: row })),
+    byRow: Object.entries(CROSS.reduce((m, x) => (m[x.row] = (m[x.row] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]),
+    // states that continue a row after a gap of 3+ years: candidates for newRow
+    newRowCandidates: L.filter(e => e.rowPrev && e.a - end(e.rowPrev) > 3 && !OV(e.id).newRow).map(e => e.id),
+    states: CFG.states, measure, greedy,
+  };
+}
 const tagNames = (ids, t) => [...new Set(ids.map(i => nameAt(ENT[i], t)))].join(', ');
 
 // ---------- events ----------
@@ -964,6 +1012,7 @@ const EVALL = [...EV, ...REN];
 const EVA = Object.fromEntries(EVALL.map(e => [e.id, e]));
 const BANDS = CFG.bands.map(b => ({ a: D(b.from), b: D(b.to), n: b.label }));
 document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0}: splits, mergers and renames. Dashed lines have limited recognition.`;
+if (DEBUG) document.getElementById('sub').textContent += ` · Debug: ${CROSS.length} crossings (red rings); TIMELINE_DEBUG in the console`;
 
 // ---------- view ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage'), tip = document.getElementById('tip');
@@ -1152,6 +1201,11 @@ function draw() {
     const reg = REGIONS.find(r => r.id === it.reg);
     ctx.fillStyle = pal.bg; ctx.fillRect(0, y, W, HH); ctx.fillStyle = col[it.reg] + '26'; ctx.fillRect(0, y, W, HH); ctx.fillStyle = col[it.reg]; ctx.fillRect(0, y + HH - 2, W, 2);
     ctx.fillStyle = pal.ink; ctx.font = `800 14px ${FONT}`; ctx.fillText(reg.name, 10, y + 19);
+  }
+  // debug: a red ring at each crossing
+  if (DEBUG) {
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#e0245e'; ctx.lineWidth = 2;
+    for (const x of CROSS) { const px = X(x.t), py = lineY(x.it); if (px < -5 || px > W + 5 || py < AX || py > H) continue; ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.stroke(); }
   }
   ctx.restore();
   // axis

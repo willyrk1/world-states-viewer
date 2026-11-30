@@ -75,6 +75,16 @@ Example: `parma: { under: 'italy' }` keeps the restored Duchy of Parma with Ital
 - Long links (another region, or more than `farRows` rows away) become "from X" / "→ X" tags. Their curve shows on hover or select.
 - A parent from another region with `parentBoxMin`+ linked states in a region gets grouped there. With `lanes: true` (the default) it gets one thin lane row named after it at the top of the group (e.g. "United Kingdom" in Africa), and every split from it and merge into it connects to the lane at its own date. Rows in a group are ordered so the curves do not cross: states only ever absorbed by that parent come first, earliest on top; then states that became independent of it, latest on top (a state absorbed and later independent again sorts by its independence). With `lanes: false` it gets a local outgoing box (e.g. "Spain ↑"). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` then get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
 
+## Debugging the layout
+
+With `node serve.mjs` running:
+
+- `http://localhost:8137/?debug` shows how many curves cross a line (in the subtitle) and rings each crossing in red.
+- `?try={"tuscany":{"newRow":true}}` (URL-encoded) applies extra `display.js` overrides for that load only, to try them before editing the file.
+- In the browser console, `TIMELINE_DEBUG` lists the crossings (`crossings`, `byRow`), the `newRowCandidates`, and has `measure(overrides)` (the count with those overrides) and `greedy(ids, make)` (tries each and keeps what lowers the count).
+
+The project skill `.claude/skills/uncross-layout` walks through using these to tidy a region.
+
 ## Wikidata (wikidata/)
 
 `data/` is the source of truth and is edited by hand. Wikidata is used to find states and to check ours:
