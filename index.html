@@ -775,7 +775,11 @@ for (const reg of REGIONS) {
   for (const [g, cs] of Object.entries(byG)) {
     if (cs.length < CFG.parentBoxMin && OV(g).box !== true) continue;
     cs.forEach(c => used.add(c));
-    blocks.push({ g, cs: cs.sort((p, q) => order(p.key) - order(q.key) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name)), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
+    // rows in a group sort by when they first link to the group's parent (absorbed or independent first = on top,
+    // next to the lane), which keeps the curves from crossing
+    const firstLink = c => Math.min(...c.ents.map(e => e.f.includes(g) ? e.a : e.t.includes(g) ? end(e) : Infinity), Infinity);
+    for (const c of cs) c.fl = firstLink(c);
+    blocks.push({ g, cs: cs.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name)), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
   }
   for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
   blocks.sort((p, q) => p.o - q.o || p.a - q.a || (p.g ? -1 : 0) - (q.g ? -1 : 0) || p.n.localeCompare(q.n));

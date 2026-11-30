@@ -72,7 +72,7 @@ Example: `parma: { under: 'italy' }` keeps the restored Duchy of Parma with Ital
 
 - States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region (or the one set with `under`). Offshoots of the latest stage sit closest.
 - Long links (another region, or more than `farRows` rows away) become "from X" / "→ X" tags. Their curve shows on hover or select.
-- A parent from another region with `parentBoxMin`+ linked states in a region gets grouped there. With `lanes: true` (the default) it gets one thin lane row named after it at the top of the group (e.g. "United Kingdom" in Africa), and every split from it and merge into it connects to the lane at its own date. With `lanes: false` it gets a local outgoing box (e.g. "Spain ↑"). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` then get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
+- A parent from another region with `parentBoxMin`+ linked states in a region gets grouped there. With `lanes: true` (the default) it gets one thin lane row named after it at the top of the group (e.g. "United Kingdom" in Africa), and every split from it and merge into it connects to the lane at its own date. Rows in a group are ordered by when they first link to that parent (absorbed or independent first, on top), which keeps curves from crossing. With `lanes: false` it gets a local outgoing box (e.g. "Spain ↑"). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` then get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
 
 ## Wikidata (wikidata/)
 
