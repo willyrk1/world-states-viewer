@@ -777,6 +777,19 @@ const groupKey = c => { for (const e of c.ents) { const g = crossFrom(e)[0] || c
 // how late in par's chain kid attaches (offshoots of the latest stage sit closest)
 const linkIndex = (par, kid) => { let m = -1; for (const e of kid.ents) for (const i of [...e.f, ...e.t]) { const j = par.ents.indexOf(ENT[i]); if (j > m) m = j; } return m; };
 const order = key => OV(key).order ?? 0;
+// Sort key for rows grouped under one parent (a lane, or a chain's nested rows), so the curves don't cross:
+// rows only ever absorbed by it first, earliest on top (each curve rises after the rows above have ended), then
+// rows that became independent of it, latest on top (each curve drops before the rows above have started).
+// A row absorbed and later independent again (Đại Nam → North Vietnam) sorts by its independence: its old
+// absorption curve then only passes rows that did not exist yet. Rows with no link to it go last.
+const linkKey = (c, isPar) => {
+  let split = Infinity, merge = Infinity;
+  for (const e of c.ents) {
+    if (e.f.some(isPar)) split = Math.min(split, e.a);
+    if (e.t.some(isPar)) merge = Math.min(merge, end(e));
+  }
+  return split < Infinity ? 1e5 - split : merge;
+};
 const ORDER = []; let nH = 0, nR = 0; const PROX = {};
 for (const reg of REGIONS) {
   ORDER.push({ k: 'h', reg: reg.id, hb: nH, rb: nR }); nH++;
@@ -787,20 +800,7 @@ for (const reg of REGIONS) {
   for (const [g, cs] of Object.entries(byG)) {
     if (cs.length < CFG.parentBoxMin && OV(g).box !== true) continue;
     cs.forEach(c => used.add(c));
-    // Rows in a group sort by their first link to the group's parent, so the curves don't cross:
-    // rows only ever absorbed first, earliest on top (each curve rises after the rows above have ended), then
-    // rows that became independent of it, latest on top (each curve drops before the rows above have started).
-    // A row absorbed and later independent again (Đại Nam → North Vietnam) sorts by its independence: its old
-    // absorption curve then only passes rows that did not exist yet.
-    const firstLink = c => {
-      let split = Infinity, merge = Infinity;
-      for (const e of c.ents) {
-        if (e.f.includes(g)) split = Math.min(split, e.a);
-        if (e.t.includes(g)) merge = Math.min(merge, end(e));
-      }
-      return split < Infinity ? 1e5 - split : merge;
-    };
-    for (const c of cs) c.fl = firstLink(c);
+    for (const c of cs) c.fl = linkKey(c, i => i === g);
     blocks.push({ g, cs: cs.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name)), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
   }
   for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
@@ -823,7 +823,8 @@ for (const reg of REGIONS) {
   }
   const dfs = c => {
     const it = { k: 'r', c, reg: reg.id, hb: nH, rb: nR }; c.it = it; ORDER.push(it); nR++;
-    c.kids.sort((p, q) => order(p.key) - order(q.key) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a).forEach(dfs);
+    for (const k of c.kids) k.fl = linkKey(k, i => ENT[i].ck === c.key);
+    c.kids.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a).forEach(dfs);
   };
   for (const b of blocks) {
     if (b.g && (OV(b.g).lane ?? CFG.lanes)) {

@@ -70,7 +70,7 @@ Example: `parma: { under: 'italy' }` keeps the restored Duchy of Parma with Ital
 
 ## Layout rules (app.js)
 
-- States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region (or the one set with `under`). Offshoots of the latest stage sit closest.
+- States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region (or the one set with `under`). Nested rows, like rows under a lane, are ordered so the curves do not cross: states only ever absorbed by the parent first, earliest on top; then states that became independent of it, latest on top (a state absorbed and later independent again sorts by its independence). `order` overrides this.
 - Long links (another region, or more than `farRows` rows away) become "from X" / "→ X" tags. Their curve shows on hover or select.
 - A parent from another region with `parentBoxMin`+ linked states in a region gets grouped there. With `lanes: true` (the default) it gets one thin lane row named after it at the top of the group (e.g. "United Kingdom" in Africa), and every split from it and merge into it connects to the lane at its own date. Rows in a group are ordered so the curves do not cross: states only ever absorbed by that parent come first, earliest on top; then states that became independent of it, latest on top (a state absorbed and later independent again sorts by its independence). With `lanes: false` it gets a local outgoing box (e.g. "Spain ↑"). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` then get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
 
