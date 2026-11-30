@@ -12,3 +12,4 @@ v8 (published 2026-11-30) — Europe reordered (Scandinavia below Russia, France
 v8.1 (published 2026-11-30) — Austria-Hungary's group moved right above the Ottoman lane in Europe (before/after can now name a lane's outside parent), so the State of SCS → Yugoslavia curve is short.
 v8.2 (published 2026-11-30) — Russia's group and Scandinavia moved to the end of Europe, below the Ottoman group, so Austria-Hungary sits closer to the German states.
 v8.3 (published 2026-11-30) — Portugal, San Marino, Spain, Switzerland and the UK group moved to the bottom of Europe after Scandinavia, so Austria-Hungary follows the German states directly.
+v8.4 (published 2026-11-30) — the Grand Duchy of Berg merges into Prussia at its end (November 1813).
