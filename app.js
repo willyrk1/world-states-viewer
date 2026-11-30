@@ -90,6 +90,11 @@ for (const c of Object.values(CH)) {
   else if (u && ENT[u]) c.par = ENT[u].ck !== c.key && ENT[u].reg === c.reg ? ENT[u].ck : c.par;
   c.kids = [];
 }
+// break parent loops (A nested under B under A, e.g. after newRow or under): the row closing the loop goes top-level
+for (const c of Object.values(CH)) {
+  const seen = new Set([c.key]);
+  for (let p = c.par; p; p = CH[p].par) { if (p === c.key) { c.par = null; break; } if (seen.has(p)) break; seen.add(p); }
+}
 for (const c of Object.values(CH)) if (c.par) CH[c.par].kids.push(c);
 const KIDS = {}, INTO = {};
 for (const x of L) { for (const p of x.f) (KIDS[p] ??= []).push(x); for (const q of x.t) (INTO[q] ??= []).push(x); }

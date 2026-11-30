@@ -670,6 +670,15 @@ const DISPLAY = {
     // Georgia (1918, 1991) off Kartli-Kakheti's row, so the kingdom can sit by Russia with a short 1801 curve
     // and Georgia among the 1991 independences.
     georgia1: { newRow: true },
+    // Also off their predecessors' rows, because it removes crossing curves (measured; 75 -> 63 crossings overall),
+    // or shortens a long curve from an early absorption (Vietnam, Sri Lanka).
+    nvietnam: { newRow: true },   // North Vietnam/Vietnam off Đại Nam
+    srilanka: { newRow: true },   // Sri Lanka off the Kingdom of Kandy
+    tuscany: { newRow: true },    // restored Tuscany off Etruria
+    estonia2: { newRow: true }, latvia2: { newRow: true }, lithuania2: { newRow: true }, // 1991 off 1918–40
+    transvaal: { newRow: true },  // South African Republic 1881 off 1852–77
+    burma: { newRow: true },      // Burma off the Konbaung kingdom
+    brunei: { newRow: true },     // Brunei 1984 off the sultanate before the protectorate
     // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
     peru: { before: 'bolivia' },
   },
@@ -768,6 +777,11 @@ for (const c of Object.values(CH)) {
   if (u === false) c.par = null;
   else if (u && ENT[u]) c.par = ENT[u].ck !== c.key && ENT[u].reg === c.reg ? ENT[u].ck : c.par;
   c.kids = [];
+}
+// break parent loops (A nested under B under A, e.g. after newRow or under): the row closing the loop goes top-level
+for (const c of Object.values(CH)) {
+  const seen = new Set([c.key]);
+  for (let p = c.par; p; p = CH[p].par) { if (p === c.key) { c.par = null; break; } if (seen.has(p)) break; seen.add(p); }
 }
 for (const c of Object.values(CH)) if (c.par) CH[c.par].kids.push(c);
 const KIDS = {}, INTO = {};
