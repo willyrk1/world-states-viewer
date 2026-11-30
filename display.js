@@ -59,19 +59,22 @@ const DISPLAY = {
   states: {
     // Keep the German states together: the Italian rows and Liechtenstein go above the Holy Roman Empire,
     // and Prussia (with what came from it) right below it.
-    liechtenstein: { under: false, before: 'hre' },
+    // (Listed in this order on purpose: each move applies to the rows as the earlier ones left them.)
     italy: { before: 'hre' },
     twosicilies: { before: 'hre' },
     papal: { before: 'hre' },
+    liechtenstein: { under: false, before: 'hre' },
     prussia: { after: 'hre' },
-    // Restored Italian duchies came "from France" (Napoleon's annexations); as their own rows they sit
-    // above Liechtenstein: Etruria/Tuscany, Parma, Modena. (Listed after liechtenstein so it has moved first.)
-    etruria: { under: false, before: 'liechtenstein' },
-    parma: { under: false, before: 'liechtenstein' },
-    modena: { under: false, before: 'liechtenstein' },
-    // France's offshoots: Luxembourg, Monaco, the Netherlands first.
-    luxembourg: { order: -3 },
-    monaco: { order: -2 },
+    // Restored duchies of Parma and Modena came "from France"; as their own rows they sit right above Italy.
+    parma: { under: false, before: 'italy' },
+    modena: { under: false, before: 'italy' },
+    // France's rows: Luxembourg and Monaco (both from 1814), then Napoleon's absorptions, earliest on top
+    // so the curves don't cross: Liguria 1805, Etruria/Tuscany 1807, Ragusa 1808, Holland/Netherlands 1810.
+    luxembourg: { order: -6 },
+    monaco: { order: -5 },
+    liguria: { order: -4 },
+    etruria: { under: 'france', order: -3 },
+    ragusa: { order: -2 },
     batavian: { order: -1 },
     // Scandinavia below the Russia group: Denmark (Iceland above Norway under it), then Sweden.
     denmark: { after: 'russia' },
