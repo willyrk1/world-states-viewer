@@ -800,6 +800,13 @@ document.addEventListener('keydown', e => {
 });
 const chips = $('chips');
 chips.innerHTML = REGIONS.map(r => `<button data-r="${r.id}"><i style="background:${CFG.colors.light[r.id]}"></i>${esc(r.name)}</button>`).join('') + `<span class="help">Drag to pan · scroll moves rows · Ctrl/⌘+scroll or pinch zooms years · Alt+scroll zooms rows</span>`;
+// Phones: a button at the start of the chips row hides the header (title, search, zoom) to give the chart room.
+const htog = document.createElement('button'); htog.id = 'htog';
+const setHead = hide => { $('app').classList.toggle('nohead', hide); htog.textContent = hide ? '▾' : '▴'; htog.setAttribute('aria-label', hide ? 'Show header' : 'Hide header'); htog.setAttribute('aria-expanded', String(!hide)); try { localStorage.setItem('wst-nohead', hide ? '1' : ''); } catch {} };
+htog.onclick = () => setHead(!$('app').classList.contains('nohead'));
+chips.prepend(htog);
+let hid0 = false; try { hid0 = localStorage.getItem('wst-nohead') === '1'; } catch {}
+setHead(hid0);
 chips.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const it = ORDER.find(o => o.k === 'h' && o.reg === b.dataset.r); animTo({ ...v, sy: top(it) }); });
 function recolor() { theme(); chips.querySelectorAll('[data-r] i').forEach(i => i.style.background = col[i.parentNode.dataset.r]); req(); }
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
