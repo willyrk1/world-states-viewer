@@ -28,9 +28,10 @@ const DISPLAY = {
   incomingBoxMin: 2,
   incomingBoxYears: 5,
   boxGap: 44,          // gap between a box and the first/last link it feeds
-  // Rows under one parent are ordered to avoid crossing curves; each crossing costs 1 and each row a curve
-  // passes costs this much, so long curves are avoided too. Raise it to pull linked rows closer to the parent.
-  curveLengthCost: 0.15,
+  // Rows under one parent are ordered to avoid crossing curves (each crossing costs 1). Each row a curve
+  // passes can cost this much too, to pull linked rows closer to their parent; 0 = only crossings count, and
+  // where they tie the default order stands (absorptions earliest first, independences latest first).
+  curveLengthCost: 0,
 
   // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
   bands: [
@@ -59,6 +60,8 @@ const DISPLAY = {
   // links: 'tag'        always show this state's split/merge links as text tags
   // links: 'curve'      always draw them as curves, however far apart
   // color: '#rrggbb'    line colour (both themes) instead of the region colour
+  // newRow: true        start this state on a row of its own instead of continuing its r row; the states
+  //                     after it on that row come along. The details panel still shows the continuity.
   states: {
     // Keep the German states together: the Italian rows and Liechtenstein go above the Holy Roman Empire,
     // and Prussia (with what came from it) right below it.
@@ -83,6 +86,9 @@ const DISPLAY = {
     denmark: { after: 'russia' },
     sweden: { after: 'denmark' },
     iceland: { order: -1 },
+    // Georgia (1918, 1991) off Kartli-Kakheti's row, so the kingdom can sit by Russia with a short 1801 curve
+    // and Georgia among the 1991 independences.
+    georgia1: { newRow: true },
     // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
     peru: { before: 'bolivia' },
   },

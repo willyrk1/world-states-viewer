@@ -68,6 +68,17 @@ const nameAt = (x, t) => { for (const g of x.seg) if (t < g.b) return g.n; retur
 const chainKey = x => x.r ? chainKey(ENT[x.r]) : x.id;
 const CH = {};
 for (const x of L) { x.ck = chainKey(x); (CH[x.ck] ??= { key: x.ck, reg: ENT[x.ck].reg, ents: [] }).ents.push(x); }
+// newRow override: a state starts a row of its own, taking the later states of its chain with it
+// (Georgia 1918 leaves Kartli-Kakheti's row). rowPrev/rowNext keep the data's continuity for the details panel.
+for (const c of Object.values(CH)) {
+  c.ents.sort((p, q) => p.a - q.a);
+  c.ents.forEach((e, i) => { e.rowPrev = c.ents[i - 1]; e.rowNext = c.ents[i + 1]; });
+  let cur = c;
+  for (const e of [...c.ents]) {
+    if (e !== c.ents[0] && OV(e.id).newRow) cur = CH[e.id] = { key: e.id, reg: e.reg, ents: [] };
+    if (cur !== c) { c.ents.splice(c.ents.indexOf(e), 1); cur.ents.push(e); e.ck = cur.key; }
+  }
+}
 for (const c of Object.values(CH)) {
   c.ents.sort((p, q) => p.a - q.a);
   c.a = c.ents[0].a;
@@ -534,7 +545,7 @@ function renderHome() {
     `<p class="note">Sovereign states and a few de facto ones, dated to the day where known. Compiled by hand and checked against Wikidata. Wartime occupations with governments in exile are shown as continuous unless the state was annexed or dissolved.</p>`;
 }
 function renderEntity(x) {
-  const c = CH[x.ck], i = c.ents.indexOf(x), prev = c.ents[i - 1], next = c.ents[i + 1];
+  const prev = x.rowPrev, next = x.rowNext; // as in the data, even where newRow splits the row
   const from = [...x.f.map(k => ENT[k]), ...(prev && !x.f.includes(prev.id) ? [prev] : [])];
   const to = [...x.t.map(k => ENT[k]), ...(KIDS[x.id] || []).filter(k => k !== next), ...(next ? [next] : [])];
   const evs = EVALL.filter(e => e.ids.includes(x.id)).sort((p, q) => p.ta - q.ta);
