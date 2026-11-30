@@ -126,7 +126,14 @@ for (const reg of REGIONS) {
   for (const [id, o] of Object.entries(CFG.states || {})) {
     if (!o.before && !o.after) continue;
     const b = blockOf(id), t = blockOf(o.before || o.after);
-    if (!b || !t || t === b) continue;
+    if (!b || !t) continue;
+    if (t === b) { // both in one group (e.g. under "Spain ↑"): reorder the rows inside it
+      const c = b.cs.find(c => c.key === ENT[id].ck), tc = b.cs.find(c => c.key === ENT[o.before || o.after].ck);
+      if (c === tc) continue;
+      b.cs.splice(b.cs.indexOf(c), 1);
+      b.cs.splice(b.cs.indexOf(tc) + (o.before ? 0 : 1), 0, c);
+      continue;
+    }
     blocks.splice(blocks.indexOf(b), 1);
     blocks.splice(blocks.indexOf(t) + (o.before ? 0 : 1), 0, b);
   }

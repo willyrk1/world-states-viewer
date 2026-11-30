@@ -43,6 +43,7 @@ const DISPLAY = {
   // under: false        never nest it; make it a top-level row
   // before: 'id'        put this top-level row (and everything nested under it) right above the
   // after: 'id'         top-level row holding 'id' / right below it. Applied in the order listed here.
+  //                     Also works between two rows of one box group (e.g. both under "Spain ↑").
   // box: false          never give this state an outgoing/incoming box; true = always (even below parentBoxMin)
   // links: 'tag'        always show this state's split/merge links as text tags
   // links: 'curve'      always draw them as curves, however far apart
@@ -59,5 +60,7 @@ const DISPLAY = {
     twosicilies: { before: 'hre' },
     papal: { before: 'hre' },
     prussia: { after: 'hre' },
+    // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
+    peru: { before: 'bolivia' },
   },
 };

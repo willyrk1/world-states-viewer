@@ -624,6 +624,7 @@ const DISPLAY = {
   // under: false        never nest it; make it a top-level row
   // before: 'id'        put this top-level row (and everything nested under it) right above the
   // after: 'id'         top-level row holding 'id' / right below it. Applied in the order listed here.
+  //                     Also works between two rows of one box group (e.g. both under "Spain ↑").
   // box: false          never give this state an outgoing/incoming box; true = always (even below parentBoxMin)
   // links: 'tag'        always show this state's split/merge links as text tags
   // links: 'curve'      always draw them as curves, however far apart
@@ -640,6 +641,8 @@ const DISPLAY = {
     twosicilies: { before: 'hre' },
     papal: { before: 'hre' },
     prussia: { after: 'hre' },
+    // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
+    peru: { before: 'bolivia' },
   },
 };
 </script>
@@ -773,7 +776,14 @@ for (const reg of REGIONS) {
   for (const [id, o] of Object.entries(CFG.states || {})) {
     if (!o.before && !o.after) continue;
     const b = blockOf(id), t = blockOf(o.before || o.after);
-    if (!b || !t || t === b) continue;
+    if (!b || !t) continue;
+    if (t === b) { // both in one group (e.g. under "Spain ↑"): reorder the rows inside it
+      const c = b.cs.find(c => c.key === ENT[id].ck), tc = b.cs.find(c => c.key === ENT[o.before || o.after].ck);
+      if (c === tc) continue;
+      b.cs.splice(b.cs.indexOf(c), 1);
+      b.cs.splice(b.cs.indexOf(tc) + (o.before ? 0 : 1), 0, c);
+      continue;
+    }
     blocks.splice(blocks.indexOf(b), 1);
     blocks.splice(blocks.indexOf(t) + (o.before ? 0 : 1), 0, b);
   }
