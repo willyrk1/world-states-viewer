@@ -143,21 +143,83 @@ const linkKey = (c, isPar) => {
   }
   return split < Infinity ? 1e5 - split : merge;
 };
-// Then fine-tune that order by counting crossings: a row's curve to the parent (on top) at time t crosses every
-// row above it, nested rows included, whose line exists at t; long curves cost a little too (curveLengthCost).
-// Rows are moved one at a time to wherever the cost drops, until nothing improves. Rows only move among rows
-// with the same `order` value.
+// Then fine-tune that order by counting crossings. Every curve with one end in a row of the group (or in a
+// row nested under it) and the other end outside that row's subtree is counted:
+//   to something already placed (the parent, a lane, rows above the group): it crosses the group's rows above it;
+//   to something not placed yet (rows below the group, e.g. Prussia below the German states): those below it;
+//   to another row of the group: the rows between the two.
+// A row is crossed when its line, or a line nested under it, exists at that moment. Long curves can cost a little
+// too (curveLengthCost). Rows move one at a time to wherever the cost drops, until nothing improves, and only
+// among rows with the same `order` value. Links to other regions are tags and are not counted, except to the
+// group's own outside parent (the lane, on top).
 const subtree = c => [c, ...c.kids.flatMap(subtree)];
-const alive = (c, t) => c.ents.some(e => e.a < t - 1e-3 && end(e) > t + 1e-3);
+// weight of crossing row c at time t: 0 if its line doesn't exist then; 0.2 if the line starts or ends within a
+// year (crossings inside a fan of lines starting or ending together are hard to see); else 1
+const alive = (c, t) => {
+  let w = 0;
+  for (const e of c.ents) if (e.a < t - 1e-3 && end(e) > t + 1e-3) w = Math.max(w, Math.min(t - e.a, end(e) - t) < 1 ? 0.2 : 1);
+  return w;
+};
+const aliveSum = (chains, t) => chains.reduce((s, ch) => s + alive(ch, t), 0);
+const forcedLinks = c => OV(c.from).links || OV(c.to).links;
+const CONBY = {};
+for (const c of CON) for (const id of [c.from, c.to]) (CONBY[ENT[id].ck] ??= new Set()).add(c);
+const TAGCOST = 0.5; // a link shown as a text tag instead of a curve costs half a crossing
+const outside = (chains, t) => [chains.length, aliveSum(chains, t)];
+// LAYOUT.between(key, groupSets): chains that will sit between the group being ordered and a row placed later
+// (rows of the current block not placed yet, then whole blocks up to the target's block)
+const LAYOUT = { blocks: [], bi: 0, between(key, groupSets) {
+  const inGroup = ck => groupSets.some(s => s.has(ck));
+  const bj = this.blocks.findIndex(b => b.set.has(key));
+  if (bj <= this.bi) return [];
+  const rest = [...this.blocks[this.bi].set].filter(ck => !CH[ck].it && !inGroup(ck)).map(ck => CH[ck]);
+  return [...rest, ...this.blocks.slice(this.bi + 1, bj).flatMap(b => [...b.set].map(ck => CH[ck]))];
+} };
 function uncross(rows, isPar) {
-  const n = rows.length; if (n < 3 || n > 80) return rows;
-  const links = rows.map(c => c.ents.flatMap(e => [...(e.f.some(isPar) ? [e.a] : []), ...(e.t.some(isPar) ? [end(e)] : [])]));
-  const subs = rows.map(subtree);
-  // W[j][i]: cost of row j sitting above row i: each crossing counts 1, and each row a curve passes counts
-  // DISPLAY.curveLengthCost, so long curves from far down the group are avoided too
-  const L = CFG.curveLengthCost;
-  const W = rows.map((_, j) => rows.map((_, i) => i === j ? 0 : links[i].reduce((s, t) => s + subs[j].filter(c => alive(c, t)).length + L * subs[j].length, 0)));
-  const cost = o => { let s = 0; for (let p = 0; p < o.length; p++) for (let q = p + 1; q < o.length; q++) s += W[o[p]][o[q]]; return s; };
+  const n = rows.length; if (n < 2 || n > 80) return rows;
+  const subs = rows.map(subtree), inSub = subs.map(s => new Set(s.map(c => c.key)));
+  const sibOf = ck => inSub.findIndex(s => s.has(ck));
+  const sizes = subs.map(s => s.length), L = CFG.curveLengthCost;
+  // each link: the row it belongs to (i), where its other end is (up / down / sibling j), and V[k] = cost of
+  // passing row k (alive lines in k's subtree at the link's time, plus the length cost)
+  const links = [];
+  rows.forEach((_, i) => {
+    const seen = new Set();
+    for (const c of subs[i].flatMap(ch => [...(CONBY[ch.key] || [])])) {
+      if (seen.has(c)) continue; seen.add(c);
+      const inA = inSub[i].has(ENT[c.from].ck), inB = inSub[i].has(ENT[c.to].ck);
+      if (inA === inB) continue;
+      const other = ENT[inA ? c.to : c.from], me = ENT[inA ? c.from : c.to];
+      // ext: rows outside the group that the curve passes whatever the order (between the group and the other
+      // end), as [count, crossings]. A link more than farRows rows long is drawn as a text tag, which crosses
+      // nothing, so moving a row can turn a link into a tag or a curve.
+      let dir, ext = [0, 0], tag = true;
+      if (other.reg !== me.reg) { if (!isPar(other.id)) continue; dir = 'up'; tag = false; }
+      else {
+        const j = sibOf(other.ck);
+        dir = j >= 0 ? j : CH[other.ck].it ? 'up' : 'down';
+        if (dir === 'up') { const lo = CH[other.ck].it.rb; ext = outside(ORDER.filter(r => r.k === 'r' && r.rb > lo).map(r => r.c), c.t); }
+        if (dir === 'down') ext = outside(LAYOUT.between(other.ck, inSub), c.t);
+      }
+      if (forcedLinks(c) === 'curve') tag = false;
+      links.push({ i, dir, ext, tag, V: subs.map((s, k) => aliveSum(s, c.t) + L * sizes[k]) });
+    }
+  });
+  if (!links.length) return rows;
+  const cost = o => {
+    const pos = []; o.forEach((r, p) => pos[r] = p);
+    let s = 0;
+    for (const l of links) {
+      const p = pos[l.i];
+      let a, b;
+      if (l.dir === 'up') { a = 0; b = p; } else if (l.dir === 'down') { a = p + 1; b = n; }
+      else { const q = pos[l.dir]; a = Math.min(p, q) + 1; b = Math.max(p, q); }
+      let x = l.ext[1], rows = l.ext[0];
+      for (let k = a; k < b; k++) { x += l.V[o[k]]; rows += sizes[o[k]]; }
+      s += l.tag && rows + 1 > CFG.farRows ? TAGCOST : x;
+    }
+    return s;
+  };
   let o = rows.map((_, i) => i), best = cost(o);
   for (let pass = 0, moved = true; moved && pass < 30; pass++) {
     moved = false;
@@ -167,7 +229,7 @@ function uncross(rows, isPar) {
       for (let b = 0; b <= rest.length; b++) {
         const cand = [...rest.slice(0, b), el, ...rest.slice(b)];
         if (cand.some((x, k) => k && order(rows[cand[k - 1]].key) > order(rows[x].key))) continue; // keep `order` groups
-        const cc = cost(cand); if (cc < bc) { bc = cc; bo = cand; }
+        const cc = cost(cand); if (cc < bc - 1e-9) { bc = cc; bo = cand; }
       }
       if (bo) { o = bo; best = bc; moved = true; }
     }
@@ -186,7 +248,7 @@ for (const reg of REGIONS) {
     cs.forEach(c => used.add(c));
     for (const c of cs) c.fl = linkKey(c, i => i === g);
     cs.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name));
-    blocks.push({ g, cs: uncross(cs, i => i === g), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
+    blocks.push({ g, cs, a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
   }
   for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
   blocks.sort((p, q) => p.o - q.o || p.a - q.a || (p.g ? -1 : 0) - (q.g ? -1 : 0) || p.n.localeCompare(q.n));
@@ -196,16 +258,20 @@ for (const reg of REGIONS) {
     if (!o.before && !o.after) continue;
     const b = blockOf(id), t = blockOf(o.before || o.after);
     if (!b || !t) continue;
-    if (t === b) { // both in one group (e.g. under "Spain ↑"): reorder the rows inside it
-      const c = b.cs.find(c => c.key === ENT[id].ck), tc = b.cs.find(c => c.key === ENT[o.before || o.after].ck);
-      if (c === tc) continue;
-      b.cs.splice(b.cs.indexOf(c), 1);
-      b.cs.splice(b.cs.indexOf(tc) + (o.before ? 0 : 1), 0, c);
-      continue;
-    }
+    if (t === b) continue; // both in one group: applied when the group is laid out (groupMoves)
     blocks.splice(blocks.indexOf(b), 1);
     blocks.splice(blocks.indexOf(t) + (o.before ? 0 : 1), 0, b);
   }
+  // before/after between two rows of one group (e.g. Peru above Bolivia under "Spain ↑"), after uncross
+  const groupMoves = b => {
+    for (const [id, o] of Object.entries(CFG.states || {})) {
+      const tid = o.before || o.after; if (!tid || !ENT[id] || !ENT[tid]) continue;
+      const c = b.cs.find(c => c.key === ENT[id].ck), tc = b.cs.find(c => c.key === ENT[tid].ck);
+      if (!c || !tc || c === tc) continue;
+      b.cs.splice(b.cs.indexOf(c), 1);
+      b.cs.splice(b.cs.indexOf(tc) + (o.before ? 0 : 1), 0, c);
+    }
+  };
   const dfs = c => {
     const it = { k: 'r', c, reg: reg.id, hb: nH, rb: nR }; c.it = it; ORDER.push(it); nR++;
     for (const k of c.kids) k.fl = linkKey(k, i => ENT[i].ck === c.key);
@@ -213,7 +279,10 @@ for (const reg of REGIONS) {
     c.kids = uncross(c.kids, i => ENT[i].ck === c.key);
     c.kids.forEach(dfs);
   };
+  LAYOUT.blocks = blocks; blocks.forEach(b => b.set = new Set(b.cs.flatMap(subtree).map(c => c.key)));
   for (const b of blocks) {
+    LAYOUT.bi = blocks.indexOf(b);
+    if (b.g) { b.cs = uncross(b.cs, i => i === b.g); groupMoves(b); }
     if (b.g && (OV(b.g).lane ?? CFG.lanes)) {
       // lane: one thin row for the outside power, at the top of its group; every link to it lands here
       const ln = { k: 'l', of: b.g, reg: reg.id, hb: nH, rb: nR, a: Infinity, b: -Infinity }; nR++;
@@ -233,7 +302,6 @@ for (const reg of REGIONS) {
 // Links into a local parent box go via the box; other long ones become "from X" / "→ X" tags.
 for (const x of L) { x.farFrom = []; x.farTo = []; }
 for (const o of ORDER) if (o.k === 'p') { o.mem = []; o.mg = []; }
-const forcedLinks = c => OV(c.from).links || OV(c.to).links;
 const markLong = c => {
   const A = ENT[c.from], B = ENT[c.to], ia = CH[A.ck].it, ib = CH[B.ck].it, force = forcedLinks(c);
   c.long = force === 'tag' ? true : force === 'curve' ? false : ia.reg !== ib.reg || Math.abs(ia.rb - ib.rb) > CFG.farRows;
@@ -284,14 +352,14 @@ if (DEBUG) {
     const ia = rowOf(c, c.from), ib = rowOf(c, c.to);
     if (ia.reg !== ib.reg) continue;
     const lo = Math.min(ia.rb, ib.rb), hi = Math.max(ia.rb, ib.rb);
-    for (const r of rows) if (r.rb > lo && r.rb < hi && alive(r.c, c.t)) CROSS.push({ link: c.from + ' > ' + c.to, kind: c.kind, t: c.t, row: r.c.key, it: r });
+    for (const r of rows) { const w = r.rb > lo && r.rb < hi ? alive(r.c, c.t) : 0; if (w) CROSS.push({ w, link: c.from + ' > ' + c.to, kind: c.kind, t: c.t, row: r.c.key, it: r }); }
   }
   // measure(over): crossing count with extra overrides, by loading the page in a hidden frame (needs serve.mjs)
   const measure = over => new Promise(res => {
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;left:-4000px;top:0;width:1200px;height:800px';
     f.src = location.pathname + '?debug&try=' + encodeURIComponent(JSON.stringify(over || {}));
-    f.onload = () => setTimeout(() => { const d = f.contentWindow.TIMELINE_DEBUG; f.remove(); res(d ? d.count : null); }, 50);
+    f.onload = () => setTimeout(() => { const d = f.contentWindow.TIMELINE_DEBUG; f.remove(); res(d ? d.score : null); }, 50);
     document.body.appendChild(f);
   });
   // greedy(ids, make, base): try make(id) for each id on top of base, keep what lowers the count (two passes)
@@ -306,8 +374,10 @@ if (DEBUG) {
   };
   window.TIMELINE_DEBUG = {
     count: CROSS.length,
-    crossings: CROSS.map(({ link, kind, t, row }) => ({ link, kind, year: Math.round(t * 10) / 10, crosses: row })),
-    byRow: Object.entries(CROSS.reduce((m, x) => (m[x.row] = (m[x.row] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]),
+    // score: crossings weighted as the layout weighs them (0.2 next to a line's start or end); measure() returns it
+    score: Math.round(CROSS.reduce((s, x) => s + x.w, 0) * 10) / 10,
+    crossings: CROSS.map(({ link, kind, t, row, w }) => ({ link, kind, year: Math.round(t * 10) / 10, crosses: row, weight: w })),
+    byRow: Object.entries(CROSS.reduce((m, x) => (m[x.row] = (m[x.row] || 0) + x.w, m), {})).sort((a, b) => b[1] - a[1]),
     // states that continue a row after a gap of 3+ years: candidates for newRow
     newRowCandidates: L.filter(e => e.rowPrev && e.a - end(e.rowPrev) > 3 && !OV(e.id).newRow).map(e => e.id),
     states: CFG.states, measure, greedy,
@@ -324,7 +394,7 @@ const EVALL = [...EV, ...REN];
 const EVA = Object.fromEntries(EVALL.map(e => [e.id, e]));
 const BANDS = CFG.bands.map(b => ({ a: D(b.from), b: D(b.to), n: b.label }));
 document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0}: splits, mergers and renames. Dashed lines have limited recognition.`;
-if (DEBUG) document.getElementById('sub').textContent += ` · Debug: ${CROSS.length} crossings (red rings); TIMELINE_DEBUG in the console`;
+if (DEBUG) document.getElementById('sub').textContent += ` · Debug: ${CROSS.length} crossings, score ${TIMELINE_DEBUG.score} (red rings; small = next to a line end); TIMELINE_DEBUG in the console`;
 
 // ---------- view ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage'), tip = document.getElementById('tip');
@@ -517,7 +587,7 @@ function draw() {
   // debug: a red ring at each crossing
   if (DEBUG) {
     ctx.globalAlpha = 1; ctx.strokeStyle = '#e0245e'; ctx.lineWidth = 2;
-    for (const x of CROSS) { const px = X(x.t), py = lineY(x.it); if (px < -5 || px > W + 5 || py < AX || py > H) continue; ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.stroke(); }
+    for (const x of CROSS) { const px = X(x.t), py = lineY(x.it); if (px < -5 || px > W + 5 || py < AX || py > H) continue; ctx.beginPath(); ctx.arc(px, py, x.w < 1 ? 3 : 5, 0, 7); ctx.stroke(); }
   }
   ctx.restore();
   // axis

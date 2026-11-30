@@ -71,7 +71,7 @@ Example: `parma: { under: 'italy' }` keeps the restored Duchy of Parma with Ital
 
 ## Layout rules (app.js)
 
-- States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region (or the one set with `under`). Nested rows, like rows under a lane, are ordered so the curves do not cross: states only ever absorbed by the parent first, earliest on top; then states that became independent of it, latest on top (a state absorbed and later independent again sorts by its independence). That order is then fine-tuned by counting crossings: rows move to wherever fewer curves cross a line, with `curveLengthCost` (0 by default) optionally penalising long curves. `order` overrides all of this.
+- States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region (or the one set with `under`). Nested rows, like rows under a lane, are ordered so the curves do not cross: states only ever absorbed by the parent first, earliest on top; then states that became independent of it, latest on top (a state absorbed and later independent again sorts by its independence). That order is then fine-tuned by counting crossings of every curve that starts or ends in the group (to the parent, to rows above or below the group, or between rows of the group), including whether a long link turns into a text tag; a crossing next to a line's start or end counts 0.2. Rows move to wherever the total drops, with `curveLengthCost` (0 by default) optionally penalising long curves. `order` overrides all of this.
 - Long links (another region, or more than `farRows` rows away) become "from X" / "→ X" tags. Their curve shows on hover or select.
 - A parent from another region with `parentBoxMin`+ linked states in a region gets grouped there. With `lanes: true` (the default) it gets one thin lane row named after it at the top of the group (e.g. "United Kingdom" in Africa), and every split from it and merge into it connects to the lane at its own date. Rows in a group are ordered so the curves do not cross: states only ever absorbed by that parent come first, earliest on top; then states that became independent of it, latest on top (a state absorbed and later independent again sorts by its independence). With `lanes: false` it gets a local outgoing box (e.g. "Spain ↑"). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` then get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
 
@@ -79,9 +79,9 @@ Example: `parma: { under: 'italy' }` keeps the restored Duchy of Parma with Ital
 
 With `node serve.mjs` running:
 
-- `http://localhost:8137/?debug` shows how many curves cross a line (in the subtitle) and rings each crossing in red.
+- `http://localhost:8137/?debug` shows how many curves cross a line and the weighted score the layout minimises (in the subtitle), and rings each crossing in red (small rings: next to a line's start or end, weight 0.2).
 - `?try={"tuscany":{"newRow":true}}` (URL-encoded) applies extra `display.js` overrides for that load only, to try them before editing the file.
-- In the browser console, `TIMELINE_DEBUG` lists the crossings (`crossings`, `byRow`), the `newRowCandidates`, and has `measure(overrides)` (the count with those overrides) and `greedy(ids, make)` (tries each and keeps what lowers the count).
+- In the browser console, `TIMELINE_DEBUG` lists the crossings (`crossings`, `byRow`), the `newRowCandidates`, and has `measure(overrides)` (the score with those overrides) and `greedy(ids, make)` (tries each and keeps what lowers the count).
 
 The project skill `.claude/skills/uncross-layout` walks through using these to tidy a region.
 

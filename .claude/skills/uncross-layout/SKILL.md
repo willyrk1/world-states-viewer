@@ -12,11 +12,13 @@ no-crossing rule plus an optimiser; overrides are for what it cannot see or for 
 
 1. Start the preview: `preview_start` with name `timeline` (runs `node serve.mjs`, port 8137, rebuilds on every
    load of `/`).
-2. Open `http://localhost:8137/?debug`. The subtitle shows the crossing count and each crossing gets a red ring.
+2. Open `http://localhost:8137/?debug`. The subtitle shows the crossing count and the weighted score; each crossing
+   gets a red ring (a small ring = next to the crossed line's start or end, weight 0.2, hard to see).
 3. In the page (`javascript_tool`), `TIMELINE_DEBUG` has:
-   - `count`, `crossings` (link, kind, year, crossed row), `byRow` (rows crossed most, worst first)
+   - `count`, `score` (weighted, what the layout minimises), `crossings` (link, kind, year, crossed row, weight),
+     `byRow` (weighted, rows crossed most first)
    - `newRowCandidates`: states that continue a row after a 3+ year gap
-   - `measure(over)` → crossing count with extra overrides, e.g. `await TIMELINE_DEBUG.measure({ georgia1: { newRow: true } })`
+   - `measure(over)` → score with extra overrides, e.g. `await TIMELINE_DEBUG.measure({ georgia1: { newRow: true } })`
    - `greedy(ids, make, base)` → tries `make(id)` for each id (default `{ [id]: { newRow: true } }`), keeps what lowers
      the count, two passes. Returns `{ start, best, kept, over }`.
    `measure` loads the page in a hidden iframe with `?debug&try=<json>`, so each call takes about a second.
@@ -24,6 +26,8 @@ no-crossing rule plus an optimiser; overrides are for what it cannot see or for 
 
 ## 2. Choose
 
+- The layout already minimises this score inside each group (all curves of the group, tags included), so look for
+  what it cannot change: chains (try `newRow`), the order of top-level rows (`before`/`after`), `order` pins.
 - The count only covers curves drawn between rows of one region. Tags ("from X") and links into boxes aren't
   counted. A lower count is a guide; always look at the result.
 - When the user names rows to move, do that even if the count rises slightly, and say what it costs.
