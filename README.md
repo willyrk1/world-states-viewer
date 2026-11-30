@@ -50,7 +50,7 @@ Sovereign states and a few de facto ones. Protectorates, colonies, vassals and m
 
 ## Display controls (display.js)
 
-Global knobs: `startYear`, row/header/axis sizes, `farRows` (when a link becomes a "from X" tag), `parentBoxMin`, `incomingBoxMin` / `incomingBoxYears`, `boxGap`, shaded `bands` (Napoleonic Wars, the World Wars), region `colors`.
+Global knobs: `startYear`, row/header/axis sizes, `farRows` (when a link becomes a "from X" tag), `parentBoxMin`, `lanes` (lanes or boxes for outside parents), `incomingBoxMin` / `incomingBoxYears`, `boxGap`, shaded `bands` (Napoleonic Wars, the World Wars), region `colors`.
 
 Per-state overrides go in `DISPLAY.states`, keyed by state id:
 
@@ -61,7 +61,8 @@ Per-state overrides go in `DISPLAY.states`, keyed by state id:
 | `under: 'id'` | nest this state's row under the row of `'id'` (same region) |
 | `under: false` | make it a top-level row |
 | `before: 'id'` / `after: 'id'` | move this top-level row (with everything nested under it) right above / below the top-level row holding `'id'`; also reorders two rows inside one box group (e.g. both under "Spain ↑"); applied in the order listed |
-| `box: false` / `true` | never / always give it an outgoing or incoming box |
+| `box: false` / `true` | never / always group the states linked to it (as a lane or boxes) |
+| `lane: true` / `false` | show this outside parent as a lane / as boxes (overrides `lanes`) |
 | `links: 'tag'` / `'curve'` | force its links to text tags / curves |
 | `color: '#rrggbb'` | line colour instead of the region colour |
 
@@ -71,7 +72,7 @@ Example: `parma: { under: 'italy' }` keeps the restored Duchy of Parma with Ital
 
 - States that share a row (`r`) form a chain. Chains nest under the chain they came from within the same region (or the one set with `under`). Offshoots of the latest stage sit closest.
 - Long links (another region, or more than `farRows` rows away) become "from X" / "→ X" tags. Their curve shows on hover or select.
-- A parent with `parentBoxMin`+ offshoots in a region gets a local outgoing box (e.g. "Spain ↑" in the Americas). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
+- A parent from another region with `parentBoxMin`+ linked states in a region gets grouped there. With `lanes: true` (the default) it gets one thin lane row named after it at the top of the group (e.g. "United Kingdom" in Africa), and every split from it and merge into it connects to the lane at its own date. With `lanes: false` it gets a local outgoing box (e.g. "Spain ↑"). Groups of `incomingBoxMin`+ absorptions within `incomingBoxYears` then get an incoming box on the right. Selecting a state draws one line from its box to the real parent row.
 
 ## Wikidata (wikidata/)
 

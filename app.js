@@ -99,8 +99,8 @@ const CON = [];
 }
 
 // ---------- layout: row order ----------
-// ORDER is the list of rows top to bottom: k:'h' region header, k:'r' chain row, k:'p' outgoing parent box
-// (takes no row). hb = headers above, rb = rows above; a row's top is hb*HH + rb*rowHeight.
+// ORDER is the list of rows top to bottom: k:'h' region header, k:'r' chain row, k:'l' lane for an outside
+// parent (DISPLAY.lanes), k:'p' outgoing parent box (takes no row). hb = headers above, rb = rows above; a row's top is hb*HH + rb*rowHeight.
 const crossFrom = e => e.f.filter(p => ENT[p].reg !== e.reg), crossTo = e => e.t.filter(p => ENT[p].reg !== e.reg);
 // the outside parent a root chain groups under (first cross-region link of any of its states)
 const groupKey = c => { for (const e of c.ents) { const g = crossFrom(e)[0] || crossTo(e)[0]; if (g) return g; } return null; };
@@ -142,7 +142,13 @@ for (const reg of REGIONS) {
     c.kids.sort((p, q) => order(p.key) - order(q.key) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a).forEach(dfs);
   };
   for (const b of blocks) {
-    if (b.g) {
+    if (b.g && (OV(b.g).lane ?? CFG.lanes)) {
+      // lane: one thin row for the outside power, at the top of its group; every link to it lands here
+      const ln = { k: 'l', of: b.g, reg: reg.id, hb: nH, rb: nR, a: Infinity, b: -Infinity }; nR++;
+      ORDER.push(ln); PROX[reg.id + '|' + b.g] = ln;
+      b.cs.forEach(c => c.ents.forEach(e => { e.gp = ln; }));
+      b.cs.forEach(dfs);
+    } else if (b.g) {
       const px = { k: 'p', of: b.g, reg: reg.id, hb: nH, r0: nR, mem: [], a: Infinity, b: -Infinity };
       ORDER.push(px); PROX[reg.id + '|' + b.g] = px;
       b.cs.forEach(c => c.ents.forEach(e => { e.gp = px; px.mem.push(e.id); }));
@@ -165,6 +171,7 @@ for (const c of CON) {
   const near = c.kind === 'split' ? ENT[c.to] : ENT[c.from], farId = c.kind === 'split' ? c.from : c.to;
   if (near.gp && near.gp.of === farId && ENT[farId].reg !== near.reg) {
     const px = near.gp;
+    if (px.k === 'l') { c.lane = px; c.long = false; px.a = Math.min(px.a, c.t); px.b = Math.max(px.b, c.t); continue; }
     if (c.kind === 'split') { c.via = px; c.long = false; px.a = Math.min(px.a, c.t); px.b = Math.max(px.b, c.t); px.mem.push(near.id); }
     else px.mg.push(c);
     continue;
@@ -188,6 +195,10 @@ for (const px of ORDER.filter(o => o.k === 'p')) {
   flush();
 }
 const BOXES = [...ORDER.filter(o => o.k === 'p' && o.mem.length), ...INB];
+const LANES = ORDER.filter(o => o.k === 'l' && o.b >= o.a);
+// the row a connector end is drawn on: the state's own row, or the lane standing in for an outside power
+const rowOf = (c, id) => c.lane && c.lane.of === id ? c.lane : CH[ENT[id].ck].it;
+const LANEPAD = 26; // px a lane runs past its first and last link, so the curves have room
 const tagNames = (ids, t) => [...new Set(ids.map(i => nameAt(ENT[i], t)))].join(', ');
 
 // ---------- events ----------
@@ -254,7 +265,7 @@ function draw() {
   for (const c of CON) {
     const x = X(c.t); if ((x < -40 && !c.via) || x > W + 40) continue;
     const A = ENT[c.from], B = ENT[c.to], gv = c.via ? boxGeo(c.via) : null;
-    const ya = gv && c.kind === 'split' ? gv.cy : lineY(CH[A.ck].it), yb = gv && c.kind === 'merge' ? gv.cy : lineY(CH[B.ck].it);
+    const ya = gv && c.kind === 'split' ? gv.cy : lineY(rowOf(c, c.from)), yb = gv && c.kind === 'merge' ? gv.cy : lineY(rowOf(c, c.to));
     if (Math.max(ya, yb) < AX || Math.min(ya, yb) > H) continue;
     const on = sel && (sel.type === 's' ? (c.from === sel.id || c.to === sel.id) : (hiE.has(c.from) && hiE.has(c.to)));
     const hv = hov && (c.from === hov.id || c.to === hov.id);
@@ -269,6 +280,25 @@ function draw() {
     } else if (c.kind === 'split') { ctx.moveTo(x - dx, ya); ctx.bezierCurveTo(x - dx / 2, ya, x - dx / 2, yb, x, yb); }
     else { ctx.moveTo(x, ya); ctx.bezierCurveTo(x + dx / 2, ya, x + dx / 2, yb, x + dx, yb); }
     ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // lanes: a thin line in the outside power's colour from its first to its last link, labelled with its name
+  for (const ln of LANES) {
+    const ly = lineY(ln), P = ENT[ln.of], C = colorOf(P), x1 = X(ln.a) - LANEPAD, x2 = X(ln.b) + LANEPAD;
+    if (ly < AX - 10 || ly > H + 10 || x2 < 0 || x1 > W) continue;
+    const on = (sel && hiE.has(ln.of)) || hov === P;
+    ctx.globalAlpha = sel && !on ? dim : on ? 1 : 0.7; ctx.strokeStyle = C; ctx.lineWidth = Math.max(1.2, th * (on ? 0.7 : 0.45)); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke();
+    if (!lab && !on) continue;
+    ctx.font = `800 ${fs}px ${FONT}`; ctx.fillStyle = C; ctx.lineWidth = 3; ctx.strokeStyle = pal.bg;
+    const segs = P.seg.filter(g => g.b > ln.a && g.a <= ln.b);
+    segs.forEach((g, i) => {
+      const lx = Math.max(i ? X(g.a) : x1, 0) + 4, rx = (i < segs.length - 1 ? X(g.b) : x2) - 4;
+      let s = g.n;
+      if (ctx.measureText(s).width > rx - lx) { while (s.length > 1 && ctx.measureText(s + '…').width > rx - lx) s = s.slice(0, -1); s += '…'; if (s.length < 3) return; }
+      const by = lab ? ly - th / 2 - 3 : ly - th - 3;
+      ctx.strokeText(s, lx, by); ctx.fillText(s, lx, by);
+    });
   }
   ctx.globalAlpha = 1;
   // state lines
@@ -385,8 +415,9 @@ function rowAt(py) { const c = py - AX + v.sy; for (const it of ORDER) { if (it.
 function entAt(px, py) {
   if (py < AX) return null;
   for (const b of BOXES) if (b.bx != null && px >= b.bx && px <= b.bx + b.bw && Math.abs(py - b.cy) <= b.bh / 2) return ENT[b.of];
-  const it = rowAt(py); if (!it || it.k !== 'r') return null;
-  const t = T(px), tol = 6 / v.ppy;
+  const it = rowAt(py), t = T(px), tol = 6 / v.ppy;
+  if (it && it.k === 'l') return t >= it.a - LANEPAD / v.ppy && t <= it.b + LANEPAD / v.ppy ? ENT[it.of] : null;
+  if (!it || it.k !== 'r') return null;
   return it.c.ents.find(x => t >= x.a - tol && t <= end(x) + tol) || null;
 }
 

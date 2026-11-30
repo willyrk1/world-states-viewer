@@ -14,8 +14,15 @@ const DISPLAY = {
   // A split/merge link becomes a "from X" / "→ X" text tag instead of a curve when its ends are
   // in different regions or more than this many rows apart. The curve still shows on hover/select.
   farRows: 12,
-  // A parent with at least this many offshoots in one region gets an outgoing box there ("France ↑").
+  // A parent in another region with at least this many offshoots (or absorbed states) in one region
+  // gets grouped there.
   parentBoxMin: 3,
+  // How such a group shows the outside parent:
+  //   true  = one lane: a thin row named after the parent at the top of the group; every split from
+  //           it and merge into it in that region connects there at its own date
+  //   false = boxes: an outgoing "France ↑" box on the left plus incoming boxes for absorptions
+  // Per parent: states.<id>.lane = true / false.
+  lanes: true,
   // Absorptions into the same parent at most this many years apart share an incoming box on the right,
   // if there are at least incomingBoxMin of them.
   incomingBoxMin: 2,
@@ -44,7 +51,8 @@ const DISPLAY = {
   // before: 'id'        put this top-level row (and everything nested under it) right above the
   // after: 'id'         top-level row holding 'id' / right below it. Applied in the order listed here.
   //                     Also works between two rows of one box group (e.g. both under "Spain ↑").
-  // box: false          never give this state an outgoing/incoming box; true = always (even below parentBoxMin)
+  // box: false          never group the states linked to this one (no lane or box); true = always (even below parentBoxMin)
+  // lane: true / false  for a grouped parent: show it as a lane / as boxes (overrides `lanes` above)
   // links: 'tag'        always show this state's split/merge links as text tags
   // links: 'curve'      always draw them as curves, however far apart
   // color: '#rrggbb'    line colour (both themes) instead of the region colour
