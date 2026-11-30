@@ -638,10 +638,6 @@ const DISPLAY = {
   // links: 'curve'      always draw them as curves, however far apart
   // color: '#rrggbb'    line colour (both themes) instead of the region colour
   states: {
-    // Restored Italian duchies came "from France" (Napoleon's annexations) but belong with Italy.
-    parma: { under: 'italy' },
-    modena: { under: 'italy' },
-    etruria: { under: 'italy' },
     // Keep the German states together: the Italian rows and Liechtenstein go above the Holy Roman Empire,
     // and Prussia (with what came from it) right below it.
     liechtenstein: { under: false, before: 'hre' },
@@ -649,6 +645,19 @@ const DISPLAY = {
     twosicilies: { before: 'hre' },
     papal: { before: 'hre' },
     prussia: { after: 'hre' },
+    // Restored Italian duchies came "from France" (Napoleon's annexations); as their own rows they sit
+    // above Liechtenstein: Etruria/Tuscany, Parma, Modena. (Listed after liechtenstein so it has moved first.)
+    etruria: { under: false, before: 'liechtenstein' },
+    parma: { under: false, before: 'liechtenstein' },
+    modena: { under: false, before: 'liechtenstein' },
+    // France's offshoots: Luxembourg, Monaco, the Netherlands first.
+    luxembourg: { order: -3 },
+    monaco: { order: -2 },
+    batavian: { order: -1 },
+    // Scandinavia below the Russia group: Denmark (Iceland above Norway under it), then Sweden.
+    denmark: { after: 'russia' },
+    sweden: { after: 'denmark' },
+    iceland: { order: -1 },
     // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
     peru: { before: 'bolivia' },
   },
