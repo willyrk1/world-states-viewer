@@ -60,6 +60,12 @@ for (const list of Object.values(rows)) {
     else if (list[i][1].s && num(list[i][1].s) < num(p.e) - 0.01) warnings.push(`${qid} starts before ${pid} ends on the same row`);
   }
 }
+// a link given both ways (A.t has B and B.f has A) on one date is drawn as a split from A, not a merge into B
+for (const [id, x] of ids) for (const p of x.o.f || []) {
+  const P = ids.get(p);
+  if (P?.o.t?.includes(id) && P.e && x.s && Math.abs(num(P.e) - num(x.s)) < 0.01 && chain(p) !== chain(id))
+    warnings.push(`${x.reg}/${id}: f has '${p}', which already merges into it (t) on the same date; drop one (a merge into an existing state belongs in t only)`);
+}
 const evIds = new Set();
 for (const ev of EVENTS) {
   if (!/^[a-z0-9-]+$/.test(ev.id)) errors.push(`event ${ev.id}: id must be lower-case letters, digits, hyphens`);
