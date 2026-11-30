@@ -117,9 +117,19 @@ for (const reg of REGIONS) {
   for (const [g, cs] of Object.entries(byG)) {
     if (cs.length < CFG.parentBoxMin && OV(g).box !== true) continue;
     cs.forEach(c => used.add(c));
-    // rows in a group sort by when they first link to the group's parent (absorbed or independent first = on top,
-    // next to the lane), which keeps the curves from crossing
-    const firstLink = c => Math.min(...c.ents.map(e => e.f.includes(g) ? e.a : e.t.includes(g) ? end(e) : Infinity), Infinity);
+    // Rows in a group sort by their first link to the group's parent, so the curves don't cross:
+    // rows only ever absorbed first, earliest on top (each curve rises after the rows above have ended), then
+    // rows that became independent of it, latest on top (each curve drops before the rows above have started).
+    // A row absorbed and later independent again (Đại Nam → North Vietnam) sorts by its independence: its old
+    // absorption curve then only passes rows that did not exist yet.
+    const firstLink = c => {
+      let split = Infinity, merge = Infinity;
+      for (const e of c.ents) {
+        if (e.f.includes(g)) split = Math.min(split, e.a);
+        if (e.t.includes(g)) merge = Math.min(merge, end(e));
+      }
+      return split < Infinity ? 1e5 - split : merge;
+    };
     for (const c of cs) c.fl = firstLink(c);
     blocks.push({ g, cs: cs.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name)), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
   }
