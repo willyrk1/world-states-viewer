@@ -609,6 +609,9 @@ const DISPLAY = {
   incomingBoxMin: 2,
   incomingBoxYears: 5,
   boxGap: 44,          // gap between a box and the first/last link it feeds
+  // Rows under one parent are ordered to avoid crossing curves; each crossing costs 1 and each row a curve
+  // passes costs this much, so long curves are avoided too. Raise it to pull linked rows closer to the parent.
+  curveLengthCost: 0.15,
 
   // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
   bands: [
@@ -790,6 +793,37 @@ const linkKey = (c, isPar) => {
   }
   return split < Infinity ? 1e5 - split : merge;
 };
+// Then fine-tune that order by counting crossings: a row's curve to the parent (on top) at time t crosses every
+// row above it, nested rows included, whose line exists at t; long curves cost a little too (curveLengthCost).
+// Rows are moved one at a time to wherever the cost drops, until nothing improves. Rows only move among rows
+// with the same `order` value.
+const subtree = c => [c, ...c.kids.flatMap(subtree)];
+const alive = (c, t) => c.ents.some(e => e.a < t - 1e-3 && end(e) > t + 1e-3);
+function uncross(rows, isPar) {
+  const n = rows.length; if (n < 3 || n > 80) return rows;
+  const links = rows.map(c => c.ents.flatMap(e => [...(e.f.some(isPar) ? [e.a] : []), ...(e.t.some(isPar) ? [end(e)] : [])]));
+  const subs = rows.map(subtree);
+  // W[j][i]: cost of row j sitting above row i: each crossing counts 1, and each row a curve passes counts
+  // DISPLAY.curveLengthCost, so long curves from far down the group are avoided too
+  const L = CFG.curveLengthCost;
+  const W = rows.map((_, j) => rows.map((_, i) => i === j ? 0 : links[i].reduce((s, t) => s + subs[j].filter(c => alive(c, t)).length + L * subs[j].length, 0)));
+  const cost = o => { let s = 0; for (let p = 0; p < o.length; p++) for (let q = p + 1; q < o.length; q++) s += W[o[p]][o[q]]; return s; };
+  let o = rows.map((_, i) => i), best = cost(o);
+  for (let pass = 0, moved = true; moved && pass < 30; pass++) {
+    moved = false;
+    for (let a = 0; a < n; a++) {
+      const el = o[a], rest = o.filter((_, k) => k !== a);
+      let bo = null, bc = best;
+      for (let b = 0; b <= rest.length; b++) {
+        const cand = [...rest.slice(0, b), el, ...rest.slice(b)];
+        if (cand.some((x, k) => k && order(rows[cand[k - 1]].key) > order(rows[x].key))) continue; // keep `order` groups
+        const cc = cost(cand); if (cc < bc) { bc = cc; bo = cand; }
+      }
+      if (bo) { o = bo; best = bc; moved = true; }
+    }
+  }
+  return o.map(i => rows[i]);
+}
 const ORDER = []; let nH = 0, nR = 0; const PROX = {};
 for (const reg of REGIONS) {
   ORDER.push({ k: 'h', reg: reg.id, hb: nH, rb: nR }); nH++;
@@ -801,7 +835,8 @@ for (const reg of REGIONS) {
     if (cs.length < CFG.parentBoxMin && OV(g).box !== true) continue;
     cs.forEach(c => used.add(c));
     for (const c of cs) c.fl = linkKey(c, i => i === g);
-    blocks.push({ g, cs: cs.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name)), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
+    cs.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name));
+    blocks.push({ g, cs: uncross(cs, i => i === g), a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
   }
   for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
   blocks.sort((p, q) => p.o - q.o || p.a - q.a || (p.g ? -1 : 0) - (q.g ? -1 : 0) || p.n.localeCompare(q.n));
@@ -824,7 +859,9 @@ for (const reg of REGIONS) {
   const dfs = c => {
     const it = { k: 'r', c, reg: reg.id, hb: nH, rb: nR }; c.it = it; ORDER.push(it); nR++;
     for (const k of c.kids) k.fl = linkKey(k, i => ENT[i].ck === c.key);
-    c.kids.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a).forEach(dfs);
+    c.kids.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a);
+    c.kids = uncross(c.kids, i => ENT[i].ck === c.key);
+    c.kids.forEach(dfs);
   };
   for (const b of blocks) {
     if (b.g && (OV(b.g).lane ?? CFG.lanes)) {

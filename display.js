@@ -28,6 +28,9 @@ const DISPLAY = {
   incomingBoxMin: 2,
   incomingBoxYears: 5,
   boxGap: 44,          // gap between a box and the first/last link it feeds
+  // Rows under one parent are ordered to avoid crossing curves; each crossing costs 1 and each row a curve
+  // passes costs this much, so long curves are avoided too. Raise it to pull linked rows closer to the parent.
+  curveLengthCost: 0.15,
 
   // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
   bands: [
