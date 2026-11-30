@@ -669,6 +669,8 @@ const DISPLAY = {
     // Austria-Hungary (with Austria, Hungary, Czechoslovakia, the State of SCS) right above the Ottoman lane,
     // so the 1918 curve from the State of SCS into Yugoslavia is short.
     ah: { before: 'ottoman' },
+    // Russia's group below the Ottoman group (Greece is in it), so Austria-Hungary sits closer to Germany.
+    russia: { after: 'greece' },
     // Scandinavia below the Russia group: Denmark (Iceland above Norway under it), then Sweden.
     denmark: { after: 'russia' },
     sweden: { after: 'denmark' },
