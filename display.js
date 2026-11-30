@@ -91,6 +91,12 @@ const DISPLAY = {
     denmark: { after: 'russia' },
     sweden: { after: 'denmark' },
     iceland: { order: -1 },
+    // Then the western rows at the bottom of Europe, after Scandinavia (keeps Austria-Hungary next to Germany).
+    portugal: { after: 'sweden' },
+    sanmarino: { after: 'portugal' },
+    spain: { after: 'sanmarino' },
+    switzerland: { after: 'spain' },
+    uk: { after: 'switzerland' },
     // Georgia (1918, 1991) off Kartli-Kakheti's row, so the kingdom can sit by Russia with a short 1801 curve
     // and Georgia among the 1991 independences.
     georgia1: { newRow: true },

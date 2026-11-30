@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World States Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference tool, atlas-precise
+   IDEA a political atlas's chronological chart: every state a coloured strand on true time scale
+   PICTURE the full-height strand chart itself, splitting and merging, with a details column
+   COLOUR white ground, near-black ink, one atlas colour per world region
+   TYPE Overpass 800 for the title, Overpass for everything else
+   LAYOUT top bar (title, search, zoom), region chips, chart + 340px panel; phone: chart over a bottom panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161c);--ink:light-dark(#14202b,#e8edf1);--muted:light-dark(#56616b,#9ba7b1);--line:light-dark(#dfe3e7,#26313b);--soft:light-dark(#f3f5f7,#18212a);--btn:light-dark(#ffffff,#1b252f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Overpass,system-ui,sans-serif;overflow:hidden}
+#app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-weight:800;font-size:clamp(22px,2.6vw,32px);line-height:1.05;letter-spacing:-.02em}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.ttl{flex:1 1 280px}
+.srch{position:relative;flex:1 1 280px;max-width:440px}
+#q{width:100%;height:42px;padding:0 14px;font:16px Overpass,system-ui,sans-serif;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:10px}
+#q:focus{outline:2px solid var(--ink);outline-offset:1px}
+#res{position:absolute;z-index:20;left:0;right:0;top:46px;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.14);max-height:60vh;overflow:auto}
+#res:empty{display:none}
+#res li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:7px;cursor:pointer}
+#res li[aria-selected=true],#res li:hover{background:var(--soft)}
+#res .k{color:var(--muted);font-size:13px;white-space:nowrap}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grp{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:9px;min-height:38px;min-width:38px;padding:0 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+button:active{transform:translateY(1px)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line);align-items:center}
+.chips button{flex:none;min-height:32px;font-size:13px;display:flex;align-items:center;gap:6px;border-radius:16px}
+.chips i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chips .help{flex:none;color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap;padding-left:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#stage{position:relative;min-height:0;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#tip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:7px;font-size:13px;line-height:1.35;max-width:260px;display:none}
+aside{border-left:1px solid var(--line);overflow:auto;padding:16px 18px 28px}
+aside h2{font-weight:800;font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 6px}
+aside h3{font-size:13px;color:var(--muted);font-weight:600;margin:18px 0 6px}
+aside p{margin:6px 0}
+.meta{color:var(--muted);font-size:14px}
+.lim{display:inline-block;font-size:12px;border:1px dashed var(--muted);border-radius:5px;padding:0 6px;margin-left:4px}
+.lnk{display:flex;flex-wrap:wrap;gap:6px}
+.lnk button{min-height:32px;font-size:14px;border-radius:16px;display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.lnk i{width:9px;height:9px;border-radius:50%}
+ol.ev{list-style:none;margin:0;padding:0}
+ol.ev li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px;padding:6px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:4px}
+ol.ev li:hover{background:var(--soft)}
+ol.ev .d{color:var(--muted);font-size:13px;white-space:nowrap;padding-top:1px}
+ol.ev .auto{color:var(--muted)}
+.dec{font-weight:800;font-size:15px;margin:16px 0 2px}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.top a.wd{margin-left:auto;font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+#ptog,#htog{display:none}
+@media(max-width:820px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ aside{border-left:0;border-top:1px solid var(--line);max-height:36vh;padding:10px 16px 20px}
+ aside.min{max-height:46px;overflow:hidden}
+ #ptog{display:block;position:absolute;right:10px;bottom:10px;z-index:6;min-height:36px;font-size:13px}
+ .chips .help{display:none}
+ #htog{display:block;flex:none;min-width:32px;padding:0;border-radius:16px}
+ #app.nohead{grid-template-rows:auto minmax(0,1fr)}
+ #app.nohead header{display:none}
+ .grp span{display:none}
+}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="ttl"><h1>World States Timeline</h1><p class="sub" id="sub">Sovereign states since 1800: splits, mergers and renames</p></div>
+ <div class="srch"><input id="q" type="search" placeholder="Search a state or event, e.g. Velvet Divorce" autocomplete="off" aria-label="Search states and events"><ul id="res" role="listbox"></ul></div>
+ <div class="ctl">
+  <div class="grp"><span>Years</span><button id="zx-" aria-label="Zoom out years">−</button><button id="zx+" aria-label="Zoom in years">+</button></div>
+  <div class="grp"><span>Rows</span><button id="zy-" aria-label="Shrink rows">−</button><button id="zy+" aria-label="Grow rows">+</button></div>
+  <button id="fit">Show all</button>
+ </div>
+</header>
+<nav class="chips" id="chips" aria-label="Jump to region"></nav>
+<main>
+ <div id="stage"><canvas id="cv"></canvas><div id="tip"></div><button id="ptog">Details</button></div>
+ <aside id="panel"></aside>
+</main>
+</div>
+<script>
+// ---- data/regions.js ----
+// The dataset, split by region. build.mjs joins these files in the order given in data/files.json.
+//
+// States: [id, name, start, end, opts], listed in data/<region>.js
+//   start / end: 'YYYY-MM-DD', 'YYYY-MM' or 'YYYY'. start null = existed before the chart starts
+//     (DISPLAY.startYear in display.js); a start date earlier than that also works. end null = exists today.
+//   opts.f   ids it came from (split, secession, independence)
+//   opts.t   ids it merged into or was absorbed by
+//   opts.r   id of the state whose row it continues (Czechia continues Czechoslovakia's row)
+//   opts.n   names over time: [[date|null, name], ...]
+//   opts.lim limited recognition (drawn dashed)
+//   opts.q   Wikidata item, e.g. 'Q213'. wikidata/check.mjs compares dates and links against it.
+//   opts.note, opts.aka (search aliases)
+// How a state is drawn (hide, order, nesting, boxes, tags, colour) is set in display.js, not here.
+
+// Regions, in display order. Each region's states live in data/<id>.js.
+const REGIONS=[
+{id:'eu',name:'Europe'},
+{id:'ca',name:'Caucasus & Central Asia'},
+{id:'me',name:'Middle East & North Africa'},
+{id:'af',name:'Sub-Saharan Africa'},
+{id:'sa',name:'South Asia'},
+{id:'ea',name:'East Asia'},
+{id:'se',name:'Southeast Asia & Oceania'},
+{id:'am',name:'Americas'}];
+
+const DATA={};
+</script>
+<script>
+// ---- data/eu.js ----
+// eu: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.eu=[
+['uk','United Kingdom',null,null,{n:[[null,'Great Britain'],['1801-01-01','United Kingdom']],aka:'Britain, Great Britain, British Empire, UK, Kingdom of Great Britain, United Kingdom of Great Britain and Ireland',q:'Q145'}],
+['irelandk','Kingdom of Ireland',null,'1801-01-01',{t:['uk'],q:'Q215530',note:'A separate kingdom under the British crown until the Acts of Union 1800.'}],
+['ireland','Ireland','1922-12-06',null,{f:['uk'],r:'irelandk',n:[['1922-12-06','Irish Free State'],['1937-12-29','Ireland']],aka:'Eire, Irish Free State',q:'Q27'}],
+['malta','Malta','1964-09-21',null,{f:['uk'],q:'Q233'}],
+['cyprus','Cyprus','1960-08-16',null,{f:['uk'],q:'Q229'}],
+['ncyprus','Northern Cyprus','1983-11-15',null,{f:['cyprus'],lim:1,note:'Recognized only by Turkey.',aka:'Turkish Republic of Northern Cyprus, TRNC',q:'Q23681'}],
+['france','France',null,null,{n:[[null,'French Republic'],['1804-05-18','French Empire'],['1814-04-06','Kingdom of France'],['1848-02-24','French Republic'],['1852-12-02','French Empire'],['1870-09-04','France']],aka:'French Empire, First French Empire, Second French Empire, Bourbon Restoration, July Monarchy, French Second Republic, Third Republic',note:'Napoleon briefly restored the Empire during the Hundred Days (March–July 1815).',q:'Q142'}],
+['monaco','Monaco','1814-05-30',null,{f:['france'],note:'Annexed by France 1793–1814; under Sardinian protection 1815–61.',q:'Q235'}],
+['andorra','Andorra',null,null,{q:'Q228'}],
+['batavian','Batavian Republic',null,'1810-07-09',{t:['france'],q:'Q188553',n:[[null,'Batavian Republic'],['1806-06-05','Kingdom of Holland']],aka:'Kingdom of Holland, Louis Bonaparte',note:'French client state, then a kingdom under Louis Bonaparte; annexed by France in 1810.'}],
+['netherlands','Netherlands','1813-11-21',null,{f:['france'],r:'batavian',n:[['1813-11-21','Sovereign Principality of the United Netherlands'],['1815-03-16','United Kingdom of the Netherlands'],['1839-04-19','Netherlands']],aka:'Holland, Kingdom of the Netherlands, United Kingdom of the Netherlands',q:'Q29999'}],
+['belgium','Belgium','1830-10-04',null,{f:['netherlands'],note:'Broke away in the Belgian Revolution; recognized by the Netherlands in the 1839 Treaty of London.',q:'Q31'}],
+['luxembourg','Luxembourg','1815-06-09',null,{f:['france'],note:'Grand duchy in personal union with the Netherlands until 1890.',q:'Q32'}],
+['switzerland','Switzerland',null,null,{n:[[null,'Helvetic Republic'],['1803-02-19','Swiss Confederation'],['1848-09-12','Switzerland']],aka:'Helvetic Republic, Swiss Confederation',note:'The Helvetic Republic was a French client state; the 1803 Act of Mediation restored a confederation and the 1848 constitution created the federal state.',q:'Q39'}],
+['hre','Holy Roman Empire',null,'1806-08-06',{q:'Q12548',aka:'HRE, Reich',note:'Dissolved when Francis II abdicated the imperial crown. Its member states are shown only once they became sovereign.'}],
+['liechtenstein','Liechtenstein','1806-07-12',null,{f:['hre'],note:'Sovereign on joining the Confederation of the Rhine.',q:'Q347'}],
+['prussia','Kingdom of Prussia',null,'1867-07-01',{t:['germany'],q:'Q27306',aka:'Prussia, Brandenburg-Prussia',note:'Led the North German Confederation from 1867 and the German Empire from 1871; it remained a state within Germany until 1947.'}],
+['germany','Germany (Reich)','1867-07-01','1945-06-05',{f:['prussia','saxony','mecklenburg'],r:'prussia',n:[['1867-07-01','North German Confederation'],['1871-01-01','German Empire'],['1918-11-09','Germany (Weimar Republic)'],['1933-01-30','Nazi Germany']],aka:'North German Confederation, German Empire, Weimar Republic, Third Reich, Nazi Germany',note:'Ends with the Berlin Declaration, when the Allies assumed supreme authority.',q:'Q1206012'}],
+['germany_occ','Allied-occupied Germany','1945-06-05','1949-05-23',{f:['germany'],r:'germany'}],
+['frg','Germany','1949-05-23',null,{f:['germany_occ'],r:'germany',n:[['1949-05-23','West Germany'],['1990-10-03','Germany']],aka:'Federal Republic of Germany, FRG, BRD, West Germany',q:'Q183'}],
+['gdr','East Germany','1949-10-07','1990-10-03',{f:['germany_occ'],t:['frg'],aka:'German Democratic Republic, GDR, DDR',q:'Q16957'}],
+['bavaria','Kingdom of Bavaria','1806-01-01','1871-01-01',{f:['hre'],t:['germany'],q:'Q154195',aka:'Bavaria'}],
+['wurttemberg','Kingdom of Württemberg','1806-01-01','1871-01-01',{f:['hre'],t:['germany'],q:'Q159631',aka:'Wurttemberg, Wuerttemberg'}],
+['baden','Grand Duchy of Baden','1806-07-12','1871-01-01',{f:['hre'],t:['germany'],q:'Q186320',aka:'Baden'}],
+['hesse','Grand Duchy of Hesse','1806-07-12','1871-01-01',{f:['hre'],t:['germany'],q:'Q20135',aka:'Hesse-Darmstadt'}],
+['saxony','Kingdom of Saxony','1806-12-20','1867-07-01',{f:['hre'],t:['germany'],q:'Q153015',aka:'Saxony'}],
+['mecklenburg','Mecklenburg-Schwerin','1806-08-06','1867-07-01',{f:['hre'],t:['germany'],q:'Q158445',aka:'Grand Duchy of Mecklenburg-Schwerin'}],
+['nassau','Duchy of Nassau','1806-08-30','1866-09-20',{f:['hre'],t:['prussia'],q:'Q836680',aka:'Nassau'}],
+['berg','Grand Duchy of Berg','1806-03-15','1813-11',{f:['hre'],q:'Q249428',note:'Napoleonic client state; its lands went to Prussia in 1815.'}],
+['westphalia','Kingdom of Westphalia','1807-08-18','1813-10-26',{f:['prussia'],q:'Q153943',note:'Napoleonic kingdom under Jérôme Bonaparte, built largely from Prussian, Hessian and Hanoverian lands.'}],
+['hanover','Kingdom of Hanover','1814-10-12','1866-09-20',{f:['westphalia'],t:['prussia'],q:'Q164079',aka:'Hanover, Hannover',note:'In personal union with the United Kingdom until 1837.'}],
+['hessekassel','Electorate of Hesse','1813-11-21','1866-09-20',{f:['westphalia'],t:['prussia'],q:'Q529605',aka:'Hesse-Kassel, Hesse-Cassel, Kurhessen'}],
+['denmark','Denmark',null,null,{n:[[null,'Denmark–Norway'],['1814-01-14','Denmark']],aka:'Denmark-Norway'}],
+['iceland','Iceland','1918-12-01',null,{f:['denmark'],n:[['1918-12-01','Kingdom of Iceland'],['1944-06-17','Iceland']],note:'Sovereign kingdom in personal union with Denmark until the 1944 republic.',q:'Q189'}],
+['sweden','Sweden',null,null,{n:[[null,'Sweden'],['1814-11-04','Sweden–Norway'],['1905-06-07','Sweden']],aka:'Sweden-Norway union',q:'Q34'}],
+['norway1','Kingdom of Norway (1814)','1814-05-17','1814-11-04',{f:['denmark'],t:['sweden'],q:'Q2597352',note:'Declared independence under the Eidsvoll constitution rather than accept transfer to Sweden; entered union with Sweden after a short war.'}],
+['norway','Norway','1905-06-07',null,{f:['sweden'],r:'norway1',q:'Q20'}],
+['spain','Spain',null,null,{q:'Q29'}],
+['portugal','Portugal',null,null,{q:'Q45'}],
+['italy','Italy',null,null,{n:[[null,'Kingdom of Sardinia'],['1861-03-17','Italy']],aka:'Kingdom of Italy, Kingdom of Sardinia, Piedmont-Sardinia, Savoy',note:'The Kingdom of Sardinia (Piedmont) unified Italy and became the Kingdom of Italy in 1861.',q:'Q38'}],
+['twosicilies','Kingdom of the Two Sicilies',null,'1861-02-13',{t:['italy'],q:'Q180393',n:[[null,'Kingdom of Naples'],['1816-12-08','Kingdom of the Two Sicilies']],aka:'Naples, Sicily, Kingdom of Naples',note:'Napoleon’s kings held Naples 1806–15 while the Bourbons kept Sicily. Ended with the fall of Gaeta.'}],
+['papal','Papal States',null,'1870-09-20',{t:['italy'],q:'Q170174',aka:'Pontifical State, Holy See, Rome',note:'Annexed by France 1809–14 (shown as continuous). Reduced to Rome and Lazio in 1860; taken by Italy in 1870.'}],
+['roman1849','Roman Republic (1849)','1849-02-09','1849-07-04',{f:['papal'],t:['papal'],lim:1,q:'Q1072140',note:'Revolutionary republic, crushed by French intervention.'}],
+['vatican','Vatican City','1929-02-11',null,{f:['italy'],r:'papal',aka:'Holy See, Lateran Treaty',q:'Q237'}],
+['etruria','Kingdom of Etruria',null,'1807-12-10',{t:['france'],q:'Q223793',n:[[null,'Grand Duchy of Tuscany'],['1801-03-21','Kingdom of Etruria']],aka:'Tuscany'}],
+['tuscany','Grand Duchy of Tuscany','1814-04','1860-03-22',{f:['france'],t:['italy'],r:'etruria',q:'Q154849',aka:'Tuscany, Florence'}],
+['parma','Duchy of Parma','1814-04-11','1860-03-18',{f:['france'],t:['italy'],q:'Q165040',aka:'Parma and Piacenza'}],
+['modena','Duchy of Modena','1814-07-14','1860-03-18',{f:['france'],t:['italy'],q:'Q252580',aka:'Modena and Reggio'}],
+['cisalpine','Cisalpine Republic',null,'1814-04-20',{t:['ah'],q:'Q213353',n:[[null,'Cisalpine Republic'],['1802-01-26','Italian Republic'],['1805-03-17','Kingdom of Italy (Napoleonic)']],aka:'Italian Republic, Napoleonic Kingdom of Italy',note:'French client state in northern Italy; Lombardy and Venetia went to Austria.'}],
+['liguria','Ligurian Republic',null,'1805-06-04',{t:['france'],q:'Q659312',aka:'Genoa, Republic of Genoa'}],
+['ragusa','Republic of Ragusa',null,'1808-01-31',{t:['france'],q:'Q208169',aka:'Dubrovnik'}],
+['sanmarino','San Marino',null,null,{q:'Q238'}],
+['ah','Austria-Hungary',null,'1918-11-11',{n:[[null,'Habsburg Monarchy'],['1804-08-11','Austrian Empire'],['1867-03-30','Austria-Hungary']],aka:'Habsburg Monarchy, Austrian Empire, Austro-Hungarian Empire',q:'Q28513'}],
+['austria1','Austria','1918-11-12','1938-03-13',{f:['ah'],t:['germany'],n:[['1918-11-12','German-Austria'],['1919-10-21','Austria']],aka:'First Austrian Republic'}],
+['austria2','Austria','1945-04-27',null,{f:['germany'],r:'austria1',note:'Under four-power Allied occupation until 1955.',q:'Q40'}],
+['hungary','Hungary','1918-11-16',null,{f:['ah'],q:'Q28'}],
+['cs1','Czechoslovakia','1918-10-28','1939-03-15',{f:['ah'],t:['germany'],aka:'First Czechoslovak Republic'}],
+['cs2','Czechoslovakia','1945-04-04','1992-12-31',{r:'cs1',aka:'Czechoslovak Socialist Republic, CSSR'}],
+['czechia','Czechia','1993-01-01',null,{f:['cs2'],r:'cs1',n:[['1993-01-01','Czech Republic'],['2016-07','Czechia']],aka:'Czech Republic, Bohemia',q:'Q213'}],
+['slovak1','Slovak Republic (1939–45)','1939-03-14','1945-04-04',{f:['cs1'],t:['cs2'],lim:1,note:'German client state during WWII.'}],
+['slovakia','Slovakia','1993-01-01',null,{f:['cs2'],r:'slovak1',q:'Q214'}],
+['russia','Russia / Soviet Union',null,null,{n:[[null,'Russian Empire'],['1917-09-14','Russian Republic'],['1917-11-07','Soviet Russia'],['1922-12-30','Soviet Union'],['1991-12-26','Russia']],aka:'USSR, Soviet Union, RSFSR, Russian Federation, Russian Empire',q:'Q159'}],
+['warsaw','Duchy of Warsaw','1807-07-22','1815-06-09',{f:['prussia'],t:['russia'],q:'Q152115',note:'Napoleonic client state; most of it became the Russian-ruled Kingdom of Poland (Congress Poland).'}],
+['krakow','Free City of Kraków','1815-05-03','1846-11-16',{f:['warsaw'],t:['ah'],q:'Q501303',aka:'Cracow, Republic of Kraków'}],
+['poland1','Poland','1918-11-11','1939-10-06',{f:['russia','germany','ah'],t:['germany','russia'],note:'Second Polish Republic. A government-in-exile continued through WWII.',aka:'Second Polish Republic'}],
+['poland2','Poland','1945-06-28',null,{r:'poland1',aka:"Polish People's Republic",q:'Q36'}],
+['finland','Finland','1917-12-06',null,{f:['russia'],aka:'Grand Duchy of Finland',q:'Q33'}],
+['estonia1','Estonia','1918-02-24','1940-08-06',{f:['russia'],t:['russia']}],
+['estonia2','Estonia','1991-08-20',null,{f:['russia'],r:'estonia1',q:'Q191'}],
+['latvia1','Latvia','1918-11-18','1940-08-05',{f:['russia'],t:['russia']}],
+['latvia2','Latvia','1991-08-21',null,{f:['russia'],r:'latvia1',q:'Q211'}],
+['lithuania1','Lithuania','1918-02-16','1940-08-03',{f:['russia'],t:['russia']}],
+['lithuania2','Lithuania','1990-03-11',null,{f:['russia'],r:'lithuania1',q:'Q37'}],
+['ukraine1',"Ukrainian People's Republic",'1918-01-22','1921-03-18',{f:['russia'],t:['russia'],lim:1,note:'Recognized by the Central Powers; overrun in the Soviet–Ukrainian War.'}],
+['ukraine2','Ukraine','1991-08-24',null,{f:['russia'],r:'ukraine1',q:'Q212'}],
+['belarus','Belarus','1991-08-25',null,{f:['russia'],aka:'Byelorussia',q:'Q184'}],
+['moldova','Moldova','1991-08-27',null,{f:['russia'],aka:'Moldavia',q:'Q217'}],
+['romania','Romania','1878-07-13',null,{f:['ottoman'],aka:'United Principalities, Moldavia, Wallachia, Kingdom of Romania',note:'Moldavia and Wallachia united in 1859 as an autonomous Ottoman vassal; independence was declared in 1877 and recognized at the Congress of Berlin.',q:'Q218'}],
+['bulgaria','Bulgaria','1878-07-13',null,{f:['ottoman'],n:[['1878-07-13','Principality of Bulgaria'],['1908-10-05','Kingdom of Bulgaria'],['1946-09-15','Bulgaria']],note:'An autonomous Ottoman vassal from 1878; fully independent from 1908.',q:'Q219'}],
+['greece','Greece','1822-01-01',null,{f:['ottoman'],aka:'Hellenic Republic, Kingdom of Greece',note:'Declared during the War of Independence; recognized by the London Protocol of 1830 and a kingdom from 1832.',q:'Q41'}],
+['albania','Albania','1912-11-28',null,{f:['ottoman'],q:'Q222'}],
+['serbia1','Serbia','1878-07-13','1918-12-01',{f:['ottoman'],t:['yugoslavia'],n:[['1878-07-13','Principality of Serbia'],['1882-03-06','Kingdom of Serbia']],note:'An autonomous principality under Ottoman suzerainty from 1815; fully independent at the Congress of Berlin.',q:'Q241748'}],
+['scs','State of Slovenes, Croats and Serbs','1918-10-29','1918-12-01',{f:['ah'],t:['yugoslavia'],lim:1}],
+['yugoslavia','Yugoslavia','1918-12-01','1992-04-27',{f:['serbia1'],r:'serbia1',n:[['1918-12-01','Kingdom of Serbs, Croats and Slovenes'],['1929-10-03','Kingdom of Yugoslavia'],['1945-11-29',"Federal People's Republic of Yugoslavia"],['1963-04-07','SFR Yugoslavia']],aka:'SFRY, Kingdom of Yugoslavia, Kingdom of SCS'}],
+['fry','FR Yugoslavia','1992-04-27','2006-06-03',{f:['yugoslavia'],r:'serbia1',n:[['1992-04-27','FR Yugoslavia'],['2003-02-04','Serbia and Montenegro']],aka:'Serbia and Montenegro, Federal Republic of Yugoslavia',q:'Q838261'}],
+['serbia','Serbia','2006-06-05',null,{f:['fry'],r:'serbia1',q:'Q403'}],
+['mont1','Montenegro',null,'1918-11-26',{t:['yugoslavia'],n:[[null,'Prince-Bishopric of Montenegro'],['1852-03-13','Principality of Montenegro'],['1910-08-28','Kingdom of Montenegro']],note:'Independence recognized at the Congress of Berlin, 1878.'}],
+['montenegro','Montenegro','2006-06-03',null,{f:['fry'],r:'mont1',q:'Q236'}],
+['slovenia','Slovenia','1991-06-25',null,{f:['yugoslavia'],q:'Q215'}],
+['croatia','Croatia','1991-06-25',null,{f:['yugoslavia'],q:'Q224'}],
+['nmacedonia','North Macedonia','1991-09-08',null,{f:['yugoslavia'],n:[['1991-09-08','Macedonia'],['2019-02-12','North Macedonia']],aka:'Macedonia, FYROM',q:'Q221'}],
+['bosnia','Bosnia and Herzegovina','1992-03-03',null,{f:['yugoslavia'],aka:'Bosnia',q:'Q225'}],
+['kosovo','Kosovo','2008-02-17',null,{f:['serbia'],lim:1,note:'Recognized by roughly half of UN members; Serbia does not recognize it.',q:'Q1246'}]
+];
+</script>
+<script>
+// ---- data/ca.js ----
+// ca: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.ca=[
+['bukhara','Emirate of Bukhara',null,'1920-09-02',{t:['russia'],note:'Russian protectorate from 1868; overthrown by the Red Army.',q:'Q746558'}],
+['khiva','Khanate of Khiva',null,'1920-02-02',{t:['russia'],note:'Russian protectorate from 1873; became the Khorezm Soviet Republic.',q:'Q491106'}],
+['kokand','Khanate of Kokand',null,'1876-02-19',{t:['russia'],q:'Q696241',note:'Annexed by Russia after a revolt.'}],
+['kazakh','Kazakh Khanate',null,'1847',{t:['russia'],q:'Q1433867',note:'Its three hordes came under Russian rule step by step; the last khan, Kenesary, was killed in 1847.'}],
+['tuva','Tuvan Republic','1921-08-14','1944-10-11',{t:['russia'],lim:1,aka:'Tannu Tuva',note:'Recognized only by the USSR and Mongolia.'}],
+['kartli','Kingdom of Kartli-Kakheti',null,'1801-09-12',{t:['russia'],q:'Q282475',aka:'Georgia, Kartli-Kakheti',note:'Annexed by Russia under Tsar Alexander I.'}],
+['imereti','Kingdom of Imereti',null,'1810-02-20',{t:['russia'],q:'Q1069959',aka:'Imeretia'}],
+['circassia','Circassia',null,'1864-05-21',{t:['russia'],lim:1,q:'Q1408764',note:'A confederation of Circassian tribes, conquered at the end of the Russo-Circassian War.'}],
+['imamate','Caucasian Imamate','1828','1859-08-25',{t:['russia'],lim:1,q:'Q2088141',aka:'Imam Shamil, Dagestan, Chechnya',note:'Islamic state of the North Caucasus highlanders; ended with the surrender of Imam Shamil.'}],
+['georgia1','Georgia','1918-05-26','1921-03-18',{f:['russia'],t:['russia'],r:'kartli',aka:'Democratic Republic of Georgia'}],
+['georgia2','Georgia','1991-04-09',null,{f:['russia'],r:'kartli',q:'Q230'}],
+['armenia1','Armenia','1918-05-28','1920-12-02',{f:['russia'],t:['russia'],aka:'First Republic of Armenia'}],
+['armenia2','Armenia','1991-09-21',null,{f:['russia'],r:'armenia1',q:'Q399'}],
+['azerbaijan1','Azerbaijan','1918-05-28','1920-04-28',{f:['russia'],t:['russia'],aka:'Azerbaijan Democratic Republic'}],
+['azerbaijan2','Azerbaijan','1991-10-18',null,{f:['russia'],r:'azerbaijan1',q:'Q227'}],
+['kazakhstan','Kazakhstan','1991-12-16',null,{f:['russia'],r:'kazakh',q:'Q232'}],
+['uzbekistan','Uzbekistan','1991-08-31',null,{f:['russia'],q:'Q265'}],
+['kyrgyzstan','Kyrgyzstan','1991-08-31',null,{f:['russia'],aka:'Kirghizia',q:'Q813'}],
+['tajikistan','Tajikistan','1991-09-09',null,{f:['russia'],q:'Q863'}],
+['turkmenistan','Turkmenistan','1991-10-27',null,{f:['russia'],q:'Q874'}]
+];
+</script>
+<script>
+// ---- data/me.js ----
+// me: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.me=[
+['ottoman','Ottoman Empire',null,'1922-11-01',{aka:'Turkey, Sublime Porte',q:'Q12560'}],
+['turkey','Türkiye','1923-10-29',null,{f:['ottoman'],r:'ottoman',n:[['1923-10-29','Turkey'],['2022-06-01','Türkiye']],aka:'Turkey, Republic of Turkey',q:'Q43'}],
+['iran','Iran',null,null,{n:[[null,'Persia'],['1935-03-21','Iran']],aka:'Persia, Qajar, Pahlavi',q:'Q794'}],
+['diriyah','Emirate of Diriyah',null,'1818-09-09',{t:['ottoman'],q:'Q146871',aka:'First Saudi State, Wahhabi',note:'Destroyed by an Ottoman-Egyptian army.'}],
+['nejd2','Emirate of Nejd','1824','1891-01-24',{f:['ottoman'],t:['shammar'],r:'diriyah',q:'Q146862',aka:'Second Saudi State',note:'Overthrown by the Rashidis of Jabal Shammar.'}],
+['shammar','Emirate of Jabal Shammar','1836','1921-11-02',{t:['saudi'],q:'Q5362837',aka:'Rashidi emirate, Hail'}],
+['saudi','Saudi Arabia','1902-01-15',null,{f:['shammar'],r:'diriyah',n:[['1902-01-15','Emirate of Nejd'],['1921-08','Sultanate of Nejd'],['1926-01-08','Kingdom of Hejaz and Nejd'],['1932-09-23','Saudi Arabia']],aka:'Nejd, Ibn Saud',q:'Q851'}],
+['hejaz','Kingdom of Hejaz','1916-06-10','1925-12',{f:['ottoman'],t:['saudi'],aka:'Hijaz, Sharif Hussein',q:'Q956357'}],
+['yemenn','North Yemen','1918-10-30','1990-05-22',{f:['ottoman'],t:['yemen'],n:[['1918-10-30','Kingdom of Yemen'],['1962-09-26','Yemen Arab Republic']],aka:'Mutawakkilite Kingdom of Yemen, YAR',q:'Q267584'}],
+['yemens','South Yemen','1967-11-30','1990-05-22',{f:['uk'],t:['yemen'],aka:"People's Democratic Republic of Yemen, Aden",q:'Q199841'}],
+['yemen','Yemen','1990-05-22',null,{r:'yemenn',q:'Q805'}],
+['oman','Oman',null,null,{n:[[null,'Muscat and Oman'],['1970-08-09','Oman']],q:'Q842'}],
+['iraq','Iraq','1932-10-03',null,{f:['uk'],aka:'Mesopotamia',q:'Q796'}],
+['jordan','Jordan','1946-05-25',null,{f:['uk'],n:[['1946-05-25','Transjordan'],['1949-04-26','Jordan']],aka:'Transjordan',q:'Q810'}],
+['syria1','Syria','1946-04-17','1958-02-22',{f:['france'],t:['egypt']}],
+['egypt','Egypt','1922-02-28',null,{f:['uk'],n:[['1922-02-28','Egypt'],['1958-02-22','United Arab Republic'],['1971-09-02','Egypt']],aka:'United Arab Republic, UAR',q:'Q79'}],
+['syria2','Syria','1961-09-28',null,{f:['egypt'],r:'syria1',q:'Q858'}],
+['lebanon','Lebanon','1943-11-22',null,{f:['france'],q:'Q822'}],
+['israel','Israel','1948-05-14',null,{f:['uk'],q:'Q801'}],
+['palestine','Palestine','1988-11-15',null,{lim:1,note:'Declared in 1988; recognized by most UN members; UN non-member observer state since 2012.',aka:'State of Palestine',q:'Q219060'}],
+['kuwait','Kuwait','1961-06-19',null,{f:['uk'],q:'Q817'}],
+['bahrain','Bahrain','1971-08-15',null,{f:['uk'],q:'Q398'}],
+['qatar','Qatar','1971-09-03',null,{f:['uk'],q:'Q846'}],
+['uae','United Arab Emirates','1971-12-02',null,{f:['uk'],aka:'UAE, Trucial States',q:'Q878'}],
+['morocco1','Morocco',null,'1912-03-30',{t:['france'],note:'Became a French (and Spanish) protectorate under the Treaty of Fez.',aka:'Sultanate of Morocco'}],
+['morocco','Morocco','1956-03-02',null,{f:['france'],r:'morocco1',q:'Q1028'}],
+['tunis','Beylik of Tunis',null,'1881-05-12',{t:['france'],q:'Q4899891',aka:'Tunis, Barbary States',note:'Nominally Ottoman, in practice independent until the French protectorate.'}],
+['tunisia','Tunisia','1956-03-20',null,{f:['france'],r:'tunis',q:'Q948'}],
+['algiers','Regency of Algiers',null,'1830-07-05',{t:['france'],q:'Q3045696',aka:'Algiers, Barbary States',note:'Nominally Ottoman, in practice independent until the French conquest.'}],
+['algeria','Algeria','1962-07-05',null,{f:['france'],r:'algiers',q:'Q262'}],
+['libya','Libya','1951-12-24',null,{f:['italy'],note:'Italian colony, then under British and French administration 1943–51.',q:'Q1016'}],
+['mahdist','Mahdist State','1885-01-26','1898-09-02',{t:['uk'],lim:1,q:'Q3125368',aka:'Mahdiyya, Mahdist Sudan',note:'Founded when the Mahdi’s forces took Khartoum; destroyed at Omdurman.'}],
+['sudan','Sudan','1956-01-01',null,{f:['uk'],r:'mahdist',note:'Formerly the Anglo-Egyptian Sudan.',q:'Q1049'}],
+['mauritania','Mauritania','1960-11-28',null,{f:['france'],q:'Q1025'}]
+];
+</script>
+<script>
+// ---- data/af.js ----
+// af: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.af=[
+['ethiopia','Ethiopia',null,null,{note:'Occupied by Italy 1936–41.',aka:'Abyssinia',q:'Q115'}],
+['eritrea','Eritrea','1993-05-24',null,{f:['ethiopia'],q:'Q986'}],
+['liberia','Liberia','1847-07-26',null,{note:'Founded as a colony for freed American slaves; declared independence in 1847.',q:'Q1014'}],
+['transvaal1','South African Republic','1852-01-17','1877-04-12',{t:['uk'],q:'Q550374',aka:'Transvaal, Boer Republic',note:'Recognized by Britain in the Sand River Convention; annexed in 1877.'}],
+['transvaal','South African Republic','1881-08-03','1902-05-31',{f:['uk'],t:['uk'],r:'transvaal1',note:'Restored after the First Boer War.',aka:'Transvaal, Boer Republic'}],
+['ofs','Orange Free State','1854-02-23','1902-05-31',{f:['uk'],t:['uk'],q:'Q218023',aka:'Boer Republic'}],
+['natalia','Natalia Republic','1839-10-12','1843-05-04',{t:['uk'],lim:1,q:'Q1029847',aka:'Boer Republic, Natal'}],
+['zulu','Zulu Kingdom','1816','1879-09-01',{t:['uk'],q:'Q729768',aka:'Zululand, Shaka',note:'Broken up after the Anglo-Zulu War; annexed by Britain in 1887.'}],
+['southafrica','South Africa','1910-05-31',null,{f:['uk'],n:[['1910-05-31','Union of South Africa'],['1961-05-31','South Africa']],q:'Q258'}],
+['namibia','Namibia','1990-03-21',null,{f:['southafrica'],aka:'South West Africa',q:'Q1030'}],
+['ashanti','Ashanti Empire',null,'1896-01-20',{t:['uk'],q:'Q722071',aka:'Asante',note:'A British protectorate from 1896; annexed in 1902.'}],
+['ghana','Ghana','1957-03-06',null,{f:['uk'],aka:'Gold Coast',q:'Q117'}],
+['guinea','Guinea','1958-10-02',null,{f:['france'],q:'Q1006'}],
+['cameroon','Cameroon','1960-01-01',null,{f:['france'],q:'Q1009'}],
+['togo','Togo','1960-04-27',null,{f:['france'],q:'Q945'}],
+['malifed','Mali Federation','1960-06-20','1960-08-20',{f:['france'],q:'Q216632'}],
+['senegal','Senegal','1960-08-20',null,{f:['malifed'],q:'Q1041'}],
+['mali','Mali','1960-09-22',null,{f:['malifed'],r:'malifed',aka:'French Sudan, Sudanese Republic',q:'Q912'}],
+['merina','Kingdom of Madagascar',null,'1896-08-06',{t:['france'],q:'Q1071439',aka:'Merina Kingdom, Imerina',note:'Annexed by France after a protectorate imposed in 1885–95.'}],
+['madagascar','Madagascar','1960-06-26',null,{f:['france'],r:'merina',aka:'Malagasy Republic',q:'Q1019'}],
+['congofree','Congo Free State','1885-07-01','1908-11-15',{t:['belgium'],q:'Q76048',note:'Personal possession of King Leopold II; annexed by Belgium after international outcry.'}],
+['drc','DR Congo','1960-06-30',null,{f:['belgium'],r:'congofree',n:[['1960-06-30','Republic of the Congo (Léopoldville)'],['1971-10-27','Zaire'],['1997-05-17','DR Congo']],aka:'Zaire, Belgian Congo, Congo-Kinshasa, Democratic Republic of the Congo',q:'Q974'}],
+['somaliland1','State of Somaliland','1960-06-26','1960-07-01',{f:['uk'],t:['somalia'],q:'Q1106857'}],
+['somalia','Somalia','1960-07-01',null,{f:['italy'],q:'Q1045'}],
+['somaliland2','Somaliland','1991-05-18',null,{f:['somalia'],r:'somaliland1',lim:1,note:'Self-declared; not recognized by any UN member.',q:'Q34754'}],
+['dahomey1','Kingdom of Dahomey',null,'1894-01-15',{t:['france'],q:'Q468814',aka:'Dahomey, Fon'}],
+['benin','Benin','1960-08-01',null,{f:['france'],r:'dahomey1',n:[['1960-08-01','Dahomey'],['1975-11-30','Benin']],aka:'Dahomey',q:'Q962'}],
+['niger','Niger','1960-08-03',null,{f:['france'],q:'Q1032'}],
+['burkina','Burkina Faso','1960-08-05',null,{f:['france'],n:[['1960-08-05','Upper Volta'],['1984-08-04','Burkina Faso']],aka:'Upper Volta',q:'Q965'}],
+['ivorycoast',"Côte d'Ivoire",'1960-08-07',null,{f:['france'],aka:'Ivory Coast',q:'Q1008'}],
+['chad','Chad','1960-08-11',null,{f:['france'],q:'Q657'}],
+['car','Central African Republic','1960-08-13',null,{f:['france'],aka:'CAR, Central African Empire',q:'Q929'}],
+['congob','Republic of the Congo','1960-08-15',null,{f:['france'],aka:'Congo-Brazzaville',q:'Q971'}],
+['gabon','Gabon','1960-08-17',null,{f:['france'],q:'Q1000'}],
+['sokoto','Sokoto Caliphate','1804-02-21','1903-03-15',{t:['uk'],q:'Q600524',aka:'Fulani Empire'}],
+['benink','Kingdom of Benin',null,'1897-02-18',{t:['uk'],q:'Q171203',aka:'Benin Empire, Edo',note:'Conquered by the British Punitive Expedition.'}],
+['nigeria','Nigeria','1960-10-01',null,{f:['uk'],q:'Q1033'}],
+['sierraleone','Sierra Leone','1961-04-27',null,{f:['uk'],q:'Q1044'}],
+['tanganyika','Tanganyika','1961-12-09','1964-04-26',{f:['uk'],t:['tanzania']}],
+['zanzibar1','Sultanate of Zanzibar','1856-10-19','1890-11-04',{f:['oman'],t:['uk'],q:'Q157904',note:'Split from Oman on Sultan Said’s death; a British protectorate from 1890.'}],
+['zanzibar','Zanzibar','1963-12-10','1964-04-26',{f:['uk'],t:['tanzania'],r:'zanzibar1'}],
+['tanzania','Tanzania','1964-04-26',null,{r:'tanganyika',n:[['1964-04-26','United Republic of Tanganyika and Zanzibar'],['1964-10-29','Tanzania']],q:'Q924'}],
+['rwanda','Rwanda','1962-07-01',null,{f:['belgium'],q:'Q1037'}],
+['burundi','Burundi','1962-07-01',null,{f:['belgium'],q:'Q967'}],
+['buganda','Buganda',null,'1894-06-18',{t:['uk'],q:'Q473748',note:'A British protectorate from 1894, later the core of the Uganda Protectorate.'}],
+['uganda','Uganda','1962-10-09',null,{f:['uk'],r:'buganda',q:'Q1036'}],
+['kenya','Kenya','1963-12-12',null,{f:['uk'],q:'Q114'}],
+['malawi','Malawi','1964-07-06',null,{f:['uk'],aka:'Nyasaland',q:'Q1020'}],
+['zambia','Zambia','1964-10-24',null,{f:['uk'],aka:'Northern Rhodesia',q:'Q953'}],
+['gambia','The Gambia','1965-02-18',null,{f:['uk'],aka:'Gambia',q:'Q1005'}],
+['rhodesia','Rhodesia','1965-11-11','1979-12-12',{f:['uk'],t:['uk'],lim:1,n:[['1965-11-11','Rhodesia'],['1979-06-01','Zimbabwe Rhodesia']],aka:'Southern Rhodesia, UDI',note:'Unilateral declaration of independence; recognized by no state.'}],
+['zimbabwe','Zimbabwe','1980-04-18',null,{f:['uk'],r:'rhodesia',q:'Q954'}],
+['botswana','Botswana','1966-09-30',null,{f:['uk'],aka:'Bechuanaland',q:'Q963'}],
+['lesotho','Lesotho','1966-10-04',null,{f:['uk'],aka:'Basutoland',q:'Q1013'}],
+['mauritius','Mauritius','1968-03-12',null,{f:['uk'],q:'Q1027'}],
+['eswatini','Eswatini','1968-09-06',null,{f:['uk'],n:[['1968-09-06','Swaziland'],['2018-04-19','Eswatini']],aka:'Swaziland',q:'Q1050'}],
+['eqguinea','Equatorial Guinea','1968-10-12',null,{f:['spain'],q:'Q983'}],
+['guineabissau','Guinea-Bissau','1973-09-24',null,{f:['portugal'],note:'Declared 1973; recognized by Portugal in September 1974.',q:'Q1007'}],
+['mozambique','Mozambique','1975-06-25',null,{f:['portugal'],q:'Q1029'}],
+['capeverde','Cabo Verde','1975-07-05',null,{f:['portugal'],aka:'Cape Verde',q:'Q1011'}],
+['comoros','Comoros','1975-07-06',null,{f:['france'],q:'Q970'}],
+['stp','São Tomé and Príncipe','1975-07-12',null,{f:['portugal'],aka:'Sao Tome',q:'Q1039'}],
+['angola','Angola','1975-11-11',null,{f:['portugal'],q:'Q916'}],
+['seychelles','Seychelles','1976-06-29',null,{f:['uk'],q:'Q1042'}],
+['djibouti','Djibouti','1977-06-27',null,{f:['france'],aka:'French Somaliland, Afars and Issas',q:'Q977'}],
+['southsudan','South Sudan','2011-07-09',null,{f:['sudan'],q:'Q958'}]
+];
+</script>
+<script>
+// ---- data/sa.js ----
+// sa: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.sa=[
+['afghanistan','Afghanistan',null,null,{n:[[null,'Durrani Empire'],['1823','Afghanistan']],aka:'Durrani Empire, Emirate of Afghanistan, Kabul',note:'Britain controlled its foreign affairs until 1919.',q:'Q889'}],
+['nepal','Nepal',null,null,{q:'Q837'}],
+['bhutan','Bhutan',null,null,{q:'Q917'}],
+['mughal','Mughal Empire',null,'1857-09-21',{t:['uk'],q:'Q33296',aka:'Delhi, Mogul',note:'By 1800 a pensioner state around Delhi under British protection; ended after the 1857 rebellion.'}],
+['maratha','Maratha Confederacy',null,'1818-06-03',{t:['uk'],q:'Q83618',aka:'Maratha Empire, Peshwa',note:'Defeated in the Third Anglo-Maratha War.'}],
+['sikh','Sikh Empire','1799-07-07','1849-03-29',{t:['uk'],q:'Q83572',aka:'Punjab, Ranjit Singh, Khalsa Raj',note:'Annexed after the Second Anglo-Sikh War.'}],
+['sindh','Sindh (Talpur Mirs)',null,'1843-02-17',{t:['uk'],aka:'Sind, Talpur',note:'Conquered by Britain at the Battle of Miani.'}],
+['india','India','1947-08-15',null,{f:['uk'],aka:'British Raj',q:'Q668'}],
+['hyderabad','Hyderabad State','1947-08-15','1948-09-17',{f:['uk'],t:['india'],lim:1,note:'Princely state that refused to join India until annexed in Operation Polo.',q:'Q1240096'}],
+['pakistan','Pakistan','1947-08-14',null,{f:['uk'],q:'Q843'}],
+['bangladesh','Bangladesh','1971-03-26',null,{f:['pakistan'],aka:'East Pakistan, East Bengal',q:'Q902'}],
+['kandy','Kingdom of Kandy',null,'1815-03-02',{t:['uk'],q:'Q1530762'}],
+['srilanka','Sri Lanka','1948-02-04',null,{f:['uk'],r:'kandy',n:[['1948-02-04','Ceylon'],['1972-05-22','Sri Lanka']],aka:'Ceylon',q:'Q854'}],
+['maldives','Maldives','1965-07-26',null,{f:['uk'],q:'Q826'}]
+];
+</script>
+<script>
+// ---- data/ea.js ----
+// ea: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.ea=[
+['qing','Qing China',null,'1912-02-12',{aka:'Qing dynasty, Chinese Empire, Manchu',q:'Q8733'}],
+['taiping','Taiping Heavenly Kingdom','1851-01-11','1864-07-19',{f:['qing'],t:['qing'],lim:1,q:'Q3486676',aka:'Taiping Rebellion, Hong Xiuquan'}],
+['formosa','Republic of Formosa','1895-05-25','1895-10-21',{f:['qing'],t:['japan'],lim:1,q:'Q319881',aka:'Taiwan Republic',note:'Proclaimed on Taiwan to resist its cession to Japan.'}],
+['roc','Republic of China','1912-01-01',null,{f:['qing'],n:[['1912-01-01','Republic of China'],['1949-12-07','Taiwan (Republic of China)']],aka:'Taiwan, ROC, Kuomintang',note:'Government moved to Taiwan in 1949; lost the UN seat in 1971 and is now recognized by about a dozen states.',q:'Q865'}],
+['prc','China',"1949-10-01",null,{f:['roc'],aka:"People's Republic of China, PRC",q:'Q148'}],
+['mongolia','Mongolia','1911-12-29',null,{f:['qing'],n:[['1911-12-29','Bogd Khanate of Mongolia'],['1924-11-26',"Mongolian People's Republic"],['1992-02-13','Mongolia']],aka:'Outer Mongolia',q:'Q711'}],
+['tibet','Tibet','1913-02-13','1951-05-23',{f:['qing'],t:['prc'],lim:1,note:'De facto independent; not formally recognized by other states.'}],
+['manchukuo','Manchukuo','1932-03-01','1945-08-18',{f:['roc'],t:['roc'],lim:1,note:'Japanese puppet state in Manchuria.',aka:'Manchuria'}],
+['japan','Japan',null,null,{n:[[null,'Tokugawa shogunate'],['1868-01-03','Empire of Japan'],['1947-05-03','Japan']],aka:'Empire of Japan, Tokugawa, Meiji',q:'Q17'}],
+['ezo','Republic of Ezo','1869-01-27','1869-06-27',{f:['japan'],t:['japan'],lim:1,q:'Q714006',aka:'Hokkaido, Boshin War'}],
+['ryukyu','Ryukyu Kingdom',null,'1879-04-04',{t:['japan'],q:'Q28025',aka:'Okinawa, Loochoo',note:'A tributary of both China and Satsuma; annexed by Japan as Okinawa Prefecture.'}],
+['korea1','Korean Empire',null,'1910-08-29',{t:['japan'],n:[[null,'Joseon'],['1897-10-12','Korean Empire']],aka:'Joseon, Korea',q:'Q28233'}],
+['skorea','South Korea','1948-08-15',null,{f:['japan'],r:'korea1',aka:'Republic of Korea, ROK',q:'Q884'}],
+['nkorea','North Korea','1948-09-09',null,{f:['japan'],aka:"Democratic People's Republic of Korea, DPRK",q:'Q423'}]
+];
+</script>
+<script>
+// ---- data/se.js ----
+// se: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.se=[
+['thailand','Thailand',null,null,{n:[[null,'Siam'],['1939-06-24','Thailand']],aka:'Siam',q:'Q869'}],
+['phil1','First Philippine Republic','1899-01-23','1901-03-23',{f:['spain'],t:['usa'],lim:1,note:'Ended with the capture of Emilio Aguinaldo during the Philippine–American War.',q:'Q1361989'}],
+['philippines','Philippines','1946-07-04',null,{f:['usa'],r:'phil1',q:'Q928'}],
+['konbaung','Kingdom of Burma',null,'1885-11-29',{t:['uk'],q:'Q1062422',aka:'Konbaung dynasty, Ava, Mandalay',note:'Annexed after the Third Anglo-Burmese War.'}],
+['burma','Myanmar','1948-01-04',null,{f:['uk'],r:'konbaung',n:[['1948-01-04','Burma'],['1989-06-18','Myanmar']],aka:'Burma',q:'Q836'}],
+['aceh','Aceh Sultanate',null,'1903',{t:['netherlands'],q:'Q1061057',aka:'Atjeh, Aceh War',note:'Conquered by the Dutch in the Aceh War (1873–1903).'}],
+['indonesia','Indonesia','1945-08-17',null,{f:['netherlands'],note:'Declared 1945; the Netherlands recognized sovereignty in December 1949.',aka:'Dutch East Indies',q:'Q252'}],
+['timor1','East Timor (1975)','1975-11-28','1976-07-17',{f:['portugal'],t:['indonesia'],lim:1,note:'Invaded by Indonesia nine days after declaring independence.'}],
+['timor','Timor-Leste','2002-05-20',null,{f:['indonesia'],r:'timor1',aka:'East Timor',q:'Q574'}],
+['tayson','Tây Sơn Vietnam',null,'1802-07-20',{t:['nguyen'],q:'Q1034173',aka:'Tay Son dynasty'}],
+['nguyen','Đại Nam (Vietnam)','1802-06-01','1884-06-06',{t:['france'],q:'Q6500483',aka:'Nguyen dynasty, Dai Nam, Annam, Vietnam',note:'A French protectorate from the 1883–84 treaties; the dynasty reigned nominally until 1945.'}],
+['nvietnam','Vietnam','1945-09-02',null,{f:['france'],r:'nguyen',n:[['1945-09-02','North Vietnam'],['1976-07-02','Vietnam']],aka:'Democratic Republic of Vietnam, DRV, North Vietnam, Socialist Republic of Vietnam',q:'Q881'}],
+['svietnam','South Vietnam','1949-06-14','1976-07-02',{f:['france'],t:['nvietnam'],n:[['1949-06-14','State of Vietnam'],['1955-10-26','Republic of Vietnam']],aka:'Republic of Vietnam, RVN, Saigon'}],
+['cambodia1','Kingdom of Cambodia',null,'1863-08-11',{t:['france'],q:'Q4919413',note:'A vassal of Siam and Vietnam; a French protectorate from 1863.'}],
+['cambodia','Cambodia','1953-11-09',null,{f:['france'],r:'cambodia1',aka:'Kampuchea, Khmer Republic',q:'Q424'}],
+['laos','Laos','1953-10-22',null,{f:['france'],q:'Q819'}],
+['malaysia','Malaysia','1957-08-31',null,{f:['uk'],n:[['1957-08-31','Malaya'],['1963-09-16','Malaysia']],aka:'Malaya, Federation of Malaya',q:'Q833'}],
+['singapore','Singapore','1965-08-09',null,{f:['malaysia'],q:'Q334'}],
+['brunei1','Sultanate of Brunei',null,'1888-09-17',{t:['uk'],q:'Q887803',note:'A British protectorate from 1888.'}],
+['brunei','Brunei','1984-01-01',null,{f:['uk'],r:'brunei1',q:'Q921'}],
+['hawaii','Hawaii',null,'1898-08-12',{t:['usa'],q:'Q156418',n:[[null,'Kingdom of Hawaii'],['1893-01-17','Provisional Government of Hawaii'],['1894-07-04','Republic of Hawaii']],aka:'Hawaiian Kingdom, Republic of Hawaii',note:'The monarchy was overthrown in 1893; the republic was annexed by the United States.'}],
+['tahiti','Kingdom of Tahiti',null,'1842-09-09',{t:['france'],q:'Q3028514',note:'A French protectorate from 1842; annexed in 1880.'}],
+['australia','Australia','1901-01-01',null,{f:['uk'],q:'Q408'}],
+['newzealand','New Zealand','1907-09-26',null,{f:['uk'],note:'Became a dominion in 1907.',q:'Q664'}],
+['samoa','Samoa','1962-01-01',null,{f:['newzealand'],aka:'Western Samoa',q:'Q683'}],
+['nauru','Nauru','1968-01-31',null,{f:['australia'],q:'Q697'}],
+['tonga1','Kingdom of Tonga','1875-11-04','1900-05-18',{t:['uk'],aka:'Tonga',note:'Unified under George Tupou I, with a constitution from 1875; a British protected state 1900–70.'}],
+['tonga','Tonga','1970-06-04',null,{f:['uk'],r:'tonga1',q:'Q678'}],
+['fiji1','Kingdom of Fiji','1871-06-05','1874-10-10',{t:['uk'],q:'Q17515160',note:'Ceded to Britain by Seru Epenisa Cakobau.'}],
+['fiji','Fiji','1970-10-10',null,{f:['uk'],r:'fiji1',q:'Q712'}],
+['png','Papua New Guinea','1975-09-16',null,{f:['australia'],aka:'PNG',q:'Q691'}],
+['solomon','Solomon Islands','1978-07-07',null,{f:['uk'],q:'Q685'}],
+['tuvalu','Tuvalu','1978-10-01',null,{f:['uk'],aka:'Ellice Islands',q:'Q672'}],
+['kiribati','Kiribati','1979-07-12',null,{f:['uk'],aka:'Gilbert Islands',q:'Q710'}],
+['vanuatu','Vanuatu','1980-07-30',null,{f:['uk','france'],aka:'New Hebrides',q:'Q686'}],
+['marshall','Marshall Islands','1986-10-21',null,{f:['usa'],q:'Q709'}],
+['micronesia','Micronesia','1986-11-03',null,{f:['usa'],aka:'Federated States of Micronesia',q:'Q702'}],
+['palau','Palau','1994-10-01',null,{f:['usa'],q:'Q695'}]
+];
+</script>
+<script>
+// ---- data/am.js ----
+// am: [id, name, start, end, opts]. See data/regions.js for the format.
+DATA.am=[
+['usa','United States',null,null,{aka:'USA, America, US',q:'Q30'}],
+['csa','Confederate States of America','1861-02-08','1865-05',{f:['usa'],t:['usa'],lim:1,q:'Q81931',aka:'Confederacy, CSA, American Civil War'}],
+['canada','Canada','1867-07-01',null,{f:['uk'],note:'A self-governing dominion from Confederation; fully independent in law with the Statute of Westminster (1931).',q:'Q16'}],
+['newfoundland','Newfoundland','1907-09-26','1949-03-31',{f:['uk'],t:['canada'],note:'Dominion; self-government suspended in 1934.'}],
+['mexico','Mexico','1821-09-28',null,{f:['spain'],n:[['1821-09-28','Mexican Empire'],['1823-03-19','Mexico']],aka:'First Mexican Empire, Second Mexican Empire, New Spain',note:'The French-backed Second Mexican Empire (1864–67) contested the republic.',q:'Q96'}],
+['texas','Republic of Texas','1836-03-02','1846-02-19',{f:['mexico'],t:['usa'],q:'Q170588',aka:'Texas'}],
+['yucatan','Republic of Yucatán','1841','1848-08-17',{f:['mexico'],t:['mexico'],lim:1,q:'Q671658',aka:'Yucatan'}],
+['frca','Federal Republic of Central America','1823-07-01','1841-01-30',{f:['mexico'],q:'Q190025',aka:'United Provinces of Central America, Central American Federation'}],
+['guatemala','Guatemala','1839-04-17',null,{f:['frca'],q:'Q774'}],
+['honduras','Honduras','1838-11-05',null,{f:['frca'],q:'Q783'}],
+['elsalvador','El Salvador','1841-02-02',null,{f:['frca'],r:'frca',note:'The last member left when the federation dissolved.',q:'Q792'}],
+['nicaragua','Nicaragua','1838-04-30',null,{f:['frca'],q:'Q811'}],
+['costarica','Costa Rica','1838-11-14',null,{f:['frca'],q:'Q800'}],
+['grancol','Gran Colombia','1819-12-17','1831-11-21',{f:['spain'],q:'Q199821',aka:'Republic of Colombia (1819–31), Bolívar'}],
+['colombia','Colombia','1831-11-21',null,{f:['grancol'],r:'grancol',n:[['1831-11-21','Republic of New Granada'],['1858-05-22','Granadine Confederation'],['1863-05-08','United States of Colombia'],['1886-08-07','Colombia']],aka:'New Granada, Granadine Confederation, United States of Colombia',q:'Q739'}],
+['panama','Panama','1903-11-03',null,{f:['colombia'],q:'Q804'}],
+['cuba','Cuba','1902-05-20',null,{f:['usa'],note:'Under US military government 1898–1902 after Spanish rule.',q:'Q241'}],
+['haiti','Haiti','1804-01-01',null,{f:['france'],aka:'Saint-Domingue, Kingdom of Haiti',note:'Split into a northern state (later kingdom) and a southern republic 1806–20; ruled Santo Domingo 1822–44.',q:'Q790'}],
+['dr1','Dominican Republic','1844-02-27','1861-03-18',{f:['haiti'],t:['spain'],note:'Returned to Spanish rule at its own government’s request.'}],
+['domrep','Dominican Republic','1865-07-11',null,{f:['spain'],r:'dr1',note:'Restored after the Dominican Restoration War.',q:'Q786'}],
+['venezuela','Venezuela','1830-01-13',null,{f:['grancol'],q:'Q717'}],
+['ecuador','Ecuador','1830-05-13',null,{f:['grancol'],q:'Q736'}],
+['peru','Peru','1821-07-28',null,{f:['spain'],q:'Q419'}],
+['bolivia','Bolivia','1825-08-06',null,{f:['spain'],aka:'Upper Peru',q:'Q750'}],
+['perubol','Peru–Bolivian Confederation','1836-10-28','1839-08-25',{f:['peru','bolivia'],t:['peru','bolivia'],q:'Q899706',aka:'Peru-Bolivian Confederation, Santa Cruz',note:'A confederation of North Peru, South Peru and Bolivia under Andrés de Santa Cruz, dissolved after the War of the Confederation. Peru and Bolivia are shown as continuing through it.'}],
+['chile','Chile','1818-02-12',null,{f:['spain'],q:'Q298'}],
+['argentina','Argentina','1816-07-09',null,{f:['spain'],n:[['1816-07-09','United Provinces of the Río de la Plata'],['1831-01-04','Argentine Confederation'],['1861-12-12','Argentina']],aka:'United Provinces of the Rio de la Plata, Argentine Confederation',q:'Q414'}],
+['buenosaires','State of Buenos Aires','1852-09-11','1861-12-12',{f:['argentina'],t:['argentina'],lim:1,q:'Q6553448'}],
+['brazil','Brazil','1822-09-07',null,{f:['portugal'],n:[['1822-09-07','Empire of Brazil'],['1889-11-15','Brazil']],aka:'Empire of Brazil',q:'Q155'}],
+['paraguay','Paraguay','1811-05-14',null,{f:['spain'],q:'Q733'}],
+['uruguay','Uruguay','1828-08-27',null,{f:['brazil'],aka:'Banda Oriental, Cisplatina',note:'A Brazilian province until the 1828 Treaty of Montevideo.',q:'Q77'}],
+['jamaica','Jamaica','1962-08-06',null,{f:['uk'],q:'Q766'}],
+['trinidad','Trinidad and Tobago','1962-08-31',null,{f:['uk'],q:'Q754'}],
+['guyana','Guyana','1966-05-26',null,{f:['uk'],aka:'British Guiana',q:'Q734'}],
+['barbados','Barbados','1966-11-30',null,{f:['uk'],q:'Q244'}],
+['bahamas','Bahamas','1973-07-10',null,{f:['uk'],q:'Q778'}],
+['grenada','Grenada','1974-02-07',null,{f:['uk'],q:'Q769'}],
+['suriname','Suriname','1975-11-25',null,{f:['netherlands'],aka:'Dutch Guiana',q:'Q730'}],
+['dominica','Dominica','1978-11-03',null,{f:['uk'],q:'Q784'}],
+['stlucia','Saint Lucia','1979-02-22',null,{f:['uk'],q:'Q760'}],
+['stvincent','Saint Vincent and the Grenadines','1979-10-27',null,{f:['uk'],q:'Q757'}],
+['belize','Belize','1981-09-21',null,{f:['uk'],aka:'British Honduras',q:'Q242'}],
+['antigua','Antigua and Barbuda','1981-11-01',null,{f:['uk'],q:'Q781'}],
+['stkitts','Saint Kitts and Nevis','1983-09-19',null,{f:['uk'],q:'Q763'}]
+];
+</script>
+<script>
+// ---- data/events.js ----
+// Named events: id, n name, aka, a start, b end (optional), ids involved, d description
+const EVENTS=[
+{id:'acts-of-union-1801',n:'Union of Great Britain and Ireland',aka:'Acts of Union 1800, United Kingdom',a:'1801-01-01',ids:['uk','irelandk'],d:'The Acts of Union merged the Kingdom of Great Britain and the Kingdom of Ireland into the United Kingdom of Great Britain and Ireland.'},
+{id:'russia-georgia',n:'Russian annexation of Georgia',a:'1801-09-12',b:'1810-02-20',ids:['russia','kartli','imereti'],d:'Russia annexed the eastern Georgian kingdom of Kartli-Kakheti and later deposed the king of Imereti.'},
+{id:'haitian-independence',n:'Haitian independence',aka:'Haitian Revolution, Saint-Domingue',a:'1804-01-01',ids:['france','haiti'],d:'After the only successful slave revolt to found a state, Saint-Domingue declared independence from France as Haiti.'},
+{id:'hre-dissolution',n:'Dissolution of the Holy Roman Empire',aka:'Confederation of the Rhine, Francis II abdication',a:'1806-07-12',b:'1806-08-06',ids:['hre','bavaria','wurttemberg','baden','hesse','liechtenstein','nassau','berg','mecklenburg','saxony'],d:'Napoleon’s German allies left the Empire to form the Confederation of the Rhine, and Francis II laid down the imperial crown.'},
+{id:'napoleonic-annexations',n:'Napoleon redraws Europe',aka:'Treaties of Tilsit, Napoleonic Wars',a:'1807-07-07',b:'1810-07-09',ids:['france','prussia','warsaw','westphalia','etruria','ragusa','batavian'],d:'After Tilsit, Napoleon carved the Duchy of Warsaw and the Kingdom of Westphalia out of Prussian lands and annexed Tuscany, Ragusa and Holland to France.'},
+{id:'congress-of-vienna',n:'Congress of Vienna',aka:'Vienna settlement, Treaty of Paris 1814',a:'1814-05-30',b:'1815-06-09',ids:['france','netherlands','luxembourg','hanover','krakow','warsaw','russia','prussia','ah','tuscany','parma','modena','monaco'],d:'The victors over Napoleon restored or created states across Europe: the United Kingdom of the Netherlands, the Kingdom of Hanover, the Free City of Kraków and Russian-ruled Poland.'},
+{id:'norway-1814',n:'Norway between Denmark and Sweden',aka:'Treaty of Kiel, Eidsvoll constitution',a:'1814-01-14',b:'1814-11-04',ids:['denmark','norway1','sweden'],d:'Denmark ceded Norway to Sweden; Norway declared independence instead, then accepted a personal union with Sweden after a brief war.'},
+{id:'spanish-american-independence',n:'Spanish American wars of independence',aka:'Latin American independence, Bolívar, San Martín',a:'1810-09-16',b:'1825-08-06',ids:['spain','paraguay','argentina','chile','grancol','peru','mexico','bolivia','frca'],d:'Spain’s mainland American empire broke up into new republics led by figures such as Bolívar, San Martín and Hidalgo.'},
+{id:'brazil-independence',n:'Independence of Brazil',aka:'Grito do Ipiranga',a:'1822-09-07',ids:['portugal','brazil'],d:'Prince Pedro declared Brazil independent from Portugal and became its first emperor.'},
+{id:'greek-independence',n:'Greek War of Independence',a:'1821-03-25',b:'1832-05-07',ids:['ottoman','greece'],d:'Greece rose against Ottoman rule; with British, French and Russian intervention it became an independent kingdom.'},
+{id:'belgian-revolution',n:'Belgian Revolution',a:'1830-08-25',b:'1839-04-19',ids:['netherlands','belgium'],d:'The southern provinces broke away from the United Kingdom of the Netherlands; the Treaty of London (1839) settled their independence.'},
+{id:'gran-colombia-breakup',n:'Dissolution of Gran Colombia',a:'1830-01-13',b:'1831-11-21',ids:['grancol','venezuela','ecuador','colombia'],d:'Venezuela and Ecuador seceded; the remainder became the Republic of New Granada.'},
+{id:'texas-independence',n:'Texas independence and annexation',aka:'Texas Revolution, Alamo',a:'1836-03-02',b:'1846-02-19',ids:['mexico','texas','usa'],d:'Texas broke away from Mexico and nine years later joined the United States, leading to the Mexican–American War.'},
+{id:'central-america-breakup',n:'Breakup of the Federal Republic of Central America',a:'1838-04-30',b:'1841-01-30',ids:['frca','nicaragua','honduras','costarica','guatemala','elsalvador'],d:'Civil war tore apart the federation; its five members became separate republics.'},
+{id:'british-conquest-of-india',n:'British conquest of India',aka:'Anglo-Maratha Wars, Anglo-Sikh Wars, Indian Rebellion of 1857',a:'1818-06-03',b:'1857-09-21',ids:['uk','maratha','sindh','sikh','mughal'],d:'The East India Company defeated the Marathas, Sindh and the Sikh Empire; after the 1857 rebellion the last Mughal emperor was deposed.'},
+{id:'unification-of-italy',n:'Unification of Italy',aka:'Risorgimento, Expedition of the Thousand, Capture of Rome',a:'1859-04-27',b:'1870-09-20',ids:['italy','twosicilies','tuscany','parma','modena','papal'],d:'Piedmont-Sardinia absorbed the central Italian duchies and the Two Sicilies and was proclaimed the Kingdom of Italy; Rome fell in 1870.'},
+{id:'american-civil-war',n:'American Civil War',aka:'Confederacy, secession',a:'1861-02-08',b:'1865-05',ids:['usa','csa'],d:'Eleven southern states seceded as the Confederate States of America and were defeated after four years of war.'},
+{id:'meiji-restoration',n:'Meiji Restoration',aka:'Boshin War',a:'1868-01-03',b:'1869-06-27',ids:['japan','ezo'],d:'Imperial rule replaced the Tokugawa shogunate; shogunate loyalists held out briefly as the Republic of Ezo.'},
+{id:'unification-of-germany',n:'Unification of Germany',aka:'Austro-Prussian War, Franco-Prussian War, German Empire proclaimed',a:'1866-06-14',b:'1871-01-18',ids:['prussia','germany','hanover','hessekassel','nassau','saxony','mecklenburg','bavaria','wurttemberg','baden','hesse'],d:'Prussia annexed Hanover, Hesse-Kassel and Nassau, formed the North German Confederation, and with the southern states founded the German Empire.'},
+{id:'congress-of-berlin',n:'Congress of Berlin',aka:'Treaty of Berlin 1878, Russo-Turkish War',a:'1878-07-13',ids:['ottoman','romania','serbia1','mont1','bulgaria'],d:'After the Russo-Turkish War, the great powers recognized Romania, Serbia and Montenegro as independent and made Bulgaria an autonomous principality.'},
+{id:'scramble-for-africa',n:'Scramble for Africa',aka:'Berlin Conference, Partition of Africa',a:'1884-11-15',b:'1903-03-15',ids:['congofree','dahomey1','merina','benink','ashanti','buganda','sokoto','zanzibar1','mahdist'],d:'European powers divided almost all of Africa; most independent African states were conquered or made protectorates within twenty years.'},
+{id:'hawaii-overthrow',n:'Overthrow and annexation of Hawaii',a:'1893-01-17',b:'1898-08-12',ids:['hawaii','usa'],d:'American-backed businessmen overthrew Queen Liliʻuokalani; the Republic of Hawaii was annexed by the United States.'},
+{id:'first-sino-japanese-war',n:'Treaty of Shimonoseki',aka:'First Sino-Japanese War',a:'1895-04-17',b:'1897-10-12',ids:['qing','japan','formosa','korea1'],d:'China ceded Taiwan to Japan and recognized Korea’s independence; Joseon proclaimed itself the Korean Empire.'},
+{id:'boer-republics',n:'End of the Boer republics',aka:'Treaty of Vereeniging, Second Boer War',a:'1902-05-31',ids:['transvaal','ofs','uk'],d:'The Treaty of Vereeniging ended the Second Boer War; the Transvaal and the Orange Free State were absorbed by Britain and later formed part of the Union of South Africa (1910).'},
+{id:'panama',n:'Separation of Panama from Colombia',a:'1903-11-03',ids:['colombia','panama'],d:'Panama declared independence with US backing, clearing the way for the Panama Canal treaty.'},
+{id:'sweden-norway',n:'Dissolution of the Sweden–Norway union',a:'1905-06-07',b:'1905-10-26',ids:['sweden','norway'],d:'Norway’s parliament ended the personal union with Sweden; Sweden accepted the separation in October 1905.'},
+{id:'korea-annexation',n:'Japanese annexation of Korea',a:'1910-08-29',ids:['korea1','japan'],d:'The Japan–Korea Annexation Treaty ended the Korean Empire; Korea was ruled by Japan until 1945.'},
+{id:'xinhai-revolution',n:'Xinhai Revolution: end of the Qing dynasty',aka:'1911 Revolution, Chinese Revolution',a:'1911-12-29',b:'1913-02-13',ids:['qing','roc','mongolia','tibet'],d:'The Republic of China was proclaimed and the last Qing emperor abdicated. Mongolia and Tibet declared independence in the collapse.'},
+{id:'balkan-wars',n:'Independence of Albania',aka:'Balkan Wars',a:'1912-11-28',ids:['ottoman','albania'],d:'Albania declared independence from the Ottoman Empire during the First Balkan War.'},
+{id:'russian-revolution',n:'Russian Revolution and the borderland independences',aka:'October Revolution, Bolshevik Revolution',a:'1917-09-14',b:'1918-11-18',ids:['russia','finland','estonia1','latvia1','lithuania1','ukraine1','poland1','georgia1','armenia1','azerbaijan1'],d:'The fall of the Russian monarchy and the Bolshevik seizure of power let Finland, the Baltic states, Poland, Ukraine and the Caucasus republics break away.'},
+{id:'austria-hungary-collapse',n:'Dissolution of Austria-Hungary',aka:'Collapse of the Habsburg Empire',a:'1918-10-28',b:'1918-11-16',ids:['ah','cs1','scs','austria1','hungary','poland1'],d:'In the last weeks of WWI the Habsburg monarchy broke apart into Czechoslovakia, the State of Slovenes, Croats and Serbs, Austria, Hungary and parts of Poland.'},
+{id:'kingdom-scs',n:'Creation of the Kingdom of Serbs, Croats and Slovenes',aka:'Founding of Yugoslavia',a:'1918-11-26',b:'1918-12-01',ids:['serbia1','mont1','scs','yugoslavia'],d:'Serbia, Montenegro and the former Habsburg South Slav lands united; the kingdom was renamed Yugoslavia in 1929.'},
+{id:'caucasus-sovietization',n:'Soviet conquest of the borderland republics',a:'1920-02-02',b:'1921-03-18',ids:['khiva','bukhara','azerbaijan1','armenia1','georgia1','ukraine1','russia'],d:'The Red Army overran Khiva, Bukhara, Azerbaijan, Armenia, Georgia and Ukraine, which became Soviet republics.'},
+{id:'egypt-independence',n:'Egyptian independence',a:'1922-02-28',ids:['uk','egypt'],d:'Britain unilaterally ended its protectorate over Egypt, while keeping control of defence and the Suez Canal.'},
+{id:'ussr-formation',n:'Formation of the Soviet Union',a:'1922-12-30',ids:['russia'],d:'Soviet Russia, Ukraine, Belarus and the Transcaucasian republic signed the Treaty on the Creation of the USSR.'},
+{id:'ottoman-end',n:'End of the Ottoman Empire; Republic of Turkey',aka:'Abolition of the Sultanate',a:'1922-11-01',b:'1923-10-29',ids:['ottoman','turkey'],d:'The Ankara government abolished the Ottoman sultanate and proclaimed the Republic of Turkey a year later.'},
+{id:'irish-free-state',n:'Irish Free State established',aka:'Anglo-Irish Treaty, Irish independence',a:'1922-12-06',ids:['uk','ireland'],d:'Under the Anglo-Irish Treaty, 26 counties left the UK as the Irish Free State; Northern Ireland stayed in the UK.'},
+{id:'saudi-unification',n:'Unification of Saudi Arabia',a:'1925-12',b:'1932-09-23',ids:['hejaz','saudi'],d:'Ibn Saud conquered the Kingdom of Hejaz and in 1932 merged his realms as the Kingdom of Saudi Arabia.'},
+{id:'lateran-treaty',n:'Lateran Treaty creates Vatican City',a:'1929-02-11',ids:['italy','vatican'],d:'Italy recognized the sovereignty of the Holy See over Vatican City.'},
+{id:'anschluss',n:'Anschluss',aka:'Annexation of Austria',a:'1938-03-13',ids:['austria1','germany'],d:'Nazi Germany annexed Austria. Austria was restored in 1945.'},
+{id:'czechoslovakia-1939',n:'German destruction of Czechoslovakia',aka:'Occupation of Czechoslovakia, Munich Agreement',a:'1939-03-14',b:'1939-03-15',ids:['cs1','slovak1','germany'],d:'Slovakia declared independence under German pressure and Germany occupied Bohemia and Moravia.'},
+{id:'partition-of-poland',n:'Invasion and partition of Poland',aka:'Start of World War II',a:'1939-09-01',b:'1939-10-06',ids:['poland1','germany','russia'],d:'Germany and the Soviet Union invaded and divided Poland. A Polish government-in-exile continued the war.'},
+{id:'baltic-annexation',n:'Soviet annexation of the Baltic states',a:'1940-08-03',b:'1940-08-06',ids:['lithuania1','latvia1','estonia1','russia'],d:'The USSR annexed Lithuania, Latvia and Estonia; most Western states never recognized the annexation.'},
+{id:'wwii-end-europe',n:'End of WWII in Europe: states restored',a:'1945-04-04',b:'1945-06-28',ids:['germany','germany_occ','austria2','cs2','slovak1','poland2'],d:'Czechoslovakia, Austria and Poland were restored, and Germany came under four-power Allied occupation.'},
+{id:'indonesia-independence',n:'Indonesian independence',aka:'Indonesian National Revolution',a:'1945-08-17',b:'1949-12-27',ids:['netherlands','indonesia'],d:'Sukarno proclaimed independence; after four years of war the Netherlands transferred sovereignty.'},
+{id:'partition-of-india',n:'Partition of India',aka:'Indian independence, Pakistani independence',a:'1947-08-14',b:'1947-08-15',ids:['uk','india','pakistan','hyderabad'],d:'British India was split into India and Pakistan (including East Pakistan, later Bangladesh), with mass migration and violence.'},
+{id:'israel-founding',n:'Declaration of the State of Israel',a:'1948-05-14',ids:['uk','israel'],d:'Israel declared independence as the British Mandate for Palestine ended.'},
+{id:'division-of-korea',n:'Division of Korea',a:'1948-08-15',b:'1948-09-09',ids:['japan','skorea','nkorea'],d:'Separate governments were set up in the US and Soviet occupation zones of Korea.'},
+{id:'newfoundland-canada',n:'Newfoundland joins Canada',a:'1949-03-31',ids:['newfoundland','canada'],d:'After two referendums, Newfoundland became Canada’s tenth province.'},
+{id:'division-of-germany',n:'Division of Germany',aka:'Founding of West Germany, Founding of East Germany',a:'1949-05-23',b:'1949-10-07',ids:['germany_occ','frg','gdr'],d:'The Federal Republic was founded in the western zones and the German Democratic Republic in the Soviet zone.'},
+{id:'prc-founding',n:'Founding of the People’s Republic of China',aka:'Chinese Civil War, Chinese Communist Revolution',a:'1949-10-01',b:'1949-12-07',ids:['roc','prc'],d:'Mao Zedong proclaimed the PRC; the Republic of China government retreated to Taiwan.'},
+{id:'end-of-french-indochina',n:'End of French Indochina',aka:'Geneva Accords, First Indochina War',a:'1953-10-22',b:'1954-07-21',ids:['france','laos','cambodia','nvietnam','svietnam'],d:'Laos and Cambodia gained independence and the Geneva Accords split Vietnam at the 17th parallel.'},
+{id:'uar-formation',n:'Egypt and Syria form the United Arab Republic',aka:'UAR',a:'1958-02-22',ids:['egypt','syria1'],d:'A pan-Arab union under Nasser. Egypt kept the UAR name until 1971.'},
+{id:'year-of-africa',n:'Year of Africa',aka:'Decolonization of Africa',a:'1960-01-01',b:'1960-11-28',ids:['cameroon','togo','malifed','madagascar','drc','somaliland1','somalia','benin','niger','burkina','ivorycoast','chad','car','congob','gabon','senegal','mali','nigeria','mauritania','cyprus'],d:'Seventeen African states became independent in 1960, most from France.'},
+{id:'somali-union',n:'Union of Somaliland and Somalia',a:'1960-06-26',b:'1960-07-01',ids:['somaliland1','somalia'],d:'British Somaliland became independent and five days later united with the former Italian Somaliland.'},
+{id:'mali-federation-breakup',n:'Breakup of the Mali Federation',a:'1960-08-20',b:'1960-09-22',ids:['malifed','senegal','mali'],d:'Senegal withdrew two months after independence; the remaining Sudanese Republic renamed itself Mali.'},
+{id:'uar-breakup',n:'Syria leaves the United Arab Republic',a:'1961-09-28',ids:['egypt','syria2'],d:'A military coup in Damascus ended Syria’s union with Egypt.'},
+{id:'malaysia-formation',n:'Formation of Malaysia',a:'1963-09-16',ids:['malaysia','uk'],d:'Malaya joined with Singapore, Sabah and Sarawak to form Malaysia.'},
+{id:'tanzania-union',n:'Union of Tanganyika and Zanzibar',aka:'Founding of Tanzania',a:'1964-04-26',ids:['tanganyika','zanzibar','tanzania'],d:'The two states merged months after the Zanzibar Revolution; renamed Tanzania that October.'},
+{id:'singapore-separation',n:'Singapore’s separation from Malaysia',a:'1965-08-09',ids:['malaysia','singapore'],d:'After political and racial tensions Singapore was expelled from Malaysia and became independent.'},
+{id:'rhodesia-zimbabwe',n:'Rhodesia to Zimbabwe',aka:'UDI, Lancaster House Agreement',a:'1965-11-11',b:'1980-04-18',ids:['rhodesia','zimbabwe','uk'],d:'Rhodesia’s white-minority government declared independence unilaterally; after civil war it returned briefly to British rule before independence as Zimbabwe.'},
+{id:'bangladesh-liberation',n:'Bangladesh Liberation War',a:'1971-03-26',b:'1971-12-16',ids:['pakistan','bangladesh'],d:'East Pakistan declared independence; with Indian intervention the war ended in Pakistan’s surrender.'},
+{id:'gulf-independence',n:'End of British protection in the Gulf',a:'1971-08-15',b:'1971-12-02',ids:['bahrain','qatar','uae','uk'],d:'Bahrain, Qatar and the United Arab Emirates became independent as Britain withdrew east of Suez.'},
+{id:'portuguese-decolonization',n:'Carnation Revolution and Portuguese decolonization',a:'1973-09-24',b:'1975-11-28',ids:['portugal','guineabissau','mozambique','capeverde','stp','angola','timor1'],d:'After the 1974 coup in Lisbon, Portugal gave up its African colonies and East Timor.'},
+{id:'vietnam-reunification',n:'Reunification of Vietnam',aka:'Fall of Saigon',a:'1975-04-30',b:'1976-07-02',ids:['svietnam','nvietnam'],d:'Saigon fell to North Vietnamese forces; the country was formally reunified as the Socialist Republic of Vietnam.'},
+{id:'yemeni-unification',n:'Yemeni unification',a:'1990-05-22',ids:['yemenn','yemens','yemen'],d:'North and South Yemen merged into the Republic of Yemen.'},
+{id:'german-reunification',n:'German reunification',aka:'Fall of the Berlin Wall',a:'1990-10-03',ids:['gdr','frg'],d:'East Germany acceded to the Federal Republic, eleven months after the Berlin Wall opened.'},
+{id:'ussr-dissolution',n:'Dissolution of the Soviet Union',aka:'Collapse of the USSR, Fall of the Soviet Union',a:'1990-03-11',b:'1991-12-26',ids:['russia','lithuania2','latvia2','estonia2','ukraine2','belarus','moldova','georgia2','armenia2','azerbaijan2','kazakhstan','uzbekistan','kyrgyzstan','tajikistan','turkmenistan'],d:'Fourteen republics declared independence; the USSR formally ceased to exist on 26 December 1991, with Russia as its continuing state.'},
+{id:'yugoslavia-breakup',n:'Breakup of Yugoslavia',aka:'Yugoslav Wars',a:'1991-06-25',b:'1992-04-27',ids:['yugoslavia','slovenia','croatia','nmacedonia','bosnia','fry'],d:'Slovenia, Croatia, Macedonia and Bosnia left; Serbia and Montenegro formed the Federal Republic of Yugoslavia amid war.'},
+{id:'velvet-divorce',n:'Velvet Divorce',aka:'Velvet Breakup, Dissolution of Czechoslovakia, Czech-Slovak split',a:'1993-01-01',ids:['cs2','czechia','slovakia'],d:'Czechoslovakia split peacefully into the Czech Republic and Slovakia at midnight on 1 January 1993, without a referendum.'},
+{id:'eritrea-independence',n:'Eritrean independence',a:'1993-05-24',ids:['ethiopia','eritrea'],d:'After a 30-year war and a UN-monitored referendum, Eritrea separated from Ethiopia.'},
+{id:'timor-independence',n:'Independence of Timor-Leste',a:'2002-05-20',ids:['indonesia','timor','timor1'],d:'After the 1999 referendum and UN administration, East Timor became independent.'},
+{id:'serbia-montenegro-split',n:'Dissolution of Serbia and Montenegro',a:'2006-06-03',b:'2006-06-05',ids:['fry','montenegro','serbia'],d:'Montenegro voted for independence; Serbia became the continuing state.'},
+{id:'kosovo-independence',n:'Kosovo declares independence',a:'2008-02-17',ids:['serbia','kosovo'],d:'Kosovo declared independence from Serbia; recognition remains divided.'},
+{id:'south-sudan-independence',n:'Independence of South Sudan',a:'2011-07-09',ids:['sudan','southsudan'],d:'After a 2005 peace deal and a 2011 referendum, South Sudan separated from Sudan.'}
+];
+</script>
+<script>
+// ---- display.js ----
+// How the chart looks and lays out. Every knob is here; app.js reads DISPLAY and nothing else is hard-coded.
+// After editing, run `node build.mjs` and reload index.html.
+const DISPLAY = {
+  // Left edge of the chart. A state whose start is null existed before this year
+  // and is drawn with a dotted lead-in.
+  startYear: 1800,
+
+  // ---- Sizes (px) ----
+  axisHeight: 30,      // year axis at the top
+  headerHeight: 28,    // region header rows
+  rowHeight: 17,       // initial row height (the Rows +/- buttons change it, 5..44)
+
+  // ---- Connectors ----
+  // A split/merge link becomes a "from X" / "→ X" text tag instead of a curve when its ends are
+  // in different regions or more than this many rows apart. The curve still shows on hover/select.
+  farRows: 12,
+  // A parent in another region with at least this many offshoots (or absorbed states) in one region
+  // gets grouped there.
+  parentBoxMin: 3,
+  // How such a group shows the outside parent:
+  //   true  = one lane: a thin row named after the parent at the top of the group; every split from
+  //           it and merge into it in that region connects there at its own date
+  //   false = boxes: an outgoing "France ↑" box on the left plus incoming boxes for absorptions
+  // Per parent: states.<id>.lane = true / false.
+  lanes: true,
+  // Absorptions into the same parent at most this many years apart share an incoming box on the right,
+  // if there are at least incomingBoxMin of them.
+  incomingBoxMin: 2,
+  incomingBoxYears: 5,
+  boxGap: 44,          // gap between a box and the first/last link it feeds
+  // Rows under one parent are ordered to avoid crossing curves (each crossing costs 1). Each row a curve
+  // passes can cost this much too, to pull linked rows closer to their parent; 0 = only crossings count, and
+  // where they tie the default order stands (absorptions earliest first, independences latest first).
+  curveLengthCost: 0,
+
+  // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
+  bands: [
+    { from: '1803-05-18', to: '1815-11-20', label: 'Napoleonic Wars' },
+    { from: '1914-07-28', to: '1918-11-11', label: 'World War I' },
+    { from: '1939-09-01', to: '1945-09-02', label: 'World War II' },
+  ],
+
+  // ---- Region colours ----
+  colors: {
+    light: { eu: '#2563c9', ca: '#9a5b22', me: '#c27410', af: '#1f8f50', sa: '#d13b30', ea: '#b02a78', se: '#12878d', am: '#6447c0' },
+    dark:  { eu: '#6ea2ff', ca: '#d99a5c', me: '#f0a640', af: '#5cc985', sa: '#ff7a6e', ea: '#ee6fb0', se: '#4fd0d4', am: '#a28cff' },
+  },
+
+  // ---- Per-state overrides, keyed by state id ----
+  // hide: true          leave the state out of the chart (links to it are dropped)
+  // order: n            sort among its siblings: lower first (default 0). Siblings are the top-level
+  //                     rows of a region, or the rows nested under one chain.
+  // under: 'id'         nest this state's row chain under the chain of 'id' (same region)
+  // under: false        never nest it; make it a top-level row
+  // before: 'id'        put this top-level row (and everything nested under it) right above the
+  // after: 'id'         top-level row holding 'id' / right below it. Applied in the order listed here.
+  //                     Also works between two rows of one box group (e.g. both under "Spain ↑").
+  // box: false          never group the states linked to this one (no lane or box); true = always (even below parentBoxMin)
+  // lane: true / false  for a grouped parent: show it as a lane / as boxes (overrides `lanes` above)
+  // links: 'tag'        always show this state's split/merge links as text tags
+  // links: 'curve'      always draw them as curves, however far apart
+  // color: '#rrggbb'    line colour (both themes) instead of the region colour
+  // newRow: true        start this state on a row of its own instead of continuing its r row; the states
+  //                     after it on that row come along. The details panel still shows the continuity.
+  states: {
+    // Keep the German states together: the Italian rows and Liechtenstein go above the Holy Roman Empire,
+    // and Prussia (with what came from it) right below it.
+    // (Listed in this order on purpose: each move applies to the rows as the earlier ones left them.)
+    italy: { before: 'hre' },
+    twosicilies: { before: 'hre' },
+    papal: { before: 'hre' },
+    liechtenstein: { under: false, before: 'hre' },
+    prussia: { after: 'hre' },
+    // Restored duchies of Parma and Modena came "from France"; as their own rows they sit right above Italy.
+    parma: { under: false, before: 'italy' },
+    modena: { under: false, before: 'italy' },
+    // France's rows: Luxembourg and Monaco (both from 1814), then Napoleon's absorptions, earliest on top
+    // so the curves don't cross: Liguria 1805, Etruria/Tuscany 1807, Ragusa 1808, Holland/Netherlands 1810.
+    luxembourg: { order: -6 },
+    monaco: { order: -5 },
+    liguria: { order: -4 },
+    etruria: { under: 'france', order: -3 },
+    ragusa: { order: -2 },
+    batavian: { order: -1 },
+    // Austria-Hungary (with Austria, Hungary, Czechoslovakia, the State of SCS) right above the Ottoman lane,
+    // so the 1918 curve from the State of SCS into Yugoslavia is short.
+    ah: { before: 'ottoman' },
+    // Russia's group below the Ottoman group (Greece is in it), so Austria-Hungary sits closer to Germany.
+    russia: { after: 'greece' },
+    // Scandinavia below the Russia group: Denmark (Iceland above Norway under it), then Sweden.
+    denmark: { after: 'russia' },
+    sweden: { after: 'denmark' },
+    iceland: { order: -1 },
+    // Then the western rows at the bottom of Europe, after Scandinavia (keeps Austria-Hungary next to Germany).
+    portugal: { after: 'sweden' },
+    sanmarino: { after: 'portugal' },
+    spain: { after: 'sanmarino' },
+    switzerland: { after: 'spain' },
+    uk: { after: 'switzerland' },
+    // Georgia (1918, 1991) off Kartli-Kakheti's row, so the kingdom can sit by Russia with a short 1801 curve
+    // and Georgia among the 1991 independences.
+    georgia1: { newRow: true },
+    // Also off their predecessors' rows, because it removes crossing curves (measured with ?debug; score 33.6 -> 30.4),
+    // or shortens a long curve from an early absorption (Vietnam, Sri Lanka).
+    nvietnam: { newRow: true },   // North Vietnam/Vietnam off Đại Nam
+    srilanka: { newRow: true },   // Sri Lanka off the Kingdom of Kandy
+    tuscany: { newRow: true },    // restored Tuscany off Etruria
+    estonia2: { newRow: true }, latvia2: { newRow: true }, lithuania2: { newRow: true }, // 1991 off 1918–40
+    burma: { newRow: true },      // Burma off the Konbaung kingdom
+    brunei: { newRow: true },     // Brunei 1984 off the sultanate before the protectorate
+    nejd2: { newRow: true },      // second Emirate of Nejd (1824) off the Emirate of Diriyah
+    skorea: { newRow: true },     // South Korea off Joseon/the Korean Empire
+    domrep: { newRow: true },     // the restored Dominican Republic (1865) off the first (1844–61)
+    // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
+    peru: { before: 'bolivia' },
+  },
+};
+</script>
+<script>
+// ---- app.js ----
+// World States Timeline viewer. Reads REGIONS, DATA, EVENTS (data/*.js) and DISPLAY (display.js).
+// Sections: helpers · model · layout · connectors & boxes · events · view · drawing · hit testing ·
+//           navigation · details panel · search · interaction · boot.
+{
+const CFG = DISPLAY;
+// Debug mode (local use; see README "Debugging the layout"): ?debug shows the crossing count and marks each
+// crossing; ?try={"id":{"newRow":true},...} merges extra per-state overrides into DISPLAY.states for this load.
+const QS = new URLSearchParams(location.search), DEBUG = QS.has('debug') || QS.has('try');
+if (QS.has('try')) {
+  try { for (const [id, o] of Object.entries(JSON.parse(QS.get('try')))) CFG.states[id] = { ...CFG.states[id], ...o }; }
+  catch (err) { console.warn('?try is not valid JSON:', err.message); }
+}
+const T0 = CFG.startYear;
+const now = new Date();
+const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
+const AX = CFG.axisHeight, HH = CFG.headerHeight;
+
+// ---------- helpers ----------
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 'YYYY[-MM[-DD]]' -> fractional year
+const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
+const fmtD = s => {
+  if (!s) return '';
+  const p = String(s).split('-').map(Number);
+  return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${p[0]}` : p.length === 2 ? `${MON[p[1] - 1]} ${p[0]}` : String(p[0]);
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const OV = id => CFG.states[id] || {};   // per-state display overrides
+const FONT = 'Overpass, system-ui, sans-serif';
+
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+let pal, col;
+function theme() {
+  const dk = isDark();
+  pal = {
+    bg: dk ? '#10161c' : '#ffffff', ink: dk ? '#e8edf1' : '#14202b', muted: dk ? '#9ba7b1' : '#56616b',
+    grid: dk ? 'rgba(232,237,241,.07)' : 'rgba(20,32,43,.07)',
+    band: dk ? 'rgba(232,237,241,.05)' : 'rgba(20,32,43,.045)',
+    hl: dk ? 'rgba(232,237,241,.10)' : 'rgba(20,32,43,.08)',
+  };
+  col = CFG.colors[dk ? 'dark' : 'light'];
+}
+const colorOf = x => OV(x.id).color || col[x.reg];
+
+// ---------- model ----------
+// ENT: id -> state; L: all states. Each state: a/b = start/end as fractional years (b null = today),
+// pre = existed before T0, f/t = came from / went into, r = continues the row of, seg = name segments.
+const ENT = {}, L = [];
+{
+  const hidden = id => OV(id).hide;
+  const raw = [];
+  for (const reg of REGIONS) for (const r of DATA[reg.id] || []) if (!hidden(r[0])) raw.push([reg.id, r]);
+  const known = new Set(raw.map(([, r]) => r[0]));
+  const keep = (ids, who) => (ids || []).filter(i => known.has(i) || (hidden(i) ? false : (console.warn(`${who}: unknown id '${i}'`), false)));
+  for (const [reg, [id, name, s, e, o = {}]] of raw) {
+    const x = {
+      id, name, reg, s, e, a: s ? Math.max(D(s), T0) : T0, b: e ? D(e) : null, pre: !s || D(s) < T0,
+      f: keep(o.f, id), t: keep(o.t, id), r: o.r && known.has(o.r) ? o.r : undefined,
+      lim: !!o.lim, note: o.note || '', aka: o.aka || '', nm: o.n, q: o.q,
+    };
+    ENT[id] = x; L.push(x);
+  }
+}
+const end = x => x.b ?? NOW;
+for (const x of L) {
+  const ns = x.nm || [[x.s, x.name]];
+  x.seg = ns.map((n, i) => ({ a: i === 0 ? x.a : Math.max(D(n[0]), T0), n: n[1] }));
+  x.seg.forEach((g, i) => g.b = i < x.seg.length - 1 ? x.seg[i + 1].a : end(x));
+  // drop name segments that ended before the chart starts
+  while (x.seg.length > 1 && x.seg[1].a <= T0) { x.seg.shift(); x.nm = x.nm.slice(1); }
+}
+const nameAt = (x, t) => { for (const g of x.seg) if (t < g.b) return g.n; return x.seg[x.seg.length - 1].n; };
+
+// Chains: states sharing a row (via r). Keyed by the first state's id.
+const chainKey = x => x.r ? chainKey(ENT[x.r]) : x.id;
+const CH = {};
+for (const x of L) { x.ck = chainKey(x); (CH[x.ck] ??= { key: x.ck, reg: ENT[x.ck].reg, ents: [] }).ents.push(x); }
+// newRow override: a state starts a row of its own, taking the later states of its chain with it
+// (Georgia 1918 leaves Kartli-Kakheti's row). rowPrev/rowNext keep the data's continuity for the details panel.
+for (const c of Object.values(CH)) {
+  c.ents.sort((p, q) => p.a - q.a);
+  c.ents.forEach((e, i) => { e.rowPrev = c.ents[i - 1]; e.rowNext = c.ents[i + 1]; });
+  let cur = c;
+  for (const e of [...c.ents]) {
+    if (e !== c.ents[0] && OV(e.id).newRow) cur = CH[e.id] = { key: e.id, reg: e.reg, ents: [] };
+    if (cur !== c) { c.ents.splice(c.ents.indexOf(e), 1); cur.ents.push(e); e.ck = cur.key; }
+  }
+}
+for (const c of Object.values(CH)) {
+  c.ents.sort((p, q) => p.a - q.a);
+  c.a = c.ents[0].a;
+  // parent chain: where its first state came from, else what any of its states went into (same region only)
+  const p = c.ents[0].f.map(i => ENT[i]).find(e => e.ck !== c.key) || c.ents.flatMap(e => e.t).map(i => ENT[i]).find(e => e.ck !== c.key);
+  c.par = p && p.reg === c.reg ? p.ck : null;
+  const u = OV(c.key).under;
+  if (u === false) c.par = null;
+  else if (u && ENT[u]) c.par = ENT[u].ck !== c.key && ENT[u].reg === c.reg ? ENT[u].ck : c.par;
+  c.kids = [];
+}
+// break parent loops (A nested under B under A, e.g. after newRow or under): the row closing the loop goes top-level
+for (const c of Object.values(CH)) {
+  const seen = new Set([c.key]);
+  for (let p = c.par; p; p = CH[p].par) { if (p === c.key) { c.par = null; break; } if (seen.has(p)) break; seen.add(p); }
+}
+for (const c of Object.values(CH)) if (c.par) CH[c.par].kids.push(c);
+const KIDS = {}, INTO = {};
+for (const x of L) { for (const p of x.f) (KIDS[p] ??= []).push(x); for (const q of x.t) (INTO[q] ??= []).push(x); }
+
+// Connectors between chains (deduped). split: from parent to new state at its start; merge: at the state's end.
+const CON = [];
+{
+  const seen = new Set();
+  for (const x of L) {
+    for (const p of x.f) { if (ENT[p].ck === x.ck) continue; const k = p + '>' + x.id; if (!seen.has(k)) { seen.add(k); CON.push({ from: p, to: x.id, t: x.a, kind: 'split' }); } }
+    for (const q of x.t) { if (ENT[q].ck === x.ck) continue; const k = x.id + '>' + q; if (!seen.has(k)) { seen.add(k); CON.push({ from: x.id, to: q, t: end(x), kind: 'merge' }); } }
+  }
+  // links between the same two rows (Syria into the UAR in 1958 and back out in 1961): remember the
+  // nearest other one, so the two curves can be kept from crossing when they are close
+  const pairKey = c => [ENT[c.from].ck, ENT[c.to].ck].sort().join('|'), byPair = {};
+  for (const c of CON) (byPair[pairKey(c)] ??= []).push(c);
+  for (const c of CON) for (const o of byPair[pairKey(c)]) if (o !== c && (!c.near || Math.abs(o.t - c.t) < Math.abs(c.near.t - c.t))) c.near = o;
+}
+
+// ---------- layout: row order ----------
+// ORDER is the list of rows top to bottom: k:'h' region header, k:'r' chain row, k:'l' lane for an outside
+// parent (DISPLAY.lanes), k:'p' outgoing parent box (takes no row). hb = headers above, rb = rows above; a row's top is hb*HH + rb*rowHeight.
+const crossFrom = e => e.f.filter(p => ENT[p].reg !== e.reg), crossTo = e => e.t.filter(p => ENT[p].reg !== e.reg);
+// the outside parent a root chain groups under (first cross-region link of any of its states)
+const groupKey = c => { for (const e of c.ents) { const g = crossFrom(e)[0] || crossTo(e)[0]; if (g) return g; } return null; };
+// how late in par's chain kid attaches (offshoots of the latest stage sit closest)
+const linkIndex = (par, kid) => { let m = -1; for (const e of kid.ents) for (const i of [...e.f, ...e.t]) { const j = par.ents.indexOf(ENT[i]); if (j > m) m = j; } return m; };
+const order = key => OV(key).order ?? 0;
+// Sort key for rows grouped under one parent (a lane, or a chain's nested rows), so the curves don't cross:
+// rows only ever absorbed by it first, earliest on top (each curve rises after the rows above have ended), then
+// rows that became independent of it, latest on top (each curve drops before the rows above have started).
+// A row absorbed and later independent again (Đại Nam → North Vietnam) sorts by its independence: its old
+// absorption curve then only passes rows that did not exist yet. Rows with no link to it go last.
+const linkKey = (c, isPar) => {
+  let split = Infinity, merge = Infinity;
+  for (const e of c.ents) {
+    if (e.f.some(isPar)) split = Math.min(split, e.a);
+    if (e.t.some(isPar)) merge = Math.min(merge, end(e));
+  }
+  return split < Infinity ? 1e5 - split : merge;
+};
+// Then fine-tune that order by counting crossings. Every curve with one end in a row of the group (or in a
+// row nested under it) and the other end outside that row's subtree is counted:
+//   to something already placed (the parent, a lane, rows above the group): it crosses the group's rows above it;
+//   to something not placed yet (rows below the group, e.g. Prussia below the German states): those below it;
+//   to another row of the group: the rows between the two.
+// A row is crossed when its line, or a line nested under it, exists at that moment. Long curves can cost a little
+// too (curveLengthCost). Rows move one at a time to wherever the cost drops, until nothing improves, and only
+// among rows with the same `order` value. Links to other regions are tags and are not counted, except to the
+// group's own outside parent (the lane, on top).
+const subtree = c => [c, ...c.kids.flatMap(subtree)];
+// weight of crossing row c at time t: 0 if its line doesn't exist then; 0.2 if the line starts or ends within a
+// year (crossings inside a fan of lines starting or ending together are hard to see); else 1
+const alive = (c, t) => {
+  let w = 0;
+  for (const e of c.ents) if (e.a < t - 1e-3 && end(e) > t + 1e-3) w = Math.max(w, Math.min(t - e.a, end(e) - t) < 1 ? 0.2 : 1);
+  return w;
+};
+const aliveSum = (chains, t) => chains.reduce((s, ch) => s + alive(ch, t), 0);
+const forcedLinks = c => OV(c.from).links || OV(c.to).links;
+const CONBY = {};
+for (const c of CON) for (const id of [c.from, c.to]) (CONBY[ENT[id].ck] ??= new Set()).add(c);
+const TAGCOST = 0.5; // a link shown as a text tag instead of a curve costs half a crossing
+const outside = (chains, t) => [chains.length, aliveSum(chains, t)];
+// LAYOUT.between(key, groupSets): chains that will sit between the group being ordered and a row placed later
+// (rows of the current block not placed yet, then whole blocks up to the target's block)
+const LAYOUT = { blocks: [], bi: 0, between(key, groupSets) {
+  const inGroup = ck => groupSets.some(s => s.has(ck));
+  const bj = this.blocks.findIndex(b => b.set.has(key));
+  if (bj <= this.bi) return [];
+  const rest = [...this.blocks[this.bi].set].filter(ck => !CH[ck].it && !inGroup(ck)).map(ck => CH[ck]);
+  return [...rest, ...this.blocks.slice(this.bi + 1, bj).flatMap(b => [...b.set].map(ck => CH[ck]))];
+} };
+function uncross(rows, isPar) {
+  const n = rows.length; if (n < 2 || n > 80) return rows;
+  const subs = rows.map(subtree), inSub = subs.map(s => new Set(s.map(c => c.key)));
+  const sibOf = ck => inSub.findIndex(s => s.has(ck));
+  const sizes = subs.map(s => s.length), L = CFG.curveLengthCost;
+  // each link: the row it belongs to (i), where its other end is (up / down / sibling j), and V[k] = cost of
+  // passing row k (alive lines in k's subtree at the link's time, plus the length cost)
+  const links = [];
+  rows.forEach((_, i) => {
+    const seen = new Set();
+    for (const c of subs[i].flatMap(ch => [...(CONBY[ch.key] || [])])) {
+      if (seen.has(c)) continue; seen.add(c);
+      const inA = inSub[i].has(ENT[c.from].ck), inB = inSub[i].has(ENT[c.to].ck);
+      if (inA === inB) continue;
+      const other = ENT[inA ? c.to : c.from], me = ENT[inA ? c.from : c.to];
+      // ext: rows outside the group that the curve passes whatever the order (between the group and the other
+      // end), as [count, crossings]. A link more than farRows rows long is drawn as a text tag, which crosses
+      // nothing, so moving a row can turn a link into a tag or a curve.
+      let dir, ext = [0, 0], tag = true;
+      if (other.reg !== me.reg) { if (!isPar(other.id)) continue; dir = 'up'; tag = false; }
+      else {
+        const j = sibOf(other.ck);
+        dir = j >= 0 ? j : CH[other.ck].it ? 'up' : 'down';
+        if (dir === 'up') { const lo = CH[other.ck].it.rb; ext = outside(ORDER.filter(r => r.k === 'r' && r.rb > lo).map(r => r.c), c.t); }
+        if (dir === 'down') ext = outside(LAYOUT.between(other.ck, inSub), c.t);
+      }
+      if (forcedLinks(c) === 'curve') tag = false;
+      links.push({ i, dir, ext, tag, V: subs.map((s, k) => aliveSum(s, c.t) + L * sizes[k]) });
+    }
+  });
+  if (!links.length) return rows;
+  const cost = o => {
+    const pos = []; o.forEach((r, p) => pos[r] = p);
+    let s = 0;
+    for (const l of links) {
+      const p = pos[l.i];
+      let a, b;
+      if (l.dir === 'up') { a = 0; b = p; } else if (l.dir === 'down') { a = p + 1; b = n; }
+      else { const q = pos[l.dir]; a = Math.min(p, q) + 1; b = Math.max(p, q); }
+      let x = l.ext[1], rows = l.ext[0];
+      for (let k = a; k < b; k++) { x += l.V[o[k]]; rows += sizes[o[k]]; }
+      s += l.tag && rows + 1 > CFG.farRows ? TAGCOST : x;
+    }
+    return s;
+  };
+  let o = rows.map((_, i) => i), best = cost(o);
+  for (let pass = 0, moved = true; moved && pass < 30; pass++) {
+    moved = false;
+    for (let a = 0; a < n; a++) {
+      const el = o[a], rest = o.filter((_, k) => k !== a);
+      let bo = null, bc = best;
+      for (let b = 0; b <= rest.length; b++) {
+        const cand = [...rest.slice(0, b), el, ...rest.slice(b)];
+        if (cand.some((x, k) => k && order(rows[cand[k - 1]].key) > order(rows[x].key))) continue; // keep `order` groups
+        const cc = cost(cand); if (cc < bc - 1e-9) { bc = cc; bo = cand; }
+      }
+      if (bo) { o = bo; best = bc; moved = true; }
+    }
+  }
+  return o.map(i => rows[i]);
+}
+const ORDER = []; let nH = 0, nR = 0; const PROX = {};
+for (const reg of REGIONS) {
+  ORDER.push({ k: 'h', reg: reg.id, hb: nH, rb: nR }); nH++;
+  const roots = Object.values(CH).filter(c => c.reg === reg.id && !c.par);
+  const byG = {};
+  for (const c of roots) { const g = groupKey(c); if (g && OV(g).box !== false) (byG[g] ??= []).push(c); }
+  const blocks = [], used = new Set();
+  for (const [g, cs] of Object.entries(byG)) {
+    if (cs.length < CFG.parentBoxMin && OV(g).box !== true) continue;
+    cs.forEach(c => used.add(c));
+    for (const c of cs) c.fl = linkKey(c, i => i === g);
+    cs.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || p.a - q.a || ENT[p.key].name.localeCompare(ENT[q.key].name));
+    blocks.push({ g, cs, a: Math.min(...cs.map(c => c.a)), n: ENT[g].name, o: Math.min(...cs.map(c => order(c.key))) });
+  }
+  for (const c of roots) if (!used.has(c)) blocks.push({ cs: [c], a: c.a, n: ENT[c.key].name, o: order(c.key) });
+  blocks.sort((p, q) => p.o - q.o || p.a - q.a || (p.g ? -1 : 0) - (q.g ? -1 : 0) || p.n.localeCompare(q.n));
+  // before/after overrides: move a top-level block (with everything nested under it) next to another one
+  // (a target can also be the outside parent of a lane group, e.g. 'ottoman' for the Ottoman lane in Europe)
+  const blockOf = (id, lane) => ENT[id] && (blocks.find(b => b.cs.some(c => c.key === ENT[id].ck)) || lane && blocks.find(b => b.g && (b.g === id || b.g === ENT[id].ck)));
+  for (const [id, o] of Object.entries(CFG.states || {})) {
+    if (!o.before && !o.after) continue;
+    const b = blockOf(id), t = blockOf(o.before || o.after, true);
+    if (!b || !t) continue;
+    if (t === b) continue; // both in one group: applied when the group is laid out (groupMoves)
+    blocks.splice(blocks.indexOf(b), 1);
+    blocks.splice(blocks.indexOf(t) + (o.before ? 0 : 1), 0, b);
+  }
+  // before/after between two rows of one group (e.g. Peru above Bolivia under "Spain ↑"), after uncross
+  const groupMoves = b => {
+    for (const [id, o] of Object.entries(CFG.states || {})) {
+      const tid = o.before || o.after; if (!tid || !ENT[id] || !ENT[tid]) continue;
+      const c = b.cs.find(c => c.key === ENT[id].ck), tc = b.cs.find(c => c.key === ENT[tid].ck);
+      if (!c || !tc || c === tc) continue;
+      b.cs.splice(b.cs.indexOf(c), 1);
+      b.cs.splice(b.cs.indexOf(tc) + (o.before ? 0 : 1), 0, c);
+    }
+  };
+  const dfs = c => {
+    const it = { k: 'r', c, reg: reg.id, hb: nH, rb: nR }; c.it = it; ORDER.push(it); nR++;
+    for (const k of c.kids) k.fl = linkKey(k, i => ENT[i].ck === c.key);
+    c.kids.sort((p, q) => order(p.key) - order(q.key) || (p.fl - q.fl || 0) || linkIndex(c, q) - linkIndex(c, p) || p.a - q.a);
+    c.kids = uncross(c.kids, i => ENT[i].ck === c.key);
+    c.kids.forEach(dfs);
+  };
+  LAYOUT.blocks = blocks; blocks.forEach(b => b.set = new Set(b.cs.flatMap(subtree).map(c => c.key)));
+  for (const b of blocks) {
+    LAYOUT.bi = blocks.indexOf(b);
+    if (b.g) { b.cs = uncross(b.cs, i => i === b.g); groupMoves(b); }
+    if (b.g && (OV(b.g).lane ?? CFG.lanes)) {
+      // lane: one thin row for the outside power, at the top of its group; every link to it lands here
+      const ln = { k: 'l', of: b.g, reg: reg.id, hb: nH, rb: nR, a: Infinity, b: -Infinity }; nR++;
+      ORDER.push(ln); PROX[reg.id + '|' + b.g] = ln;
+      b.cs.forEach(c => c.ents.forEach(e => { e.gp = ln; }));
+      b.cs.forEach(dfs);
+    } else if (b.g) {
+      const px = { k: 'p', of: b.g, reg: reg.id, hb: nH, r0: nR, mem: [], a: Infinity, b: -Infinity };
+      ORDER.push(px); PROX[reg.id + '|' + b.g] = px;
+      b.cs.forEach(c => c.ents.forEach(e => { e.gp = px; px.mem.push(e.id); }));
+      b.cs.forEach(dfs); px.r1 = nR;
+    } else b.cs.forEach(dfs);
+  }
+}
+
+// ---------- connectors & boxes ----------
+// Links into a local parent box go via the box; other long ones become "from X" / "→ X" tags.
+for (const x of L) { x.farFrom = []; x.farTo = []; }
+for (const o of ORDER) if (o.k === 'p') { o.mem = []; o.mg = []; }
+const markLong = c => {
+  const A = ENT[c.from], B = ENT[c.to], ia = CH[A.ck].it, ib = CH[B.ck].it, force = forcedLinks(c);
+  c.long = force === 'tag' ? true : force === 'curve' ? false : ia.reg !== ib.reg || Math.abs(ia.rb - ib.rb) > CFG.farRows;
+  if (c.long) { if (c.kind === 'split') B.farFrom.push(c.from); else A.farTo.push(c.to); }
+};
+for (const c of CON) {
+  const near = c.kind === 'split' ? ENT[c.to] : ENT[c.from], farId = c.kind === 'split' ? c.from : c.to;
+  if (near.gp && near.gp.of === farId && ENT[farId].reg !== near.reg) {
+    const px = near.gp;
+    if (px.k === 'l') { c.lane = px; c.long = false; px.a = Math.min(px.a, c.t); px.b = Math.max(px.b, c.t); continue; }
+    if (c.kind === 'split') { c.via = px; c.long = false; px.a = Math.min(px.a, c.t); px.b = Math.max(px.b, c.t); px.mem.push(near.id); }
+    else px.mg.push(c);
+    continue;
+  }
+  markLong(c);
+}
+// incoming boxes: absorptions into the same parent close in time share one box on the right
+const INB = [];
+for (const px of ORDER.filter(o => o.k === 'p')) {
+  const ms = px.mg.sort((p, q) => p.t - q.t);
+  let cl = [];
+  const flush = () => {
+    if (cl.length >= CFG.incomingBoxMin) {
+      const rows = cl.map(c => CH[ENT[c.from].ck].it.rb);
+      const q = { k: 'q', of: px.of, reg: px.reg, hb: px.hb, rmin: Math.min(...rows), rmax: Math.max(...rows), a: Math.min(...cl.map(c => c.t)), b: Math.max(...cl.map(c => c.t)), mem: cl.map(c => c.from) };
+      cl.forEach(c => { c.via = q; c.long = false; }); INB.push(q);
+    } else cl.forEach(markLong);
+    cl = [];
+  };
+  for (const c of ms) { if (cl.length && c.t - cl[cl.length - 1].t > CFG.incomingBoxYears) flush(); cl.push(c); }
+  flush();
+}
+const MERGEIN = {}; for (const c of CON) if (c.kind === 'merge') (MERGEIN[c.to] ??= []).push(c);
+const BOXES = [...ORDER.filter(o => o.k === 'p' && o.mem.length), ...INB];
+const LANES = ORDER.filter(o => o.k === 'l' && o.b >= o.a);
+// the row a connector end is drawn on: the state's own row, or the lane standing in for an outside power
+const rowOf = (c, id) => c.lane && c.lane.of === id ? c.lane : CH[ENT[id].ck].it;
+const LANEPAD = 26; // px a lane runs past its first and last link, so the curves have room
+
+// ---------- debug: crossings ----------
+// A curve drawn between two rows of a region at time t crosses every row between them whose line exists at t.
+// Long links (tags) and box links are not drawn as row-to-row curves and are not counted.
+const CROSS = [];
+if (DEBUG) {
+  const rows = ORDER.filter(o => o.k === 'r');
+  for (const c of CON) {
+    if (c.long || c.via) continue;
+    const ia = rowOf(c, c.from), ib = rowOf(c, c.to);
+    if (ia.reg !== ib.reg) continue;
+    const lo = Math.min(ia.rb, ib.rb), hi = Math.max(ia.rb, ib.rb);
+    for (const r of rows) { const w = r.rb > lo && r.rb < hi ? alive(r.c, c.t) : 0; if (w) CROSS.push({ w, link: c.from + ' > ' + c.to, kind: c.kind, t: c.t, row: r.c.key, it: r }); }
+  }
+  // measure(over): crossing count with extra overrides, by loading the page in a hidden frame (needs serve.mjs)
+  const measure = over => new Promise(res => {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-4000px;top:0;width:1200px;height:800px';
+    f.src = location.pathname + '?debug&try=' + encodeURIComponent(JSON.stringify(over || {}));
+    f.onload = () => setTimeout(() => { const d = f.contentWindow.TIMELINE_DEBUG; f.remove(); res(d ? d.score : null); }, 50);
+    document.body.appendChild(f);
+  });
+  // greedy(ids, make, base): try make(id) for each id on top of base, keep what lowers the count (two passes)
+  const greedy = async (ids, make = id => ({ [id]: { newRow: true } }), base = {}) => {
+    let over = { ...base }, best = await measure(over); const start = best, kept = [];
+    for (let pass = 0; pass < 2; pass++) for (const id of ids) {
+      if (kept.includes(id)) continue;
+      const cand = { ...over }; for (const [k, o] of Object.entries(make(id))) cand[k] = { ...cand[k], ...o };
+      const x = await measure(cand); if (x != null && x < best) { best = x; over = cand; kept.push(id); }
+    }
+    return { start, best, kept, over };
+  };
+  window.TIMELINE_DEBUG = {
+    count: CROSS.length,
+    // score: crossings weighted as the layout weighs them (0.2 next to a line's start or end); measure() returns it
+    score: Math.round(CROSS.reduce((s, x) => s + x.w, 0) * 10) / 10,
+    crossings: CROSS.map(({ link, kind, t, row, w }) => ({ link, kind, year: Math.round(t * 10) / 10, crosses: row, weight: w })),
+    byRow: Object.entries(CROSS.reduce((m, x) => (m[x.row] = (m[x.row] || 0) + x.w, m), {})).sort((a, b) => b[1] - a[1]),
+    // states that continue a row after a gap of 3+ years: candidates for newRow
+    newRowCandidates: L.filter(e => e.rowPrev && e.a - end(e.rowPrev) > 3 && !OV(e.id).newRow).map(e => e.id),
+    states: CFG.states, measure, greedy,
+  };
+}
+const tagNames = (ids, t) => [...new Set(ids.map(i => nameAt(ENT[i], t)))].join(', ');
+
+// ---------- events ----------
+const EV = EVENTS.map(e => ({ ...e, ids: e.ids.filter(i => ENT[i]), ta: D(e.a), tb: D(e.b || e.a), kind: 'event' }));
+const EVI = Object.fromEntries(EV.map(e => [e.id, e]));
+const REN = [];
+for (const x of L) x.seg.forEach((g, i) => { if (i > 0) REN.push({ id: 'r-' + x.id + '-' + i, n: `${x.seg[i - 1].n} renamed ${g.n}`, a: x.nm[i][0], ta: g.a, tb: g.a, ids: [x.id], kind: 'rename' }); });
+const EVALL = [...EV, ...REN];
+const EVA = Object.fromEntries(EVALL.map(e => [e.id, e]));
+const BANDS = CFG.bands.map(b => ({ a: D(b.from), b: D(b.to), n: b.label }));
+document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0}: splits, mergers and renames. Dashed lines have limited recognition.`;
+if (DEBUG) document.getElementById('sub').textContent += ` · Debug: ${CROSS.length} crossings, score ${TIMELINE_DEBUG.score} (red rings; small = next to a line end); TIMELINE_DEBUG in the console`;
+
+// ---------- view ----------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage'), tip = document.getElementById('tip');
+let W = 800, H = 600, dpr = 1;
+// x0 = year at the left edge, ppy = pixels per year, sy = vertical scroll, rh = row height
+const v = { x0: T0 - 2, ppy: 6, sy: 0, rh: CFG.rowHeight };
+const top = it => it.hb * HH + it.rb * v.rh;
+const total = () => nH * HH + nR * v.rh;
+const X = t => (t - v.x0) * v.ppy, T = px => px / v.ppy + v.x0;
+const minP = () => W / (NOW + 2 - (T0 - 3)), maxP = () => W / 0.25;
+function clamp() {
+  v.ppy = Math.min(maxP(), Math.max(minP(), v.ppy));
+  const span = W / v.ppy;
+  v.x0 = Math.min(NOW + 2 - span, Math.max(T0 - 3, v.x0));
+  v.rh = Math.min(44, Math.max(5, v.rh));
+  v.sy = Math.min(Math.max(0, total() - (H - AX) + 30), Math.max(0, v.sy));
+}
+const lineY = it => AX + top(it) - v.sy + (v.rh >= 13 ? v.rh * 0.72 : v.rh / 2);
+let sel = null, hov = null, hiE = new Set(), dirty = false;
+const req = () => { if (!dirty) { dirty = true; requestAnimationFrame(draw); } };
+
+// ---------- drawing ----------
+function boxGeo(it) {
+  const P = ENT[it.of], fs = Math.max(11, Math.min(13, v.rh * 0.62)), font = `800 ${fs}px ${FONT}`;
+  ctx.font = font;
+  const nm = nameAt(P, it.k === 'q' ? it.b : (it.a + it.b) / 2) + ' ↑', bw = ctx.measureText(nm).width + 16, bh = Math.max(10, Math.min(v.rh + 4, 24));
+  let cy, bx, ax;
+  if (it.k === 'q') { cy = AX - v.sy + it.hb * HH + (it.rmin + it.rmax + 1) / 2 * v.rh; bx = X(it.b) + CFG.boxGap; ax = bx; }
+  else { cy = AX - v.sy + it.hb * HH + (it.r0 + it.r1) / 2 * v.rh; bx = X(it.a) - CFG.boxGap - bw; if (bx < 4) bx = 4; ax = bx + bw; }
+  it.bx = bx; it.bw = bw; it.cy = cy; it.bh = bh;
+  return { nm, bw, bh, cy, bx, ax, font };
+}
+function draw() {
+  dirty = false;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  const ta = T(0), tb = T(W), lab = v.rh >= 13, th = Math.max(1.6, Math.min(7, v.rh * 0.22)), fs = Math.max(11, Math.min(14, v.rh * 0.58));
+  const step = tickStep();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, AX, W, H - AX); ctx.clip();
+  // shaded bands
+  for (const { a, b } of BANDS) { const x1 = X(a), x2 = X(b); if (x2 < 0 || x1 > W) continue; ctx.fillStyle = pal.band; ctx.fillRect(x1, AX, x2 - x1, H - AX); }
+  // grid
+  ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (const t of ticks(step, ta, tb)) { const x = Math.round(X(t)) + .5; ctx.moveTo(x, AX); ctx.lineTo(x, H); }
+  ctx.stroke();
+  // selected event span
+  if (sel && sel.type === 'e') { const e = EVA[sel.id], x1 = X(e.ta), x2 = Math.max(X(e.tb), x1 + 2); ctx.fillStyle = pal.hl; ctx.fillRect(x1 - 1, AX, x2 - x1 + 2, H - AX); }
+  // visible rows
+  const vis = [];
+  for (const it of ORDER) { if (it.k !== 'r') continue; const y = AX + top(it) - v.sy; if (y > H || y + v.rh < AX) continue; vis.push(it); }
+  if (sel && sel.type === 's') { const it = CH[ENT[sel.id].ck].it, y = AX + top(it) - v.sy; ctx.fillStyle = col[it.reg] + '22'; ctx.fillRect(0, y, W, v.rh); }
+  const dim = sel ? 0.28 : 1;
+  // connectors. Links between neighbouring rows are drawn on top, after the labels (pass 1): otherwise the
+  // white outline of a label starting at the same date ("Vietnam" in 1976) erases them.
+  const drawCons = pass => { for (const c of CON) {
+    if (pass === 0) c.ex = null;
+    const x = X(c.t); if ((x < -40 && !c.via) || x > W + 40) continue;
+    const A = ENT[c.from], B = ENT[c.to], gv = c.via ? boxGeo(c.via) : null;
+    const ya = gv && c.kind === 'split' ? gv.cy : lineY(rowOf(c, c.from)), yb = gv && c.kind === 'merge' ? gv.cy : lineY(rowOf(c, c.to));
+    if (Math.max(ya, yb) < AX || Math.min(ya, yb) > H) continue;
+    const on = sel && (sel.type === 's' ? (c.from === sel.id || c.to === sel.id) : (hiE.has(c.from) && hiE.has(c.to)));
+    const hv = hov && (c.from === hov.id || c.to === hov.id);
+    if (c.long && !on && !hv) continue;
+    // Between neighbouring rows an S-curve hides behind the two lines and the end dot, so draw a wider
+    // straight diagonal there instead (South Vietnam into Vietnam).
+    const short = Math.abs(yb - ya) <= v.rh * 1.5;
+    let dx = short ? 16 : Math.min(26, Math.abs(yb - ya) * 0.3 + 6);
+    if (c.near) dx = Math.min(dx, Math.max(2, Math.abs(X(c.near.t) - x) / 2 - 2));
+    if (c.kind === 'merge' && !gv) c.ex = x + dx; // where it lands, so the target's label can start after it
+    if (short !== (pass === 1)) continue;
+    const k1 = short ? 1 / 3 : 1 / 2, k2 = short ? 2 / 3 : 1 / 2;
+    ctx.strokeStyle = colorOf(c.kind === 'split' ? B : A); ctx.globalAlpha = on || hv ? 1 : sel ? 0.1 : 0.38; ctx.lineWidth = on || hv ? 2.2 : 1.2; ctx.setLineDash([]);
+    ctx.beginPath();
+    if (gv) {
+      const bx = gv.ax, mx = (bx + x) / 2;
+      if (c.kind === 'split') { ctx.moveTo(bx, ya); ctx.bezierCurveTo(mx, ya, mx, yb, x, yb); } else { ctx.moveTo(x, ya); ctx.bezierCurveTo(mx, ya, mx, yb, bx, yb); }
+    } else if (c.kind === 'split') { ctx.moveTo(x - dx, ya); ctx.bezierCurveTo(x - dx * (1 - k1), short ? ya + (yb - ya) * k1 : ya, x - dx * (1 - k2), short ? ya + (yb - ya) * k2 : yb, x, yb); }
+    else { ctx.moveTo(x, ya); ctx.bezierCurveTo(x + dx * k1, short ? ya + (yb - ya) * k1 : ya, x + dx * k2, short ? ya + (yb - ya) * k2 : yb, x + dx, yb); }
+    ctx.stroke();
+  } ctx.globalAlpha = 1; };
+  drawCons(0);
+  // lanes: a thin line in the outside power's colour from its first to its last link, labelled with its name
+  for (const ln of LANES) {
+    const ly = lineY(ln), P = ENT[ln.of], C = colorOf(P), x1 = X(ln.a) - LANEPAD, x2 = X(ln.b) + LANEPAD;
+    if (ly < AX - 10 || ly > H + 10 || x2 < 0 || x1 > W) continue;
+    const on = (sel && hiE.has(ln.of)) || hov === P;
+    ctx.globalAlpha = sel && !on ? dim : on ? 1 : 0.7; ctx.strokeStyle = C; ctx.lineWidth = Math.max(1.2, th * (on ? 0.7 : 0.45)); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke();
+    if (!lab && !on) continue;
+    ctx.font = `800 ${fs}px ${FONT}`; ctx.fillStyle = C; ctx.lineWidth = 3; ctx.strokeStyle = pal.bg;
+    const segs = P.seg.filter(g => g.b > ln.a && g.a <= ln.b);
+    segs.forEach((g, i) => {
+      const lx = Math.max(i ? X(g.a) : x1, 0) + 4, rx = (i < segs.length - 1 ? X(g.b) : x2) - 4;
+      let s = g.n;
+      if (ctx.measureText(s).width > rx - lx) { while (s.length > 1 && ctx.measureText(s + '…').width > rx - lx) s = s.slice(0, -1); s += '…'; if (s.length < 3) return; }
+      const by = lab ? ly - th / 2 - 3 : ly - th - 3;
+      ctx.strokeText(s, lx, by); ctx.fillText(s, lx, by);
+    });
+  }
+  ctx.globalAlpha = 1;
+  // state lines
+  for (const it of vis) {
+    const ly = lineY(it), es = it.c.ents;
+    // dotted gap between consecutive states on one row
+    for (let i = 1; i < es.length; i++) {
+      const p = es[i - 1], q = es[i];
+      if (q.a - end(p) > 0.01) {
+        const x1 = X(end(p)), x2 = X(q.a); if (x2 < 0 || x1 > W) continue;
+        ctx.globalAlpha = (sel && !(hiE.has(p.id) || hiE.has(q.id)) ? dim : 1) * 0.55; ctx.strokeStyle = colorOf(q); ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke();
+      }
+    }
+    for (const x of es) {
+      const x1 = X(x.a), x2 = X(end(x)); if (x2 < -10 || x1 > W + 10) continue;
+      const on = hiE.has(x.id), h = hov === x, C = colorOf(x);
+      ctx.globalAlpha = sel && !on ? dim : 1; ctx.strokeStyle = C; ctx.lineWidth = th * (h || (sel && sel.id === x.id) ? 1.5 : 1); ctx.lineCap = 'butt';
+      ctx.setLineDash(x.lim ? [Math.max(4, th * 2), Math.max(3, th * 1.4)] : []);
+      ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke(); ctx.setLineDash([]);
+      if (x.pre) { ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(T0 - 1.6), ly); ctx.lineTo(x1, ly); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.lineWidth = 1.3;
+      for (let i = 1; i < x.seg.length; i++) { const sx = X(x.seg[i].a); ctx.beginPath(); ctx.moveTo(sx, ly - th * 1.4); ctx.lineTo(sx, ly + th * 1.4); ctx.stroke(); }
+      const r = Math.max(2, th * 0.75); ctx.fillStyle = pal.bg; ctx.lineWidth = 1.4;
+      if (!x.pre) { ctx.beginPath(); ctx.arc(x1, ly, r, 0, 7); ctx.fill(); ctx.stroke(); }
+      if (x.b != null) { ctx.beginPath(); ctx.arc(x2, ly, r, 0, 7); ctx.fill(); ctx.stroke(); }
+    }
+  }
+  // labels
+  ctx.textBaseline = 'alphabetic';
+  for (const it of vis) {
+    const ly = lineY(it);
+    for (const x of it.c.ents) {
+      const on = hiE.has(x.id); if (!lab && !(sel && sel.id === x.id) && hov !== x) continue;
+      for (const g of x.seg) {
+        let lx = Math.max(X(g.a), 0) + 4;
+        // start the label after a merge curve that lands where it would begin (South Vietnam into Vietnam)
+        for (const c of MERGEIN[x.id] || []) if (c.ex != null && c.ex + 4 > lx && X(c.t) < lx + 8) lx = c.ex + 4;
+        const rx = X(g.b) - 4, room = rx - lx;
+        if (room < 22 || rx < 0 || lx > W) continue;
+        ctx.font = `${on ? 800 : 600} ${fs}px ${FONT}`;
+        let s = g.n;
+        if (ctx.measureText(s).width > room) { while (s.length > 1 && ctx.measureText(s + '…').width > room) s = s.slice(0, -1); s += '…'; if (s.length < 3) continue; }
+        ctx.globalAlpha = sel && !on ? 0.4 : 1; ctx.fillStyle = pal.ink;
+        const by = lab ? ly - th / 2 - 3 : ly - th - 3;
+        ctx.lineWidth = 3; ctx.strokeStyle = pal.bg; ctx.strokeText(s, lx, by); ctx.fillText(s, lx, by);
+        let used = lx + ctx.measureText(s).width;
+        ctx.font = `400 ${fs}px ${FONT}`; ctx.fillStyle = pal.muted;
+        if (g === x.seg[0] && x.farFrom.length && s === g.n) {
+          const tg = 'from ' + tagNames(x.farFrom, x.a), w = ctx.measureText(tg).width;
+          if (used + 8 + w <= rx) { ctx.strokeText(tg, used + 8, by); ctx.fillText(tg, used + 8, by); used += 8 + w; }
+        }
+        if (g === x.seg[x.seg.length - 1] && x.farTo.length && x.b != null) {
+          const tg = '→ ' + tagNames(x.farTo, x.b), w = ctx.measureText(tg).width, tx = X(x.b) - 8 - w;
+          if (tx > used + 10 && tx < W) { ctx.strokeText(tg, tx, by); ctx.fillText(tg, tx, by); }
+        }
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  drawCons(1);
+  // parent boxes
+  for (const it of BOXES) {
+    const g = boxGeo(it), P = ENT[it.of], C = colorOf(P);
+    const on = (sel && hiE.has(it.of) && it.mem.some(m => hiE.has(m))) || (hov && (hov.id === it.of || it.mem.includes(hov.id)));
+    if (on) {
+      const py = lineY(CH[P.ck].it), lx = g.bx + g.bw / 2;
+      ctx.globalAlpha = 1; ctx.strokeStyle = C; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(lx, g.cy); ctx.lineTo(lx, py); ctx.stroke();
+      ctx.fillStyle = C; ctx.beginPath(); ctx.arc(lx, py, 3.5, 0, 7); ctx.fill();
+    }
+    if (g.cy < AX - 20 || g.cy > H + 20) continue;
+    ctx.globalAlpha = sel && !on ? dim : 1; ctx.font = g.font;
+    if (v.rh >= 7) {
+      ctx.fillStyle = C; ctx.beginPath(); ctx.roundRect(g.bx, g.cy - g.bh / 2, g.bw, g.bh, 6); ctx.fill();
+      ctx.fillStyle = pal.bg; ctx.textBaseline = 'middle'; ctx.fillText(g.nm, g.bx + 8, g.cy + 1); ctx.textBaseline = 'alphabetic';
+    }
+  }
+  ctx.globalAlpha = 1;
+  // band labels
+  ctx.font = `600 12px ${FONT}`; ctx.fillStyle = pal.muted;
+  for (const { a, b, n } of BANDS) {
+    const x1 = X(a), x2 = X(b), w = ctx.measureText(n).width;
+    if (x2 - x1 > w + 8 && x2 > 0 && x1 < W) { const lx = Math.max(x1 + 4, 4); if (lx + w < x2) ctx.fillText(n, lx, H - 8); }
+  }
+  // region headers
+  for (const it of ORDER) {
+    if (it.k !== 'h') continue;
+    const y = AX + top(it) - v.sy; if (y > H || y + HH < AX) continue;
+    const reg = REGIONS.find(r => r.id === it.reg);
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, y, W, HH); ctx.fillStyle = col[it.reg] + '26'; ctx.fillRect(0, y, W, HH); ctx.fillStyle = col[it.reg]; ctx.fillRect(0, y + HH - 2, W, 2);
+    ctx.fillStyle = pal.ink; ctx.font = `800 14px ${FONT}`; ctx.fillText(reg.name, 10, y + 19);
+  }
+  // debug: a red ring at each crossing
+  if (DEBUG) {
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#e0245e'; ctx.lineWidth = 2;
+    for (const x of CROSS) { const px = X(x.t), py = lineY(x.it); if (px < -5 || px > W + 5 || py < AX || py > H) continue; ctx.beginPath(); ctx.arc(px, py, x.w < 1 ? 3 : 5, 0, 7); ctx.stroke(); }
+  }
+  ctx.restore();
+  // axis
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, AX); ctx.fillStyle = pal.grid; ctx.fillRect(0, AX - 1, W, 1);
+  ctx.fillStyle = pal.ink; ctx.font = `600 13px ${FONT}`;
+  for (const t of ticks(step, ta, tb)) {
+    const x = X(t); ctx.fillRect(Math.round(x), AX - 6, 1, 6);
+    let s;
+    if (step >= 1) s = String(Math.round(t));
+    else { const m = Math.round((t - Math.floor(t + 1e-6)) * 12) % 12; s = m === 0 ? String(Math.round(t)) : MON[m]; }
+    const w = ctx.measureText(s).width; if (x - w / 2 > -2 && x + w / 2 < W + 2) ctx.fillText(s, x - w / 2, 19);
+  }
+}
+function tickStep() { for (const s of [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]) if (s * v.ppy >= (s < 1 ? 46 : 58)) return s; return 100; }
+function ticks(s, a, b) {
+  const out = [];
+  if (s >= 1) { for (let t = Math.ceil(a / s) * s; t <= b; t += s) out.push(t); }
+  else { const sm = Math.round(s * 12); for (let m = Math.ceil(a * 12 / sm) * sm; m / 12 <= b; m += sm) out.push(m / 12); }
+  return out;
+}
+
+function resize() { const r = stage.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); clamp(); req(); }
+new ResizeObserver(resize).observe(stage);
+
+// ---------- hit testing ----------
+function rowAt(py) { const c = py - AX + v.sy; for (const it of ORDER) { if (it.k === 'p') continue; const t = top(it), h = it.k === 'h' ? HH : v.rh; if (c >= t && c < t + h) return it; } return null; }
+function entAt(px, py) {
+  if (py < AX) return null;
+  for (const b of BOXES) if (b.bx != null && px >= b.bx && px <= b.bx + b.bw && Math.abs(py - b.cy) <= b.bh / 2) return ENT[b.of];
+  const it = rowAt(py), t = T(px), tol = 6 / v.ppy;
+  if (it && it.k === 'l') return t >= it.a - LANEPAD / v.ppy && t <= it.b + LANEPAD / v.ppy ? ENT[it.of] : null;
+  if (!it || it.k !== 'r') return null;
+  return it.c.ents.find(x => t >= x.a - tol && t <= end(x) + tol) || null;
+}
+
+// ---------- animation / navigation ----------
+let anim = null;
+function animTo(to) {
+  const from = { ...v }, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 480;
+  anim = to;
+  const st = n => {
+    if (anim !== to) return;
+    const p = Math.min(1, (n - t0) / dur), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
+    v.ppy = Math.exp(Math.log(from.ppy) + (Math.log(to.ppy) - Math.log(from.ppy)) * e); v.x0 = from.x0 + (to.x0 - from.x0) * e; v.rh = from.rh + (to.rh - from.rh) * e; v.sy = from.sy + (to.sy - from.sy) * e;
+    clamp(); req(); if (p < 1) requestAnimationFrame(st); else anim = null;
+  };
+  requestAnimationFrame(st);
+}
+function viewFor(ta, tb, chains, minSpan) {
+  const span = Math.max((tb - ta) * 1.5, minSpan), ppy = Math.min(maxP(), Math.max(minP(), W / span)), x0 = (ta + tb) / 2 - W / ppy / 2;
+  const its = chains.map(c => c.it), vh = H - AX - 40;
+  const ext = r => { const tops = its.map(it => it.hb * HH + it.rb * r); return [Math.min(...tops), Math.max(...tops) + r]; };
+  const hbs = its.map(i => i.hb), rbs = its.map(i => i.rb), fit = (vh - (Math.max(...hbs) - Math.min(...hbs)) * HH) / (Math.max(...rbs) - Math.min(...rbs) + 1);
+  const rh = Math.max(5, Math.min(44, Math.max(v.rh, 15), fit)); const [a, b] = ext(rh);
+  return { ppy, x0, rh, sy: (a + b) / 2 - (H - AX) / 2 };
+}
+function goEntity(id) { const x = ENT[id]; animTo(viewFor(x.a, end(x), [CH[x.ck]], 12)); }
+function goEvent(id) { const e = EVA[id]; const cs = [...new Set(e.ids.map(i => CH[ENT[i].ck]))]; if (cs.length) animTo(viewFor(e.ta, e.tb, cs, 10)); }
+
+// ---------- selection & details panel ----------
+const panel = document.getElementById('panel');
+const dot = x => `<i style="background:${colorOf(x)}"></i>`;
+const chip = x => `<button data-s="${esc(x.id)}">${dot(x)}${esc(x.name)}</button>`;
+const span = x => `${x.pre ? (x.s ? fmtD(x.s) : 'Before ' + T0) : fmtD(x.s)} – ${x.e ? fmtD(x.e) : 'today'}`;
+function select(s, nav) {
+  sel = s; hiE = new Set();
+  if (s && s.type === 's') {
+    const x = ENT[s.id];
+    hiE.add(x.id); x.f.forEach(i => hiE.add(i)); x.t.forEach(i => hiE.add(i)); (KIDS[x.id] || []).forEach(k => hiE.add(k.id)); (INTO[x.id] || []).forEach(k => hiE.add(k.id)); CH[x.ck].ents.forEach(e => hiE.add(e.id));
+    if (nav) goEntity(s.id); renderEntity(x); setHash('s-' + x.id.replace(/_/g, '-'));
+  } else if (s && s.type === 'e') {
+    const e = EVA[s.id]; e.ids.forEach(i => hiE.add(i)); if (nav) goEvent(s.id); renderEvent(e); setHash(e.kind === 'event' ? e.id : '');
+  } else { renderHome(); setHash(''); }
+  if (nav) panel.classList.remove('min');
+  panel.scrollTop = 0; req();
+}
+function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (_) {} }
+function evRow(e) { return `<li data-e="${esc(e.id)}"><span class="d">${esc(fmtD(e.a))}</span><span${e.kind === 'rename' ? ' class="auto"' : ''}>${esc(e.n)}</span></li>`; }
+function renderHome() {
+  const byDec = {};
+  for (const e of [...EV].sort((p, q) => p.ta - q.ta)) (byDec[Math.floor(e.ta / 10) * 10] ??= []).push(e);
+  panel.innerHTML = `<h2>Key events</h2><p class="meta">Pick an event to jump the chart to it, or click any line.</p>` +
+    Object.entries(byDec).map(([d, l]) => `<div class="dec">${d}s</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
+    `<p class="note">Sovereign states and a few de facto ones, dated to the day where known. Compiled by hand and checked against Wikidata. Wartime occupations with governments in exile are shown as continuous unless the state was annexed or dissolved.</p>`;
+}
+function renderEntity(x) {
+  const prev = x.rowPrev, next = x.rowNext; // as in the data, even where newRow splits the row
+  const from = [...x.f.map(k => ENT[k]), ...(prev && !x.f.includes(prev.id) ? [prev] : [])];
+  const to = [...x.t.map(k => ENT[k]), ...(KIDS[x.id] || []).filter(k => k !== next), ...(next ? [next] : [])];
+  const evs = EVALL.filter(e => e.ids.includes(x.id)).sort((p, q) => p.ta - q.ta);
+  const before = x.s ? fmtD(x.s) : 'before ' + T0;
+  panel.innerHTML = `<div class="top"><button data-home>← All events</button><button data-go="${esc(x.id)}">Zoom to</button>${x.q ? `<a class="wd" href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener">Wikidata</a>` : ''}</div>
+ <h2>${esc(x.name)}${x.lim ? '<span class="lim">limited recognition</span>' : ''}</h2>
+ <p class="meta"><span class="sw" style="background:${colorOf(x)}"></span>${esc(REGIONS.find(r => r.id === x.reg).name)} · ${esc(span(x))}</p>
+ ${x.note ? `<p>${esc(x.note)}</p>` : ''}
+ ${x.seg.length > 1 ? `<h3>Names</h3><ol class="ev">${x.seg.map((g, j) => `<li style="cursor:default"><span class="d">${j ? esc(fmtD(x.nm[j][0])) : esc(before)}</span><span>${esc(g.n)}</span></li>`).join('')}</ol>` : ''}
+ <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(chip).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0 : 'No predecessor state in this dataset'}</p>`}
+ <h3>Led to</h3>${to.length ? `<div class="lnk">${to.map(chip).join('')}</div>` : `<p class="meta">${x.b == null ? 'Still exists' : 'Dissolved'}</p>`}
+ <h3>Events</h3>${evs.length ? `<ol class="ev">${evs.map(evRow).join('')}</ol>` : `<p class="meta">No named events yet.</p>`}`;
+}
+function renderEvent(e) {
+  const xs = e.ids.map(i => ENT[i]);
+  panel.innerHTML = `<div class="top"><button data-home>← All events</button><button data-goe="${esc(e.id)}">Zoom to</button></div>
+ <h2>${esc(e.n)}</h2><p class="meta">${esc(fmtD(e.a))}${e.b ? ' – ' + esc(fmtD(e.b)) : ''}${e.aka ? ' · also: ' + esc(e.aka) : ''}</p>
+ ${e.d ? `<p>${esc(e.d)}</p>` : ''}<h3>States involved</h3><div class="lnk">${xs.map(chip).join('')}</div>`;
+}
+panel.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-s],[data-e],[data-home],[data-go],[data-goe]'); if (!b) return;
+  if (b.dataset.s) select({ type: 's', id: b.dataset.s }, true);
+  else if (b.dataset.e) select({ type: 'e', id: b.dataset.e }, true);
+  else if (b.dataset.go) goEntity(b.dataset.go);
+  else if (b.dataset.goe) goEvent(b.dataset.goe);
+  else select(null);
+});
+
+// ---------- search ----------
+const q = document.getElementById('q'), res = document.getElementById('res');
+let hits = [], hi = 0;
+const IDX = [
+  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? x.s.slice(0, 4) : 'pre-' + T0}–${x.e ? x.e.slice(0, 4) : 'today'}` })),
+  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${String(e.a).slice(0, 4)}` })),
+];
+function search() {
+  const s = q.value.trim().toLowerCase(); if (!s) { res.innerHTML = ''; hits = []; return; }
+  hits = IDX.map(r => {
+    const i = r.txt.indexOf(s); if (i < 0) return null;
+    return { r, sc: (r.lbl.toLowerCase().startsWith(s) ? 0 : i === 0 || r.txt[i - 1] === ' ' || r.txt[i - 1] === '|' ? 1 : 2) + (r.type === 'e' && r.o.kind === 'rename' ? 0.5 : 0) };
+  }).filter(Boolean).sort((a, b) => a.sc - b.sc || a.r.lbl.localeCompare(b.r.lbl)).slice(0, 12).map(h => h.r);
+  hi = 0;
+  res.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" data-i="${i}" aria-selected="${i === hi}"><span>${esc(h.lbl)}</span><span class="k">${esc(h.k)}</span></li>`).join('') : `<li aria-disabled="true"><span class="k">No matches</span></li>`;
+}
+function pick(i) { const h = hits[i]; if (!h) return; res.innerHTML = ''; q.value = h.lbl; q.blur(); select({ type: h.type, id: h.o.id }, true); }
+q.addEventListener('input', search);
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!hits.length) return; hi = (hi + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; [...res.children].forEach((li, i) => li.setAttribute('aria-selected', i === hi)); }
+  else if (e.key === 'Enter') pick(hi);
+  else if (e.key === 'Escape') { res.innerHTML = ''; q.blur(); }
+});
+res.addEventListener('pointerdown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+q.addEventListener('blur', () => setTimeout(() => res.innerHTML = '', 150));
+
+// ---------- interaction ----------
+function zoomX(f, px) { const t = T(px); v.ppy *= f; clamp(); v.x0 = t - px / v.ppy; clamp(); req(); }
+function zoomY(f, py) {
+  const c = py - AX + v.sy, it = rowAt(py) || ORDER[ORDER.length - 1], t0 = top(it), frac = (c - t0) / (it.k === 'h' ? HH : v.rh);
+  v.rh *= f; clamp(); v.sy = top(it) + frac * (it.k === 'h' ? HH : v.rh) - (py - AX); clamp(); req();
+}
+stage.addEventListener('wheel', e => {
+  e.preventDefault(); anim = null;
+  const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+  if (e.ctrlKey || e.metaKey) zoomX(Math.exp(-d * 0.01), px);
+  else if (e.altKey) zoomY(Math.exp(-d * 0.004), py);
+  else if (e.shiftKey) { v.x0 += (d || dx) / v.ppy; clamp(); req(); }
+  else { v.x0 += dx / v.ppy; v.sy += d; clamp(); req(); }
+}, { passive: false });
+const P = new Map(); let drag = null, pinch = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== cv) return;
+  cv.setPointerCapture(e.pointerId); anim = null; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (P.size === 1) drag = { x: e.clientX, y: e.clientY, x0: v.x0, sy: v.sy, moved: false };
+  else if (P.size === 2) { const [a, b] = [...P.values()]; drag = null; pinch = { dx: Math.abs(a.x - b.x), dy: Math.abs(a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, v: { ...v } }; }
+});
+cv.addEventListener('pointermove', e => {
+  const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (P.has(e.pointerId)) P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && P.size === 2) {
+    const [a, b] = [...P.values()], cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+    Object.assign(v, pinch.v);
+    const t = T(pinch.cx - r.left);
+    if (pinch.dx > 40) { v.ppy = pinch.v.ppy * Math.abs(a.x - b.x) / pinch.dx; clamp(); }
+    v.x0 = t - cx / v.ppy;
+    if (pinch.dy > 40) {
+      const py0 = pinch.cy - r.top, it = rowAt(py0) || ORDER[0], fr = (py0 - AX + v.sy - top(it)) / (it.k === 'h' ? HH : v.rh);
+      v.rh = pinch.v.rh * Math.abs(a.y - b.y) / pinch.dy; clamp(); v.sy = top(it) + fr * (it.k === 'h' ? HH : v.rh) - (cy - AX);
+    } else v.sy = pinch.v.sy - (cy - (pinch.cy - r.top));
+    clamp(); req(); return;
+  }
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; stage.classList.add('drag'); }
+    if (drag.moved) { v.x0 = drag.x0 - dx / v.ppy; v.sy = drag.sy - dy; clamp(); req(); tip.style.display = 'none'; }
+    return;
+  }
+  const x = entAt(px, py); if (x !== hov) { hov = x; req(); }
+  if (x && e.pointerType === 'mouse') {
+    const t = T(px);
+    tip.innerHTML = `<b>${esc(nameAt(x, t))}</b><br>${esc(span(x))}${x.lim ? '<br>Limited recognition' : ''}`;
+    tip.style.display = 'block'; const tw = tip.offsetWidth; tip.style.left = Math.min(W - tw - 6, px + 14) + 'px'; tip.style.top = Math.min(H - 60, py + 14) + 'px';
+  } else tip.style.display = 'none';
+});
+function up(e) {
+  const r = stage.getBoundingClientRect();
+  if (drag && !drag.moved && P.size === 1) { const x = entAt(e.clientX - r.left, e.clientY - r.top); select(x ? { type: 's', id: x.id } : null, false); }
+  P.delete(e.pointerId); if (P.size < 2) pinch = null;
+  if (P.size === 0) { drag = null; stage.classList.remove('drag'); }
+  else if (P.size === 1) { const p = [...P.values()][0]; drag = { x: p.x, y: p.y, x0: v.x0, sy: v.sy, moved: true }; }
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerleave', () => { if (hov) { hov = null; req(); } tip.style.display = 'none'; });
+const $ = id => document.getElementById(id);
+$('zx+').onclick = () => zoomX(1.6, W / 2); $('zx-').onclick = () => zoomX(1 / 1.6, W / 2);
+$('zy+').onclick = () => zoomY(1.3, AX + (H - AX) / 2); $('zy-').onclick = () => zoomY(1 / 1.3, AX + (H - AX) / 2);
+$('fit').onclick = () => animTo({ ppy: minP(), x0: T0 - 3, rh: CFG.rowHeight, sy: 0 });
+$('ptog').onclick = () => panel.classList.toggle('min');
+document.addEventListener('keydown', e => {
+  if (e.target === q) return;
+  if (e.key === '+' || e.key === '=') zoomX(1.4, W / 2); else if (e.key === '-') zoomX(1 / 1.4, W / 2);
+  else if (e.key === '/') { e.preventDefault(); q.focus(); } else if (e.key === 'Escape') select(null);
+});
+const chips = $('chips');
+chips.innerHTML = REGIONS.map(r => `<button data-r="${r.id}"><i style="background:${CFG.colors.light[r.id]}"></i>${esc(r.name)}</button>`).join('') + `<span class="help">Drag to pan · scroll moves rows · Ctrl/⌘+scroll or pinch zooms years · Alt+scroll zooms rows</span>`;
+// Phones: a button at the start of the chips row hides the header (title, search, zoom) to give the chart room.
+const htog = document.createElement('button'); htog.id = 'htog';
+const setHead = hide => { $('app').classList.toggle('nohead', hide); htog.textContent = hide ? '▾' : '▴'; htog.setAttribute('aria-label', hide ? 'Show header' : 'Hide header'); htog.setAttribute('aria-expanded', String(!hide)); try { localStorage.setItem('wst-nohead', hide ? '1' : ''); } catch {} };
+htog.onclick = () => setHead(!$('app').classList.contains('nohead'));
+chips.prepend(htog);
+let hid0 = false; try { hid0 = localStorage.getItem('wst-nohead') === '1'; } catch {}
+setHead(hid0);
+chips.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const it = ORDER.find(o => o.k === 'h' && o.reg === b.dataset.r); animTo({ ...v, sy: top(it) }); });
+function recolor() { theme(); chips.querySelectorAll('[data-r] i').forEach(i => i.style.background = col[i.parentNode.dataset.r]); req(); }
+new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+
+// ---------- boot ----------
+if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
+theme(); recolor(); resize(); v.ppy = minP(); v.x0 = T0 - 3; clamp();
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1)), sid = h.slice(2).replace(/-/g, '_');
+  if (h.startsWith('s-') && ENT[sid]) select({ type: 's', id: sid }, true);
+  else if (EVI[h]) select({ type: 'e', id: h }, true);
+  else select(null);
+}
+fromHash(); window.addEventListener('hashchange', fromHash);
+if (document.fonts) document.fonts.ready.then(req);
+}
+</script>
+</body>
+</html>
