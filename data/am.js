@@ -1,6 +1,6 @@
 // am: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.am=[
-['usa','United States',null,null,{aka:'USA, America, US',q:'Q30'}],
+['usa','United States','1776-07-04',null,{f:['uk'],aka:'USA, America, US, Thirteen Colonies, American Revolution',note:'Declared independence in 1776; Britain recognized it in the Treaty of Paris (1783).',q:'Q30'}],
 ['csa','Confederate States of America','1861-02-08','1865-05',{f:['usa'],t:['usa'],lim:1,q:'Q81931',aka:'Confederacy, CSA, American Civil War'}],
 ['canada','Canada','1867-07-01',null,{f:['uk'],note:'A self-governing dominion from Confederation; fully independent in law with the Statute of Westminster (1931).',q:'Q16'}],
 ['newfoundland','Newfoundland','1907-09-26','1949-03-31',{f:['uk'],t:['canada'],note:'Dominion; self-government suspended in 1934.'}],

@@ -132,23 +132,24 @@ const DATA={};
 // ---- data/eu.js ----
 // eu: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.eu=[
-['uk','United Kingdom',null,null,{n:[[null,'Great Britain'],['1801-01-01','United Kingdom']],aka:'Britain, Great Britain, British Empire, UK, Kingdom of Great Britain, United Kingdom of Great Britain and Ireland',q:'Q145'}],
+['uk','United Kingdom',null,null,{n:[[null,'Kingdom of England'],['1707-05-01','Great Britain'],['1801-01-01','United Kingdom']],aka:'Britain, Great Britain, British Empire, UK, Kingdom of Great Britain, United Kingdom of Great Britain and Ireland, England, Kingdom of England',note:'England and Scotland, sharing a monarch since 1603, merged as Great Britain under the Acts of Union 1707.',q:'Q145'}],
+['scotland','Kingdom of Scotland',null,'1707-05-01',{t:['uk'],q:'Q230791',note:'In personal union with England from 1603; merged into Great Britain by the Acts of Union 1707.'}],
 ['irelandk','Kingdom of Ireland',null,'1801-01-01',{t:['uk'],q:'Q215530',note:'A separate kingdom under the British crown until the Acts of Union 1800.'}],
 ['ireland','Ireland','1922-12-06',null,{f:['uk'],r:'irelandk',n:[['1922-12-06','Irish Free State'],['1937-12-29','Ireland']],aka:'Eire, Irish Free State',q:'Q27'}],
 ['malta','Malta','1964-09-21',null,{f:['uk'],q:'Q233'}],
 ['cyprus','Cyprus','1960-08-16',null,{f:['uk'],q:'Q229'}],
 ['ncyprus','Northern Cyprus','1983-11-15',null,{f:['cyprus'],lim:1,note:'Recognized only by Turkey.',aka:'Turkish Republic of Northern Cyprus, TRNC',q:'Q23681'}],
-['france','France',null,null,{n:[[null,'French Republic'],['1804-05-18','French Empire'],['1814-04-06','Kingdom of France'],['1848-02-24','French Republic'],['1852-12-02','French Empire'],['1870-09-04','France']],aka:'French Empire, First French Empire, Second French Empire, Bourbon Restoration, July Monarchy, French Second Republic, Third Republic',note:'Napoleon briefly restored the Empire during the Hundred Days (March–July 1815).',q:'Q142'}],
+['france','France',null,null,{n:[[null,'Kingdom of France'],['1792-09-21','French Republic'],['1804-05-18','French Empire'],['1814-04-06','Kingdom of France'],['1848-02-24','French Republic'],['1852-12-02','French Empire'],['1870-09-04','France']],aka:'Ancien Régime, French Revolution, First Republic, French Empire, First French Empire, Second French Empire, Bourbon Restoration, July Monarchy, French Second Republic, Third Republic',note:'Napoleon briefly restored the Empire during the Hundred Days (March–July 1815).',q:'Q142'}],
 ['monaco','Monaco','1814-05-30',null,{f:['france'],note:'Annexed by France 1793–1814; under Sardinian protection 1815–61.',q:'Q235'}],
 ['andorra','Andorra',null,null,{q:'Q228'}],
-['batavian','Batavian Republic',null,'1810-07-09',{t:['france'],q:'Q188553',n:[[null,'Batavian Republic'],['1806-06-05','Kingdom of Holland']],aka:'Kingdom of Holland, Louis Bonaparte',note:'French client state, then a kingdom under Louis Bonaparte; annexed by France in 1810.'}],
+['batavian','Batavian Republic',null,'1810-07-09',{t:['france'],q:'Q188553',n:[[null,'Dutch Republic'],['1795-01-19','Batavian Republic'],['1806-06-05','Kingdom of Holland']],aka:'Dutch Republic, United Provinces, Republic of the Seven United Netherlands, Kingdom of Holland, Louis Bonaparte',note:'The Dutch Republic fell to the French-backed Batavian Revolution in 1795. A French client state, then a kingdom under Louis Bonaparte; annexed by France in 1810.'}],
 ['netherlands','Netherlands','1813-11-21',null,{f:['france'],r:'batavian',n:[['1813-11-21','Sovereign Principality of the United Netherlands'],['1815-03-16','United Kingdom of the Netherlands'],['1839-04-19','Netherlands']],aka:'Holland, Kingdom of the Netherlands, United Kingdom of the Netherlands',q:'Q29999'}],
 ['belgium','Belgium','1830-10-04',null,{f:['netherlands'],note:'Broke away in the Belgian Revolution; recognized by the Netherlands in the 1839 Treaty of London.',q:'Q31'}],
 ['luxembourg','Luxembourg','1815-06-09',null,{f:['france'],note:'Grand duchy in personal union with the Netherlands until 1890.',q:'Q32'}],
-['switzerland','Switzerland',null,null,{n:[[null,'Helvetic Republic'],['1803-02-19','Swiss Confederation'],['1848-09-12','Switzerland']],aka:'Helvetic Republic, Swiss Confederation',note:'The Helvetic Republic was a French client state; the 1803 Act of Mediation restored a confederation and the 1848 constitution created the federal state.',q:'Q39'}],
+['switzerland','Switzerland',null,null,{n:[[null,'Old Swiss Confederacy'],['1798-04-12','Helvetic Republic'],['1803-02-19','Swiss Confederation'],['1848-09-12','Switzerland']],aka:'Old Swiss Confederacy, Helvetic Republic, Swiss Confederation',note:'French armies ended the old confederacy in 1798. The Helvetic Republic was a French client state; the 1803 Act of Mediation restored a confederation and the 1848 constitution created the federal state.',q:'Q39'}],
 ['hre','Holy Roman Empire',null,'1806-08-06',{q:'Q12548',aka:'HRE, Reich',note:'Dissolved when Francis II abdicated the imperial crown. Its member states are shown only once they became sovereign.'}],
 ['liechtenstein','Liechtenstein','1806-07-12',null,{f:['hre'],note:'Sovereign on joining the Confederation of the Rhine.',q:'Q347'}],
-['prussia','Kingdom of Prussia',null,'1867-07-01',{t:['germany'],q:'Q27306',aka:'Prussia, Brandenburg-Prussia',note:'Led the North German Confederation from 1867 and the German Empire from 1871; it remained a state within Germany until 1947.'}],
+['prussia','Kingdom of Prussia',null,'1867-07-01',{t:['germany'],q:'Q27306',n:[[null,'Brandenburg-Prussia'],['1701-01-18','Kingdom of Prussia']],aka:'Prussia, Brandenburg-Prussia, Brandenburg',note:'Brandenburg lay inside the Holy Roman Empire, but the Duchy of Prussia lay outside it and was sovereign from 1657; the elector crowned himself king in Prussia in 1701. Led the North German Confederation from 1867 and the German Empire from 1871; it remained a state within Germany until 1947.'}],
 ['germany','Germany (Reich)','1867-07-01','1945-06-05',{f:['prussia'],r:'prussia',n:[['1867-07-01','North German Confederation'],['1871-01-01','German Empire'],['1918-11-09','Germany (Weimar Republic)'],['1933-01-30','Nazi Germany']],aka:'North German Confederation, German Empire, Weimar Republic, Third Reich, Nazi Germany',note:'Ends with the Berlin Declaration, when the Allies assumed supreme authority.',q:'Q1206012'}],
 ['germany_occ','Allied-occupied Germany','1945-06-05','1949-05-23',{f:['germany'],r:'germany'}],
 ['frg','Germany','1949-05-23',null,{f:['germany_occ'],r:'germany',n:[['1949-05-23','West Germany'],['1990-10-03','Germany']],aka:'Federal Republic of Germany, FRG, BRD, West Germany',q:'Q183'}],
@@ -171,17 +172,21 @@ DATA.eu=[
 ['norway','Norway','1905-06-07',null,{f:['sweden'],r:'norway1',q:'Q20'}],
 ['spain','Spain',null,null,{q:'Q29'}],
 ['portugal','Portugal',null,null,{q:'Q45'}],
-['italy','Italy',null,null,{n:[[null,'Kingdom of Sardinia'],['1861-03-17','Italy']],aka:'Kingdom of Italy, Kingdom of Sardinia, Piedmont-Sardinia, Savoy',note:'The Kingdom of Sardinia (Piedmont) unified Italy and became the Kingdom of Italy in 1861.',q:'Q38'}],
-['twosicilies','Kingdom of the Two Sicilies',null,'1861-02-13',{t:['italy'],q:'Q180393',n:[[null,'Kingdom of Naples'],['1816-12-08','Kingdom of the Two Sicilies']],aka:'Naples, Sicily, Kingdom of Naples',note:'Napoleon’s kings held Naples 1806–15 while the Bourbons kept Sicily. Ended with the fall of Gaeta.'}],
+['italy','Italy',null,null,{n:[[null,'Duchy of Savoy'],['1713-04-11','Kingdom of Sicily (Savoy)'],['1720-02-17','Kingdom of Sardinia'],['1861-03-17','Italy']],aka:'Kingdom of Italy, Kingdom of Sardinia, Piedmont-Sardinia, Savoy, Duchy of Savoy',note:'The Duke of Savoy gained Sicily and a royal title at Utrecht (1713) and traded Sicily for Sardinia in 1720. The Kingdom of Sardinia (Piedmont) unified Italy and became the Kingdom of Italy in 1861.',q:'Q38'}],
+['twosicilies','Kingdom of the Two Sicilies','1734-05-15','1861-02-13',{f:['ah'],t:['italy'],q:'Q180393',n:[['1734-05-15','Kingdom of Naples'],['1816-12-08','Kingdom of the Two Sicilies']],aka:'Naples, Sicily, Kingdom of Naples',note:'Naples was ruled from Madrid until 1707 and from Vienna until 1734, when Charles of Bourbon took it as a kingdom of its own (Sicily followed in 1735). Napoleon’s kings held Naples 1806–15 while the Bourbons kept Sicily. Ended with the fall of Gaeta.'}],
 ['papal','Papal States',null,'1870-09-20',{t:['italy'],q:'Q170174',aka:'Pontifical State, Holy See, Rome',note:'Annexed by France 1809–14 (shown as continuous). Reduced to Rome and Lazio in 1860; taken by Italy in 1870.'}],
 ['roman1849','Roman Republic (1849)','1849-02-09','1849-07-04',{f:['papal'],t:['papal'],lim:1,q:'Q1072140',note:'Revolutionary republic, crushed by French intervention.'}],
 ['vatican','Vatican City','1929-02-11',null,{f:['italy'],r:'papal',aka:'Holy See, Lateran Treaty',q:'Q237'}],
-['etruria','Kingdom of Etruria',null,'1807-12-10',{t:['france'],q:'Q223793',n:[[null,'Grand Duchy of Tuscany'],['1801-03-21','Kingdom of Etruria']],aka:'Tuscany'}],
+['etruria','Kingdom of Etruria',null,'1807-12-10',{t:['france'],q:'Q223793',n:[[null,'Grand Duchy of Tuscany'],['1801-03-21','Kingdom of Etruria']],aka:'Tuscany, Medici',note:'Ruled by the Medici until 1737, then by a branch of the House of Habsburg-Lorraine.'}],
 ['tuscany','Grand Duchy of Tuscany','1814-04','1860-03-22',{f:['france'],t:['italy'],r:'etruria',q:'Q154849',aka:'Tuscany, Florence'}],
-['parma','Duchy of Parma','1814-04-11','1860-03-18',{f:['france'],t:['italy'],q:'Q165040',aka:'Parma and Piacenza'}],
-['modena','Duchy of Modena','1814-07-14','1860-03-18',{f:['france'],t:['italy'],q:'Q252580',aka:'Modena and Reggio'}],
-['cisalpine','Cisalpine Republic',null,'1814-04-20',{t:['ah'],q:'Q213353',n:[[null,'Cisalpine Republic'],['1802-01-26','Italian Republic'],['1805-03-17','Kingdom of Italy (Napoleonic)']],aka:'Italian Republic, Napoleonic Kingdom of Italy',note:'French client state in northern Italy; Lombardy and Venetia went to Austria.'}],
-['liguria','Ligurian Republic',null,'1805-06-04',{t:['france'],q:'Q659312',aka:'Genoa, Republic of Genoa'}],
+['parma0','Duchy of Parma',null,'1802-10-09',{t:['france'],aka:'Parma and Piacenza',note:'Occupied by France from 1796 and taken over on the death of Duke Ferdinand in 1802.'}],
+['parma','Duchy of Parma','1814-04-11','1860-03-18',{f:['france'],t:['italy'],r:'parma0',q:'Q165040',aka:'Parma and Piacenza'}],
+['modena0','Duchy of Modena',null,'1797-06-29',{t:['cisalpine'],aka:'Modena and Reggio',note:'Occupied by France in 1796; its lands went into the Cispadane and then the Cisalpine Republic.'}],
+['modena','Duchy of Modena','1814-07-14','1860-03-18',{f:['france'],t:['italy'],r:'modena0',q:'Q252580',aka:'Modena and Reggio'}],
+['venice','Republic of Venice',null,'1797-05-12',{t:['ah'],q:'Q4948',aka:'Venetian Republic, La Serenissima, Venezia',note:'Ended by Napoleon in May 1797; the Treaty of Campo Formio gave the city and most of its lands to Austria.'}],
+['cisalpine','Cisalpine Republic','1797-06-29','1814-04-20',{f:['ah'],t:['ah'],q:'Q213353',n:[['1797-06-29','Cisalpine Republic'],['1802-01-26','Italian Republic'],['1805-03-17','Kingdom of Italy (Napoleonic)']],aka:'Italian Republic, Napoleonic Kingdom of Italy',note:'French client state in northern Italy, built from Austrian Lombardy, Modena and the northern Papal States; Lombardy and Venetia went to Austria.'}],
+['liguria','Ligurian Republic',null,'1805-06-04',{t:['france'],q:'Q659312',n:[[null,'Republic of Genoa'],['1797-06-14','Ligurian Republic']],aka:'Genoa, Republic of Genoa'}],
+['corsica','Corsican Republic','1755-11-18','1769-06-13',{f:['liguria'],t:['france'],lim:1,q:'Q71234',aka:'Corsica, Pasquale Paoli',note:'Pasquale Paoli’s republic broke away from Genoa, which sold its claim to France in 1768; conquered by France in 1769.'}],
 ['ragusa','Republic of Ragusa',null,'1808-01-31',{t:['france'],q:'Q208169',aka:'Dubrovnik'}],
 ['sanmarino','San Marino',null,null,{q:'Q238'}],
 ['ah','Austria-Hungary',null,'1918-11-11',{n:[[null,'Habsburg Monarchy'],['1804-08-11','Austrian Empire'],['1867-03-30','Austria-Hungary']],aka:'Habsburg Monarchy, Austrian Empire, Austro-Hungarian Empire',q:'Q28513'}],
@@ -193,10 +198,12 @@ DATA.eu=[
 ['czechia','Czechia','1993-01-01',null,{f:['cs2'],r:'cs1',n:[['1993-01-01','Czech Republic'],['2016-07','Czechia']],aka:'Czech Republic, Bohemia',q:'Q213'}],
 ['slovak1','Slovak Republic (1939–45)','1939-03-14','1945-04-04',{f:['cs1'],t:['cs2'],lim:1,note:'German client state during WWII.'}],
 ['slovakia','Slovakia','1993-01-01',null,{f:['cs2'],r:'slovak1',q:'Q214'}],
-['russia','Russia / Soviet Union',null,null,{n:[[null,'Russian Empire'],['1917-09-14','Russian Republic'],['1917-11-07','Soviet Russia'],['1922-12-30','Soviet Union'],['1991-12-26','Russia']],aka:'USSR, Soviet Union, RSFSR, Russian Federation, Russian Empire',q:'Q159'}],
+['russia','Russia / Soviet Union',null,null,{n:[[null,'Tsardom of Russia'],['1721-11-02','Russian Empire'],['1917-09-14','Russian Republic'],['1917-11-07','Soviet Russia'],['1922-12-30','Soviet Union'],['1991-12-26','Russia']],aka:'USSR, Soviet Union, RSFSR, Russian Federation, Russian Empire, Tsardom of Russia, Muscovy',q:'Q159'}],
+['plc','Polish–Lithuanian Commonwealth',null,'1795-10-24',{t:['russia','prussia','ah'],q:'Q172107',aka:'Poland, Lithuania, Rzeczpospolita, Partitions of Poland, Poland-Lithuania',note:'Lost land to Russia, Prussia and Austria in the partitions of 1772 and 1793 and was divided up entirely in 1795.'}],
+['crimea','Crimean Khanate','1774-07-21','1783-04-19',{f:['ottoman'],t:['russia'],q:'Q160440',aka:'Crimea, Crimean Tatars',note:'An Ottoman vassal until the Treaty of Küçük Kaynarca made it independent in 1774; annexed by Russia in 1783.'}],
 ['warsaw','Duchy of Warsaw','1807-07-22','1815-06-09',{f:['prussia'],t:['russia'],q:'Q152115',note:'Napoleonic client state; most of it became the Russian-ruled Kingdom of Poland (Congress Poland).'}],
 ['krakow','Free City of Kraków','1815-05-03','1846-11-16',{f:['warsaw'],t:['ah'],q:'Q501303',aka:'Cracow, Republic of Kraków'}],
-['poland1','Poland','1918-11-11','1939-10-06',{f:['russia','germany','ah'],t:['germany','russia'],note:'Second Polish Republic. A government-in-exile continued through WWII.',aka:'Second Polish Republic'}],
+['poland1','Poland','1918-11-11','1939-10-06',{f:['russia','germany','ah'],r:'plc',t:['germany','russia'],note:'Second Polish Republic. A government-in-exile continued through WWII.',aka:'Second Polish Republic'}],
 ['poland2','Poland','1945-06-28',null,{r:'poland1',aka:"Polish People's Republic",q:'Q36'}],
 ['finland','Finland','1917-12-06',null,{f:['russia'],aka:'Grand Duchy of Finland',q:'Q33'}],
 ['estonia1','Estonia','1918-02-24','1940-08-06',{f:['russia'],t:['russia']}],
@@ -231,12 +238,12 @@ DATA.eu=[
 // ---- data/ca.js ----
 // ca: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.ca=[
-['bukhara','Emirate of Bukhara',null,'1920-09-02',{t:['russia'],note:'Russian protectorate from 1868; overthrown by the Red Army.',q:'Q746558'}],
+['bukhara','Emirate of Bukhara',null,'1920-09-02',{t:['russia'],n:[[null,'Khanate of Bukhara'],['1785','Emirate of Bukhara']],aka:'Khanate of Bukhara, Manghit',note:'Russian protectorate from 1868; overthrown by the Red Army.',q:'Q746558'}],
 ['khiva','Khanate of Khiva',null,'1920-02-02',{t:['russia'],note:'Russian protectorate from 1873; became the Khorezm Soviet Republic.',q:'Q491106'}],
-['kokand','Khanate of Kokand',null,'1876-02-19',{t:['russia'],q:'Q696241',note:'Annexed by Russia after a revolt.'}],
+['kokand','Khanate of Kokand','1709','1876-02-19',{f:['bukhara'],t:['russia'],q:'Q696241',note:'Broke away from Bukhara under Shahrukh Biy in 1709. Annexed by Russia after a revolt.'}],
 ['kazakh','Kazakh Khanate',null,'1847',{t:['russia'],q:'Q1433867',note:'Its three hordes came under Russian rule step by step; the last khan, Kenesary, was killed in 1847.'}],
 ['tuva','Tuvan Republic','1921-08-14','1944-10-11',{t:['russia'],lim:1,aka:'Tannu Tuva',note:'Recognized only by the USSR and Mongolia.'}],
-['kartli','Kingdom of Kartli-Kakheti',null,'1801-09-12',{t:['russia'],q:'Q282475',aka:'Georgia, Kartli-Kakheti',note:'Annexed by Russia under Tsar Alexander I.'}],
+['kartli','Kingdom of Kartli-Kakheti',null,'1801-09-12',{t:['russia'],q:'Q282475',n:[[null,'Kingdom of Kartli'],['1762-01','Kingdom of Kartli-Kakheti']],aka:'Georgia, Kartli-Kakheti, Kartli, Kakheti, Erekle II',note:'Under Persian overlordship for much of the early 1700s; Erekle II united Kartli and Kakheti in 1762. Annexed by Russia under Tsar Alexander I.'}],
 ['imereti','Kingdom of Imereti',null,'1810-02-20',{t:['russia'],q:'Q1069959',aka:'Imeretia'}],
 ['circassia','Circassia',null,'1864-05-21',{t:['russia'],lim:1,q:'Q1408764',note:'A confederation of Circassian tribes, conquered at the end of the Russo-Circassian War.'}],
 ['imamate','Caucasian Imamate','1828','1859-08-25',{t:['russia'],lim:1,q:'Q2088141',aka:'Imam Shamil, Dagestan, Chechnya',note:'Islamic state of the North Caucasus highlanders; ended with the surrender of Imam Shamil.'}],
@@ -259,8 +266,8 @@ DATA.ca=[
 DATA.me=[
 ['ottoman','Ottoman Empire',null,'1922-11-01',{aka:'Turkey, Sublime Porte',q:'Q12560'}],
 ['turkey','Türkiye','1923-10-29',null,{f:['ottoman'],r:'ottoman',n:[['1923-10-29','Turkey'],['2022-06-01','Türkiye']],aka:'Turkey, Republic of Turkey',q:'Q43'}],
-['iran','Iran',null,null,{n:[[null,'Persia'],['1935-03-21','Iran']],aka:'Persia, Qajar, Pahlavi',q:'Q794'}],
-['diriyah','Emirate of Diriyah',null,'1818-09-09',{t:['ottoman'],q:'Q146871',aka:'First Saudi State, Wahhabi',note:'Destroyed by an Ottoman-Egyptian army.'}],
+['iran','Iran',null,null,{n:[[null,'Persia (Safavid)'],['1736-03-08','Persia (Afsharid)'],['1751','Persia (Zand)'],['1789','Persia'],['1935-03-21','Iran']],aka:'Persia, Safavid, Afsharid, Nader Shah, Zand, Qajar, Pahlavi',note:'Afghan invaders held Isfahan 1722–29 while the Safavids held out elsewhere (shown as continuous). The Qajars took power in 1789.',q:'Q794'}],
+['diriyah','Emirate of Diriyah','1727','1818-09-09',{t:['ottoman'],q:'Q146871',aka:'First Saudi State, Wahhabi',note:'Founded in 1727; allied with the Wahhabi movement from 1744. Destroyed by an Ottoman-Egyptian army.'}],
 ['nejd2','Emirate of Nejd','1824','1891-01-24',{f:['ottoman'],t:['shammar'],r:'diriyah',q:'Q146862',aka:'Second Saudi State',note:'Overthrown by the Rashidis of Jabal Shammar.'}],
 ['shammar','Emirate of Jabal Shammar','1836','1921-11-02',{t:['saudi'],q:'Q5362837',aka:'Rashidi emirate, Hail'}],
 ['saudi','Saudi Arabia','1902-01-15',null,{f:['shammar'],r:'diriyah',n:[['1902-01-15','Emirate of Nejd'],['1921-08','Sultanate of Nejd'],['1926-01-08','Kingdom of Hejaz and Nejd'],['1932-09-23','Saudi Arabia']],aka:'Nejd, Ibn Saud',q:'Q851'}],
@@ -286,6 +293,7 @@ DATA.me=[
 ['tunis','Beylik of Tunis',null,'1881-05-12',{t:['france'],q:'Q4899891',aka:'Tunis, Barbary States',note:'Nominally Ottoman, in practice independent until the French protectorate.'}],
 ['tunisia','Tunisia','1956-03-20',null,{f:['france'],r:'tunis',q:'Q948'}],
 ['algiers','Regency of Algiers',null,'1830-07-05',{t:['france'],q:'Q3045696',aka:'Algiers, Barbary States',note:'Nominally Ottoman, in practice independent until the French conquest.'}],
+['tripoli','Tripolitania (Karamanli)','1711','1835-05-26',{f:['ottoman'],t:['ottoman'],aka:'Tripoli, Barbary States, Karamanli dynasty, Libya',note:'Nominally Ottoman, in practice independent under the Karamanli dynasty until the Ottomans restored direct rule.'}],
 ['algeria','Algeria','1962-07-05',null,{f:['france'],r:'algiers',q:'Q262'}],
 ['libya','Libya','1951-12-24',null,{f:['italy'],note:'Italian colony, then under British and French administration 1943–51.',q:'Q1016'}],
 ['mahdist','Mahdist State','1885-01-26','1898-09-02',{t:['uk'],lim:1,q:'Q3125368',aka:'Mahdiyya, Mahdist Sudan',note:'Founded when the Mahdi’s forces took Khartoum; destroyed at Omdurman.'}],
@@ -307,7 +315,7 @@ DATA.af=[
 ['zulu','Zulu Kingdom','1816','1879-09-01',{t:['uk'],q:'Q729768',aka:'Zululand, Shaka',note:'Broken up after the Anglo-Zulu War; annexed by Britain in 1887.'}],
 ['southafrica','South Africa','1910-05-31',null,{f:['uk'],n:[['1910-05-31','Union of South Africa'],['1961-05-31','South Africa']],q:'Q258'}],
 ['namibia','Namibia','1990-03-21',null,{f:['southafrica'],aka:'South West Africa',q:'Q1030'}],
-['ashanti','Ashanti Empire',null,'1896-01-20',{t:['uk'],q:'Q722071',aka:'Asante',note:'A British protectorate from 1896; annexed in 1902.'}],
+['ashanti','Ashanti Empire','1701','1896-01-20',{t:['uk'],q:'Q722071',aka:'Asante, Osei Tutu',note:'Founded by Osei Tutu after the defeat of Denkyira in 1701. A British protectorate from 1896; annexed in 1902.'}],
 ['ghana','Ghana','1957-03-06',null,{f:['uk'],aka:'Gold Coast',q:'Q117'}],
 ['guinea','Guinea','1958-10-02',null,{f:['france'],q:'Q1006'}],
 ['cameroon','Cameroon','1960-01-01',null,{f:['france'],q:'Q1009'}],
@@ -369,15 +377,19 @@ DATA.af=[
 // ---- data/sa.js ----
 // sa: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.sa=[
-['afghanistan','Afghanistan',null,null,{n:[[null,'Durrani Empire'],['1823','Afghanistan']],aka:'Durrani Empire, Emirate of Afghanistan, Kabul',note:'Britain controlled its foreign affairs until 1919.',q:'Q889'}],
-['nepal','Nepal',null,null,{q:'Q837'}],
+['hotak','Hotak Afghanistan','1709-04','1738-03-24',{f:['iran'],t:['iran'],q:'Q627449',aka:'Hotaki dynasty, Ghilji, Kandahar, Mirwais Hotak',note:'Mirwais Hotak threw off Safavid rule in Kandahar; his son Mahmud took Isfahan in 1722, but Nader Shah drove the Afghans out of Persia and took Kandahar in 1738.'}],
+['afghanistan','Afghanistan','1747-10',null,{f:['iran'],r:'hotak',n:[['1747-10','Durrani Empire'],['1823','Afghanistan']],aka:'Durrani Empire, Emirate of Afghanistan, Kabul, Ahmad Shah Durrani',note:'Ahmad Shah Durrani founded the empire after the murder of Nader Shah. Britain controlled its foreign affairs until 1919.',q:'Q889'}],
+['nepal','Nepal',null,null,{n:[[null,'Gorkha Kingdom'],['1768-09-25','Nepal']],aka:'Kingdom of Nepal, Gorkha',note:'The Gorkha kingdom conquered the Kathmandu Valley in 1768 and became the Kingdom of Nepal.',q:'Q837'}],
 ['bhutan','Bhutan',null,null,{q:'Q917'}],
 ['mughal','Mughal Empire',null,'1857-09-21',{t:['uk'],q:'Q33296',aka:'Delhi, Mogul',note:'By 1800 a pensioner state around Delhi under British protection; ended after the 1857 rebellion.'}],
+['bengal','Bengal (Nawabs)','1717','1757-06-23',{f:['mughal'],t:['uk'],aka:'Nawabs of Bengal, Murshidabad, Plassey, Siraj ud-Daulah',note:'Mughal governors ruled Bengal in their own right from Murshid Quli Khan (1717); after Plassey the East India Company ruled through puppet nawabs.'}],
+['nizam','Hyderabad (Nizams)','1724-10-11','1798-09-01',{f:['mughal'],t:['uk'],aka:'Nizam, Deccan, Asaf Jah',note:'The Mughal viceroy Asaf Jah I made the Deccan his own in 1724; accepted a British subsidiary alliance in 1798 and was a princely state until 1947.'}],
+['mysore','Kingdom of Mysore',null,'1799-05-04',{t:['uk'],q:'Q266923',aka:'Hyder Ali, Tipu Sultan, Seringapatam, Wodeyar',note:'Ruled in practice by Hyder Ali and Tipu Sultan from 1761; after Tipu fell at Seringapatam the restored Wodeyars ruled a British subsidiary state.'}],
 ['maratha','Maratha Confederacy',null,'1818-06-03',{t:['uk'],q:'Q83618',aka:'Maratha Empire, Peshwa',note:'Defeated in the Third Anglo-Maratha War.'}],
 ['sikh','Sikh Empire','1799-07-07','1849-03-29',{t:['uk'],q:'Q83572',aka:'Punjab, Ranjit Singh, Khalsa Raj',note:'Annexed after the Second Anglo-Sikh War.'}],
-['sindh','Sindh (Talpur Mirs)',null,'1843-02-17',{t:['uk'],aka:'Sind, Talpur',note:'Conquered by Britain at the Battle of Miani.'}],
+['sindh','Sindh (Talpur Mirs)','1783','1843-02-17',{f:['afghanistan'],t:['uk'],aka:'Sind, Talpur',note:'The Talpur Mirs overthrew the Kalhora rulers in 1783, nominally under Durrani overlordship. Conquered by Britain at the Battle of Miani.'}],
 ['india','India','1947-08-15',null,{f:['uk'],aka:'British Raj',q:'Q668'}],
-['hyderabad','Hyderabad State','1947-08-15','1948-09-17',{f:['uk'],t:['india'],lim:1,note:'Princely state that refused to join India until annexed in Operation Polo.',q:'Q1240096'}],
+['hyderabad','Hyderabad State','1947-08-15','1948-09-17',{f:['uk'],r:'nizam',t:['india'],lim:1,note:'Princely state that refused to join India until annexed in Operation Polo.',q:'Q1240096'}],
 ['pakistan','Pakistan','1947-08-14',null,{f:['uk'],q:'Q843'}],
 ['bangladesh','Bangladesh','1971-03-26',null,{f:['pakistan'],aka:'East Pakistan, East Bengal',q:'Q902'}],
 ['kandy','Kingdom of Kandy',null,'1815-03-02',{t:['uk'],q:'Q1530762'}],
@@ -397,6 +409,7 @@ DATA.ea=[
 ['mongolia','Mongolia','1911-12-29',null,{f:['qing'],n:[['1911-12-29','Bogd Khanate of Mongolia'],['1924-11-26',"Mongolian People's Republic"],['1992-02-13','Mongolia']],aka:'Outer Mongolia',q:'Q711'}],
 ['tibet','Tibet','1913-02-13','1951-05-23',{f:['qing'],t:['prc'],lim:1,note:'De facto independent; not formally recognized by other states.'}],
 ['manchukuo','Manchukuo','1932-03-01','1945-08-18',{f:['roc'],t:['roc'],lim:1,note:'Japanese puppet state in Manchuria.',aka:'Manchuria'}],
+['dzungar','Dzungar Khanate',null,'1757',{t:['qing'],q:'Q1923401',aka:'Zunghar, Oirat, Dzungaria, Xinjiang',note:'Destroyed by the Qing conquest of 1755–57.'}],
 ['japan','Japan',null,null,{n:[[null,'Tokugawa shogunate'],['1868-01-03','Empire of Japan'],['1947-05-03','Japan']],aka:'Empire of Japan, Tokugawa, Meiji',q:'Q17'}],
 ['ezo','Republic of Ezo','1869-01-27','1869-06-27',{f:['japan'],t:['japan'],lim:1,q:'Q714006',aka:'Hokkaido, Boshin War'}],
 ['ryukyu','Ryukyu Kingdom',null,'1879-04-04',{t:['japan'],q:'Q28025',aka:'Okinawa, Loochoo',note:'A tributary of both China and Satsuma; annexed by Japan as Okinawa Prefecture.'}],
@@ -409,19 +422,27 @@ DATA.ea=[
 // ---- data/se.js ----
 // se: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.se=[
-['thailand','Thailand',null,null,{n:[[null,'Siam'],['1939-06-24','Thailand']],aka:'Siam',q:'Q869'}],
+['thailand','Thailand',null,null,{n:[[null,'Ayutthaya Kingdom'],['1767-12-28','Thonburi Kingdom'],['1782-04-06','Siam'],['1939-06-24','Thailand']],aka:'Siam, Ayutthaya, Thonburi, Rattanakosin, Taksin',note:'Ayutthaya fell to Burma in April 1767; Taksin reunited the kingdom from Thonburi within the year (shown as continuous).',q:'Q869'}],
 ['phil1','First Philippine Republic','1899-01-23','1901-03-23',{f:['spain'],t:['usa'],lim:1,note:'Ended with the capture of Emilio Aguinaldo during the Philippine–American War.',q:'Q1361989'}],
 ['philippines','Philippines','1946-07-04',null,{f:['usa'],r:'phil1',q:'Q928'}],
-['konbaung','Kingdom of Burma',null,'1885-11-29',{t:['uk'],q:'Q1062422',aka:'Konbaung dynasty, Ava, Mandalay',note:'Annexed after the Third Anglo-Burmese War.'}],
+['arakan','Kingdom of Mrauk-U',null,'1785-01-02',{t:['konbaung'],q:'Q10791211',aka:'Arakan, Rakhine',note:'Conquered by Burma.'}],
+['hanthawaddy','Restored Hanthawaddy','1740-11-29','1757-05-06',{f:['konbaung'],t:['konbaung'],q:'Q3302610',aka:'Pegu, Mon kingdom',note:'Mon kingdom of Lower Burma that rose against the Toungoo kings and took Ava in 1752; conquered by Alaungpaya.'}],
+['konbaung','Kingdom of Burma',null,'1885-11-29',{t:['uk'],q:'Q1062422',n:[[null,'Toungoo Burma'],['1752-02-29','Kingdom of Burma']],aka:'Konbaung dynasty, Ava, Mandalay, Toungoo, Alaungpaya',note:'Annexed after the Third Anglo-Burmese War.'}],
 ['burma','Myanmar','1948-01-04',null,{f:['uk'],r:'konbaung',n:[['1948-01-04','Burma'],['1989-06-18','Myanmar']],aka:'Burma',q:'Q836'}],
 ['aceh','Aceh Sultanate',null,'1903',{t:['netherlands'],q:'Q1061057',aka:'Atjeh, Aceh War',note:'Conquered by the Dutch in the Aceh War (1873–1903).'}],
 ['indonesia','Indonesia','1945-08-17',null,{f:['netherlands'],note:'Declared 1945; the Netherlands recognized sovereignty in December 1949.',aka:'Dutch East Indies',q:'Q252'}],
 ['timor1','East Timor (1975)','1975-11-28','1976-07-17',{f:['portugal'],t:['indonesia'],lim:1,note:'Invaded by Indonesia nine days after declaring independence.'}],
 ['timor','Timor-Leste','2002-05-20',null,{f:['indonesia'],r:'timor1',aka:'East Timor',q:'Q574'}],
-['tayson','Tây Sơn Vietnam',null,'1802-07-20',{t:['nguyen'],q:'Q1034173',aka:'Tay Son dynasty'}],
-['nguyen','Đại Nam (Vietnam)','1802-06-01','1884-06-06',{t:['france'],q:'Q6500483',aka:'Nguyen dynasty, Dai Nam, Annam, Vietnam',note:'A French protectorate from the 1883–84 treaties; the dynasty reigned nominally until 1945.'}],
+['daiviet','Đại Việt (Lê dynasty)',null,'1789-01-30',{t:['tayson'],q:'Q10800791',aka:'Later Lê dynasty, Revival Le, Trịnh lords, Trinh lords, Tonkin, Dai Viet',note:'Lê emperors reigned while the Trịnh lords ruled the north; ended when the Tây Sơn routed the Qing army sent to restore the Lê.'}],
+['nguyenlords','Đàng Trong (Nguyễn lords)',null,'1777',{t:['tayson'],q:'Q2301908',aka:'Nguyen lords, Cochinchina, Dang Trong, Hue',note:'The southern Nguyễn lords, nominally loyal to the Lê, ruled the south as a separate state until the Tây Sơn destroyed them in 1777. A survivor, Nguyễn Ánh, founded the Nguyễn dynasty in 1802.'}],
+['tayson','Tây Sơn Vietnam','1778','1802-07-20',{f:['nguyenlords'],t:['nguyen'],q:'Q1034173',aka:'Tay Son dynasty',note:'The Tây Sơn brothers rebelled in 1771; Nguyễn Nhạc proclaimed himself emperor in 1778, and they took the north in 1786–89.'}],
+['nguyen','Đại Nam (Vietnam)','1802-06-01','1884-06-06',{t:['france'],r:'nguyenlords',q:'Q6500483',aka:'Nguyen dynasty, Dai Nam, Annam, Vietnam',note:'A French protectorate from the 1883–84 treaties; the dynasty reigned nominally until 1945.'}],
 ['nvietnam','Vietnam','1945-09-02',null,{f:['france'],r:'nguyen',n:[['1945-09-02','North Vietnam'],['1976-07-02','Vietnam']],aka:'Democratic Republic of Vietnam, DRV, North Vietnam, Socialist Republic of Vietnam',q:'Q881'}],
 ['svietnam','South Vietnam','1949-06-14','1976-07-02',{f:['france'],t:['nvietnam'],n:[['1949-06-14','State of Vietnam'],['1955-10-26','Republic of Vietnam']],aka:'Republic of Vietnam, RVN, Saigon'}],
+['lanxang','Lan Xang',null,'1707',{q:'Q853477',aka:'Lane Xang, Laos',note:'Split into the kingdoms of Luang Prabang and Vientiane; Champasak broke away from Vientiane in 1713.'}],
+['luangprabang','Kingdom of Luang Prabang','1707','1779',{f:['lanxang'],t:['thailand'],q:'Q338248',aka:'Luang Phrabang, Laos',note:'A vassal of Siam from 1779; part of French Laos from 1893.'}],
+['vientiane','Kingdom of Vientiane','1707','1779',{f:['lanxang'],t:['thailand'],r:'lanxang',q:'Q1141632',aka:'Laos',note:'A vassal of Siam from 1779; destroyed after Anouvong’s revolt in 1828.'}],
+['champasak','Kingdom of Champasak','1713','1778',{f:['vientiane'],t:['thailand'],q:'Q1062415',aka:'Bassac, Laos',note:'A vassal of Siam from 1778.'}],
 ['cambodia1','Kingdom of Cambodia',null,'1863-08-11',{t:['france'],q:'Q4919413',note:'A vassal of Siam and Vietnam; a French protectorate from 1863.'}],
 ['cambodia','Cambodia','1953-11-09',null,{f:['france'],r:'cambodia1',aka:'Kampuchea, Khmer Republic',q:'Q424'}],
 ['laos','Laos','1953-10-22',null,{f:['france'],q:'Q819'}],
@@ -429,8 +450,8 @@ DATA.se=[
 ['singapore','Singapore','1965-08-09',null,{f:['malaysia'],q:'Q334'}],
 ['brunei1','Sultanate of Brunei',null,'1888-09-17',{t:['uk'],q:'Q887803',note:'A British protectorate from 1888.'}],
 ['brunei','Brunei','1984-01-01',null,{f:['uk'],r:'brunei1',q:'Q921'}],
-['hawaii','Hawaii',null,'1898-08-12',{t:['usa'],q:'Q156418',n:[[null,'Kingdom of Hawaii'],['1893-01-17','Provisional Government of Hawaii'],['1894-07-04','Republic of Hawaii']],aka:'Hawaiian Kingdom, Republic of Hawaii',note:'The monarchy was overthrown in 1893; the republic was annexed by the United States.'}],
-['tahiti','Kingdom of Tahiti',null,'1842-09-09',{t:['france'],q:'Q3028514',note:'A French protectorate from 1842; annexed in 1880.'}],
+['hawaii','Hawaii','1795-05','1898-08-12',{t:['usa'],q:'Q156418',n:[['1795-05','Kingdom of Hawaii'],['1893-01-17','Provisional Government of Hawaii'],['1894-07-04','Republic of Hawaii']],aka:'Hawaiian Kingdom, Republic of Hawaii',note:'Kamehameha I won control of most of the islands at Nuʻuanu in 1795 (Kauaʻi submitted in 1810). The monarchy was overthrown in 1893; the republic was annexed by the United States.'}],
+['tahiti','Kingdom of Tahiti','1788','1842-09-09',{t:['france'],q:'Q3028514',aka:'Pomare',note:'Founded by Pōmare I around 1788. A French protectorate from 1842; annexed in 1880.'}],
 ['australia','Australia','1901-01-01',null,{f:['uk'],q:'Q408'}],
 ['newzealand','New Zealand','1907-09-26',null,{f:['uk'],note:'Became a dominion in 1907.',q:'Q664'}],
 ['samoa','Samoa','1962-01-01',null,{f:['newzealand'],aka:'Western Samoa',q:'Q683'}],
@@ -453,7 +474,7 @@ DATA.se=[
 // ---- data/am.js ----
 // am: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.am=[
-['usa','United States',null,null,{aka:'USA, America, US',q:'Q30'}],
+['usa','United States','1776-07-04',null,{f:['uk'],aka:'USA, America, US, Thirteen Colonies, American Revolution',note:'Declared independence in 1776; Britain recognized it in the Treaty of Paris (1783).',q:'Q30'}],
 ['csa','Confederate States of America','1861-02-08','1865-05',{f:['usa'],t:['usa'],lim:1,q:'Q81931',aka:'Confederacy, CSA, American Civil War'}],
 ['canada','Canada','1867-07-01',null,{f:['uk'],note:'A self-governing dominion from Confederation; fully independent in law with the Statute of Westminster (1931).',q:'Q16'}],
 ['newfoundland','Newfoundland','1907-09-26','1949-03-31',{f:['uk'],t:['canada'],note:'Dominion; self-government suspended in 1934.'}],
@@ -503,6 +524,21 @@ DATA.am=[
 // ---- data/events.js ----
 // Named events: id, n name, aka, a start, b end (optional), ids involved, d description
 const EVENTS=[
+{id:'great-northern-war',n:'Great Northern War',aka:'Poltava, Treaty of Nystad, Peter the Great',a:'1700-02',b:'1721-11-02',ids:['russia','sweden','plc','denmark'],d:'Russia, Denmark and Saxony-Poland fought Sweden; at Nystad Sweden ceded its Baltic provinces to Russia, and Peter the Great took the title of emperor.'},
+{id:'kingdom-of-prussia',n:'Kingdom of Prussia proclaimed',a:'1701-01-18',ids:['prussia'],d:'Elector Frederick III of Brandenburg crowned himself King Frederick I in Prussia at Königsberg.'},
+{id:'spanish-succession',n:'War of the Spanish Succession',aka:'Treaty of Utrecht, Peace of Utrecht, Treaty of Rastatt',a:'1701-07-09',b:'1714-09-07',ids:['spain','france','ah','italy','uk','batavian'],d:'Europe fought over who would inherit Spain. Philip of Bourbon kept the Spanish throne, but Spain’s Italian lands and the Southern Netherlands went to Austria, and the Duke of Savoy gained Sicily and a crown.'},
+{id:'acts-of-union-1707',n:'Union of England and Scotland',aka:'Acts of Union 1707, Great Britain',a:'1707-05-01',ids:['uk','scotland'],d:'The Acts of Union joined the Kingdom of England and the Kingdom of Scotland as the Kingdom of Great Britain.'},
+{id:'lan-xang-split',n:'Partition of Lan Xang',a:'1707',b:'1713',ids:['lanxang','luangprabang','vientiane','champasak'],d:'A succession dispute split the Lao kingdom of Lan Xang into Luang Prabang and Vientiane; Champasak broke away in 1713.'},
+{id:'fall-of-safavids',n:'Fall of the Safavids and Nader Shah',aka:'Battle of Gulnabad, Siege of Isfahan, Afsharid',a:'1722-03-08',b:'1747-10',ids:['iran','hotak','afghanistan'],d:'Afghan rebels from Kandahar took Isfahan in 1722. Nader Shah drove them out, crowned himself shah in 1736 and took Kandahar; after his murder Ahmad Shah Durrani founded the Durrani Empire.'},
+{id:'mughal-successor-states',n:'Breakup of the Mughal Empire',aka:'Nizam, Nawabs of Bengal, Battle of Plassey',a:'1717',b:'1757-06-23',ids:['mughal','bengal','nizam','maratha','uk'],d:'After Aurangzeb, Mughal governors in Bengal and the Deccan ruled in their own right and the Marathas expanded north; at Plassey the East India Company took control of Bengal.'},
+{id:'konbaung-ayutthaya',n:'Rise of Konbaung Burma and the fall of Ayutthaya',aka:'Alaungpaya, Burmese–Siamese War, Sack of Ayutthaya, Taksin',a:'1752-02-29',b:'1767-12-28',ids:['konbaung','hanthawaddy','thailand'],d:'Alaungpaya reunited Burma and destroyed the Mon kingdom of Hanthawaddy; his son sacked Ayutthaya in 1767, and Taksin rebuilt the Siamese kingdom from Thonburi.'},
+{id:'dzungar-conquest',n:'Qing conquest of the Dzungars',aka:'Dzungar genocide, Xinjiang, Qianlong',a:'1755',b:'1757',ids:['qing','dzungar'],d:'The Qianlong Emperor’s armies destroyed the Dzungar Khanate and annexed its lands, later named Xinjiang.'},
+{id:'seven-years-war',n:'Seven Years’ War',aka:'French and Indian War, Treaty of Paris 1763',a:'1756-05-17',b:'1763-02-15',ids:['uk','france','prussia','ah','russia','spain','sweden'],d:'Britain and Prussia fought France, Austria and Russia in Europe, America and India; Britain won Canada and the upper hand in India, and Prussia kept Silesia.'},
+{id:'partitions-of-poland',n:'Partitions of Poland',a:'1772-08-05',b:'1795-10-24',ids:['plc','russia','prussia','ah'],d:'Russia, Prussia and Austria took Polish–Lithuanian land in 1772 and 1793 and divided the rest in 1795.'},
+{id:'crimea-1774-1783',n:'Independence and annexation of the Crimean Khanate',aka:'Treaty of Küçük Kaynarca, Kucuk Kaynarca',a:'1774-07-21',b:'1783-04-19',ids:['ottoman','crimea','russia'],d:'After the Russo-Turkish War the Ottomans gave up their overlordship of the Crimean Khanate; nine years later Catherine the Great annexed it.'},
+{id:'american-independence',n:'American independence',aka:'American Revolution, Declaration of Independence, Treaty of Paris 1783',a:'1776-07-04',b:'1783-09-03',ids:['uk','usa'],d:'Thirteen British colonies declared independence as the United States; Britain recognized it in the Treaty of Paris.'},
+{id:'tay-son-rebellion',n:'Tây Sơn rebellion',aka:'Tay Son, Battle of Dong Da, Ngoc Hoi',a:'1777',b:'1789-01-30',ids:['nguyenlords','tayson','daiviet'],d:'The Tây Sơn brothers destroyed the southern Nguyễn lords, then the Trịnh, and finally routed a Qing army sent to restore the Lê dynasty.'},
+{id:'french-revolution',n:'French Revolution and its sister republics',aka:'First French Republic, Batavian Republic, Helvetic Republic, Treaty of Campo Formio',a:'1792-09-21',b:'1798-04-12',ids:['france','batavian','cisalpine','liguria','venice','modena0','switzerland'],d:'France became a republic and its armies set up client republics in the Netherlands, northern Italy and Switzerland; Venice was ended and handed to Austria.'},
 {id:'acts-of-union-1801',n:'Union of Great Britain and Ireland',aka:'Acts of Union 1800, United Kingdom',a:'1801-01-01',ids:['uk','irelandk'],d:'The Acts of Union merged the Kingdom of Great Britain and the Kingdom of Ireland into the United Kingdom of Great Britain and Ireland.'},
 {id:'russia-georgia',n:'Russian annexation of Georgia',a:'1801-09-12',b:'1810-02-20',ids:['russia','kartli','imereti'],d:'Russia annexed the eastern Georgian kingdom of Kartli-Kakheti and later deposed the king of Imereti.'},
 {id:'haitian-independence',n:'Haitian independence',aka:'Haitian Revolution, Saint-Domingue',a:'1804-01-01',ids:['france','haiti'],d:'After the only successful slave revolt to found a state, Saint-Domingue declared independence from France as Haiti.'},
@@ -587,7 +623,7 @@ const EVENTS=[
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: 1800,
+  startYear: 1700,
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -620,6 +656,9 @@ const DISPLAY = {
 
   // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
   bands: [
+    { from: '1701-07-09', to: '1714-09-07', label: 'War of the Spanish Succession' },
+    { from: '1756-05-17', to: '1763-02-15', label: 'Seven Years’ War' },
+    { from: '1792-04-20', to: '1802-03-25', label: 'French Revolutionary Wars' },
     { from: '1803-05-18', to: '1815-11-20', label: 'Napoleonic Wars' },
     { from: '1914-07-28', to: '1918-11-11', label: 'World War I' },
     { from: '1939-09-01', to: '1945-09-02', label: 'World War II' },
@@ -652,13 +691,14 @@ const DISPLAY = {
     // and Prussia (with what came from it) right below it.
     // (Listed in this order on purpose: each move applies to the rows as the earlier ones left them.)
     italy: { before: 'hre' },
-    twosicilies: { before: 'hre' },
+    twosicilies: { under: false, before: 'hre' }, // under: false since Naples (1734) came from Austria
     papal: { before: 'hre' },
     liechtenstein: { under: false, before: 'hre' },
     prussia: { after: 'hre' },
-    // Restored duchies of Parma and Modena came "from France"; as their own rows they sit right above Italy.
+    // Parma and Modena (before 1796 and restored in 1814) and Venice sit right above Italy.
     parma: { under: false, before: 'italy' },
-    modena: { under: false, before: 'italy' },
+    modena0: { under: false, before: 'italy' },
+    venice: { under: false, before: 'italy' },
     // France's rows: Luxembourg and Monaco (both from 1814), then Napoleon's absorptions, earliest on top
     // so the curves don't cross: Liguria 1805, Etruria/Tuscany 1807, Ragusa 1808, Holland/Netherlands 1810.
     luxembourg: { order: -6 },
@@ -696,6 +736,14 @@ const DISPLAY = {
     nejd2: { newRow: true },      // second Emirate of Nejd (1824) off the Emirate of Diriyah
     skorea: { newRow: true },     // South Korea off Joseon/the Korean Empire
     domrep: { newRow: true },     // the restored Dominican Republic (1865) off the first (1844–61)
+    // From the 1700 extension (measured with ?debug; score 45.6 -> 40.4):
+    // the Mughal row below its successor states, so the curves of Mysore, the Marathas, Kandy and the Sikhs
+    // into the British lane don't cross it;
+    mughal: { order: 5 },
+    // the Crimean Khanate under Russia (absorbed 1783), not among the Ottoman rows, where it crossed Montenegro.
+    crimea: { under: 'russia' },
+    // Vientiane off Lan Xang's row, so Lan Xang keeps a visible label and Champasak's 1778 curve into Siam doesn't cross it.
+    vientiane: { newRow: true },
     // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
     peru: { after: 'bolivia' },
     perubol: { under: 'bolivia' },

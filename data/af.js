@@ -10,7 +10,7 @@ DATA.af=[
 ['zulu','Zulu Kingdom','1816','1879-09-01',{t:['uk'],q:'Q729768',aka:'Zululand, Shaka',note:'Broken up after the Anglo-Zulu War; annexed by Britain in 1887.'}],
 ['southafrica','South Africa','1910-05-31',null,{f:['uk'],n:[['1910-05-31','Union of South Africa'],['1961-05-31','South Africa']],q:'Q258'}],
 ['namibia','Namibia','1990-03-21',null,{f:['southafrica'],aka:'South West Africa',q:'Q1030'}],
-['ashanti','Ashanti Empire',null,'1896-01-20',{t:['uk'],q:'Q722071',aka:'Asante',note:'A British protectorate from 1896; annexed in 1902.'}],
+['ashanti','Ashanti Empire','1701','1896-01-20',{t:['uk'],q:'Q722071',aka:'Asante, Osei Tutu',note:'Founded by Osei Tutu after the defeat of Denkyira in 1701. A British protectorate from 1896; annexed in 1902.'}],
 ['ghana','Ghana','1957-03-06',null,{f:['uk'],aka:'Gold Coast',q:'Q117'}],
 ['guinea','Guinea','1958-10-02',null,{f:['france'],q:'Q1006'}],
 ['cameroon','Cameroon','1960-01-01',null,{f:['france'],q:'Q1009'}],

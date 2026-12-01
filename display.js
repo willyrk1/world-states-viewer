@@ -3,7 +3,7 @@
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: 1800,
+  startYear: 1700,
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -36,6 +36,9 @@ const DISPLAY = {
 
   // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
   bands: [
+    { from: '1701-07-09', to: '1714-09-07', label: 'War of the Spanish Succession' },
+    { from: '1756-05-17', to: '1763-02-15', label: 'Seven Years’ War' },
+    { from: '1792-04-20', to: '1802-03-25', label: 'French Revolutionary Wars' },
     { from: '1803-05-18', to: '1815-11-20', label: 'Napoleonic Wars' },
     { from: '1914-07-28', to: '1918-11-11', label: 'World War I' },
     { from: '1939-09-01', to: '1945-09-02', label: 'World War II' },
@@ -68,13 +71,14 @@ const DISPLAY = {
     // and Prussia (with what came from it) right below it.
     // (Listed in this order on purpose: each move applies to the rows as the earlier ones left them.)
     italy: { before: 'hre' },
-    twosicilies: { before: 'hre' },
+    twosicilies: { under: false, before: 'hre' }, // under: false since Naples (1734) came from Austria
     papal: { before: 'hre' },
     liechtenstein: { under: false, before: 'hre' },
     prussia: { after: 'hre' },
-    // Restored duchies of Parma and Modena came "from France"; as their own rows they sit right above Italy.
+    // Parma and Modena (before 1796 and restored in 1814) and Venice sit right above Italy.
     parma: { under: false, before: 'italy' },
-    modena: { under: false, before: 'italy' },
+    modena0: { under: false, before: 'italy' },
+    venice: { under: false, before: 'italy' },
     // France's rows: Luxembourg and Monaco (both from 1814), then Napoleon's absorptions, earliest on top
     // so the curves don't cross: Liguria 1805, Etruria/Tuscany 1807, Ragusa 1808, Holland/Netherlands 1810.
     luxembourg: { order: -6 },
@@ -112,6 +116,14 @@ const DISPLAY = {
     nejd2: { newRow: true },      // second Emirate of Nejd (1824) off the Emirate of Diriyah
     skorea: { newRow: true },     // South Korea off Joseon/the Korean Empire
     domrep: { newRow: true },     // the restored Dominican Republic (1865) off the first (1844–61)
+    // From the 1700 extension (measured with ?debug; score 45.6 -> 40.4):
+    // the Mughal row below its successor states, so the curves of Mysore, the Marathas, Kandy and the Sikhs
+    // into the British lane don't cross it;
+    mughal: { order: 5 },
+    // the Crimean Khanate under Russia (absorbed 1783), not among the Ottoman rows, where it crossed Montenegro.
+    crimea: { under: 'russia' },
+    // Vientiane off Lan Xang's row, so Lan Xang keeps a visible label and Champasak's 1778 curve into Siam doesn't cross it.
+    vientiane: { newRow: true },
     // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
     peru: { after: 'bolivia' },
     perubol: { under: 'bolivia' },

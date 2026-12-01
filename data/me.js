@@ -2,8 +2,8 @@
 DATA.me=[
 ['ottoman','Ottoman Empire',null,'1922-11-01',{aka:'Turkey, Sublime Porte',q:'Q12560'}],
 ['turkey','Türkiye','1923-10-29',null,{f:['ottoman'],r:'ottoman',n:[['1923-10-29','Turkey'],['2022-06-01','Türkiye']],aka:'Turkey, Republic of Turkey',q:'Q43'}],
-['iran','Iran',null,null,{n:[[null,'Persia'],['1935-03-21','Iran']],aka:'Persia, Qajar, Pahlavi',q:'Q794'}],
-['diriyah','Emirate of Diriyah',null,'1818-09-09',{t:['ottoman'],q:'Q146871',aka:'First Saudi State, Wahhabi',note:'Destroyed by an Ottoman-Egyptian army.'}],
+['iran','Iran',null,null,{n:[[null,'Persia (Safavid)'],['1736-03-08','Persia (Afsharid)'],['1751','Persia (Zand)'],['1789','Persia'],['1935-03-21','Iran']],aka:'Persia, Safavid, Afsharid, Nader Shah, Zand, Qajar, Pahlavi',note:'Afghan invaders held Isfahan 1722–29 while the Safavids held out elsewhere (shown as continuous). The Qajars took power in 1789.',q:'Q794'}],
+['diriyah','Emirate of Diriyah','1727','1818-09-09',{t:['ottoman'],q:'Q146871',aka:'First Saudi State, Wahhabi',note:'Founded in 1727; allied with the Wahhabi movement from 1744. Destroyed by an Ottoman-Egyptian army.'}],
 ['nejd2','Emirate of Nejd','1824','1891-01-24',{f:['ottoman'],t:['shammar'],r:'diriyah',q:'Q146862',aka:'Second Saudi State',note:'Overthrown by the Rashidis of Jabal Shammar.'}],
 ['shammar','Emirate of Jabal Shammar','1836','1921-11-02',{t:['saudi'],q:'Q5362837',aka:'Rashidi emirate, Hail'}],
 ['saudi','Saudi Arabia','1902-01-15',null,{f:['shammar'],r:'diriyah',n:[['1902-01-15','Emirate of Nejd'],['1921-08','Sultanate of Nejd'],['1926-01-08','Kingdom of Hejaz and Nejd'],['1932-09-23','Saudi Arabia']],aka:'Nejd, Ibn Saud',q:'Q851'}],
@@ -29,6 +29,7 @@ DATA.me=[
 ['tunis','Beylik of Tunis',null,'1881-05-12',{t:['france'],q:'Q4899891',aka:'Tunis, Barbary States',note:'Nominally Ottoman, in practice independent until the French protectorate.'}],
 ['tunisia','Tunisia','1956-03-20',null,{f:['france'],r:'tunis',q:'Q948'}],
 ['algiers','Regency of Algiers',null,'1830-07-05',{t:['france'],q:'Q3045696',aka:'Algiers, Barbary States',note:'Nominally Ottoman, in practice independent until the French conquest.'}],
+['tripoli','Tripolitania (Karamanli)','1711','1835-05-26',{f:['ottoman'],t:['ottoman'],aka:'Tripoli, Barbary States, Karamanli dynasty, Libya',note:'Nominally Ottoman, in practice independent under the Karamanli dynasty until the Ottomans restored direct rule.'}],
 ['algeria','Algeria','1962-07-05',null,{f:['france'],r:'algiers',q:'Q262'}],
 ['libya','Libya','1951-12-24',null,{f:['italy'],note:'Italian colony, then under British and French administration 1943–51.',q:'Q1016'}],
 ['mahdist','Mahdist State','1885-01-26','1898-09-02',{t:['uk'],lim:1,q:'Q3125368',aka:'Mahdiyya, Mahdist Sudan',note:'Founded when the Mahdi’s forces took Khartoum; destroyed at Omdurman.'}],

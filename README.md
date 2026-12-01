@@ -1,6 +1,6 @@
 # World States Timeline
 
-An interactive timeline of every sovereign state since 1800, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce or the Unification of Italy.
+An interactive timeline of every sovereign state since 1700, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce or the Unification of Italy.
 
 Live version (v8.5, from 1800): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.
 
@@ -50,7 +50,7 @@ Sovereign states and a few de facto ones. Protectorates, colonies, vassals and m
 
 ## Display controls (display.js)
 
-Global knobs: `startYear`, row/header/axis sizes, `headerGap` (space below each region header), `farRows` (when a link becomes a "from X" tag), `parentBoxMin`, `lanes` (lanes or boxes for outside parents), `incomingBoxMin` / `incomingBoxYears`, `boxGap`, shaded `bands` (Napoleonic Wars, the World Wars), region `colors`.
+Global knobs: `startYear`, row/header/axis sizes, `headerGap` (space below each region header), `farRows` (when a link becomes a "from X" tag), `parentBoxMin`, `lanes` (lanes or boxes for outside parents), `incomingBoxMin` / `incomingBoxYears`, `boxGap`, shaded `bands` (the War of the Spanish Succession, the Seven Years’ War, the French Revolutionary and Napoleonic Wars, the World Wars), region `colors`.
 
 Per-state overrides go in `DISPLAY.states`, keyed by state id:
 
