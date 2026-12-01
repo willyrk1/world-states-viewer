@@ -1,12 +1,13 @@
 ---
 name: publish-release
-description: Publish the World States Timeline as a new version. Use when the user says publish, push or release the timeline. Builds index.html, snapshots it in versions/, updates the changelog and README, commits, then publishes. Only on the user's word; changes stay local until then.
+description: Publish the World States Timeline as a new version. Use when the user says publish, push or release the timeline. Builds index.html, snapshots it in versions/, updates the changelog and README, commits, then pushes main to GitHub, which GitHub Pages serves. Only on the user's word; changes stay as local commits until then.
 ---
 
 # Publishing a release
 
-Publish only when the user says so ("Publish", "push it"); otherwise changes stay as local commits. The user
-has said no extra confirmation is needed for the public page.
+Publish only when the user says so ("Publish", "push it"). GitHub Pages serves `main` as it is, so **any push to
+`main` is a publish**: commit locally as you work and push only here. The user has said no extra confirmation is
+needed.
 
 ## 1. Pick the version
 
@@ -22,27 +23,22 @@ has said no extra confirmation is needed for the public page.
 3. Add one line to the end of `versions/CHANGELOG.md`, in the same form as the others:
    `vX.Y (published YYYY-MM-DD) — <what changed, in plain words, for a reader of the chart>`.
    If several commits are in the release, sum them up in one sentence or a few short clauses.
-4. In `README.md`, bump the version on the "Live version" line and in "snapshots v1–vX.Y".
+4. In `README.md`, bump the version on the "Live version" line ("Live version (vX.Y, from 1800)") and in "snapshots v1–vX.Y".
 5. Commit: `Snapshot vX.Y`, plus the attribution lines.
 
 ## 3. Publish
 
-The page is a claude.ai artifact:
+The site is GitHub Pages, deployed from `main`, root folder, of https://github.com/willyrk1/world-states-viewer
+(remote `origin`). `.nojekyll` makes Pages serve the files as they are.
 
-- slug `9925247c-f3b7-4861-89f9-3d2745185ad0`
-- URL https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh
-- title "World States Timeline"
-
-1. Call `get_artifact` to get the live version id and the read mode (it is "public").
-2. Call `publish_files` with:
-   - `slug`
-   - `base_version` = that version id
-   - `shared_live: "public"` and `artifact_title: "World States Timeline"`. Without these two the call fails
-     with HTTP 422.
-   - `files`: `index.html` (as `index.html`) and the new `versions/vX.Y.html` (as `versions/vX.Y.html`).
-   - `label: "vX.Y"`
-3. If the call fails with a version conflict, call `get_artifact` again and retry with the new version id.
+1. Run `git push origin main`. If the push is rejected because the remote has commits this repo lacks, stop and
+   tell the user; never force-push.
+2. Pages takes a minute or two to deploy. Then open https://willyrk1.github.io/world-states-viewer/ in the
+   built-in browser and check that the page loads and that the newest change shows. Add `?v=<commit>` to the
+   URL to get past the cache.
+3. The old claude.ai artifact (slug `9925247c-f3b7-4861-89f9-3d2745185ad0`) is frozen at v8.4. Don't publish to
+   it unless the user asks.
 
 ## 4. Report
 
-Tell the user the version, the one-line changelog entry and the link. Mention any build warnings.
+Tell the user the version, the changelog entry and the link https://willyrk1.github.io/world-states-viewer/. Mention any build warnings.
