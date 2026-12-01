@@ -463,6 +463,9 @@ function draw() {
     const short = Math.abs(yb - ya) <= v.rh * 1.5;
     let dx = short ? 16 : Math.min(26, Math.abs(yb - ya) * 0.3 + 6);
     if (c.near) dx = Math.min(dx, Math.max(2, Math.abs(X(c.near.t) - x) / 2 - 2));
+    // a split leaves its source's line dx before the date: never start it before the source began, or a very short
+    // source (the two-month Mali Federation, Senegal) leaves the curve starting in empty space
+    if (c.kind === 'split' && !gv && !c.lane) dx = Math.min(dx, Math.max(3, x - X(A.a)));
     if (c.kind === 'merge' && !gv) c.ex = x + dx; // where it lands, so the target's label can start after it
     if (short !== (pass === 1)) continue;
     const k1 = short ? 1 / 3 : 1 / 2, k2 = short ? 2 / 3 : 1 / 2;
