@@ -385,6 +385,12 @@ if (DEBUG) {
   };
 }
 const tagNames = (ids, t) => [...new Set(ids.map(i => nameAt(ENT[i], t)))].join(', ');
+// Splits drawn as curves, by the new state: if the source is too short at this zoom to carry a label of its own
+// (the Mali Federation, two months in 1960), the new state's label says "from X" too.
+const NEARFROM = {}; for (const c of CON) if (c.kind === 'split' && !c.long && !c.lane && !c.via) (NEARFROM[c.to] ??= []).push(c.from);
+const unlabelled = id => X(end(ENT[id])) - X(ENT[id].a) < 30; // the whole state, not one of its names: a renamed stretch of a long row is still a visible line
+// debug: which states get such a "from X" note at the current zoom
+if (DEBUG) TIMELINE_DEBUG.fromNotes = () => Object.entries(NEARFROM).flatMap(([to, fs]) => fs.filter(p => unlabelled(p)).map(p => `${ENT[to].name} (${ENT[to].s}) from ${nameAt(ENT[p], ENT[to].a)}`));
 
 // ---------- events ----------
 const EV = EVENTS.map(e => ({ ...e, ids: e.ids.filter(i => ENT[i]), ta: D(e.a), tb: D(e.b || e.a), kind: 'event' }));
@@ -515,8 +521,9 @@ function draw() {
         ctx.lineWidth = 3; ctx.strokeStyle = pal.bg; ctx.strokeText(s, lx, by); ctx.fillText(s, lx, by);
         let used = lx + ctx.measureText(s).width;
         ctx.font = `400 ${fs}px ${FONT}`; ctx.fillStyle = pal.muted;
-        if (g === x.seg[0] && x.farFrom.length && s === g.n) {
-          const tg = 'from ' + tagNames(x.farFrom, x.a), w = ctx.measureText(tg).width;
+        const fromIds = g === x.seg[0] ? [...x.farFrom, ...(NEARFROM[x.id] || []).filter(p => unlabelled(p))] : [];
+        if (fromIds.length && s === g.n) {
+          const tg = 'from ' + tagNames(fromIds, x.a), w = ctx.measureText(tg).width;
           if (used + 8 + w <= rx) { ctx.strokeText(tg, used + 8, by); ctx.fillText(tg, used + 8, by); used += 8 + w; }
         }
         if (g === x.seg[x.seg.length - 1] && x.farTo.length && x.b != null) {
