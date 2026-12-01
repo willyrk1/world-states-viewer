@@ -592,6 +592,7 @@ const DISPLAY = {
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
   headerHeight: 28,    // region header rows
+  headerGap: 6,        // space between a region header and its first row
   rowHeight: 17,       // initial row height (the Rows +/- buttons change it, 5..44)
 
   // ---- Connectors ----
@@ -695,8 +696,11 @@ const DISPLAY = {
     nejd2: { newRow: true },      // second Emirate of Nejd (1824) off the Emirate of Diriyah
     skorea: { newRow: true },     // South Korea off Joseon/the Korean Empire
     domrep: { newRow: true },     // the restored Dominican Republic (1865) off the first (1844–61)
-    // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
-    peru: { before: 'bolivia' },
+    // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
+    peru: { after: 'bolivia' },
+    perubol: { under: 'bolivia' },
+    // Gran Colombia (with Colombia, Panama, Venezuela, Ecuador) below Mexico's group under "Spain".
+    grancol: { after: 'mexico' },
   },
 };
 </script>
@@ -717,7 +721,7 @@ if (QS.has('try')) {
 const T0 = CFG.startYear;
 const now = new Date();
 const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
-const AX = CFG.axisHeight, HH = CFG.headerHeight;
+const AX = CFG.axisHeight, HH = CFG.headerHeight, HB = HH + (CFG.headerGap || 0); // HB: header band plus the gap below it
 
 // ---------- helpers ----------
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -827,7 +831,7 @@ const CON = [];
 
 // ---------- layout: row order ----------
 // ORDER is the list of rows top to bottom: k:'h' region header, k:'r' chain row, k:'l' lane for an outside
-// parent (DISPLAY.lanes), k:'p' outgoing parent box (takes no row). hb = headers above, rb = rows above; a row's top is hb*HH + rb*rowHeight.
+// parent (DISPLAY.lanes), k:'p' outgoing parent box (takes no row). hb = headers above, rb = rows above; a row's top is hb*HB + rb*rowHeight.
 const crossFrom = e => e.f.filter(p => ENT[p].reg !== e.reg), crossTo = e => e.t.filter(p => ENT[p].reg !== e.reg);
 // the outside parent a root chain groups under (first cross-region link of any of its states)
 const groupKey = c => { for (const e of c.ents) { const g = crossFrom(e)[0] || crossTo(e)[0]; if (g) return g; } return null; };
@@ -1106,8 +1110,8 @@ const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = doc
 let W = 800, H = 600, dpr = 1;
 // x0 = year at the left edge, ppy = pixels per year, sy = vertical scroll, rh = row height
 const v = { x0: T0 - 2, ppy: 6, sy: 0, rh: CFG.rowHeight };
-const top = it => it.hb * HH + it.rb * v.rh;
-const total = () => nH * HH + nR * v.rh;
+const top = it => it.hb * HB + it.rb * v.rh;
+const total = () => nH * HB + nR * v.rh;
 const X = t => (t - v.x0) * v.ppy, T = px => px / v.ppy + v.x0;
 const minP = () => W / (NOW + 2 - (T0 - 3)), maxP = () => W / 0.25;
 function clamp() {
@@ -1127,8 +1131,8 @@ function boxGeo(it) {
   ctx.font = font;
   const nm = nameAt(P, it.k === 'q' ? it.b : (it.a + it.b) / 2) + ' ↑', bw = ctx.measureText(nm).width + 16, bh = Math.max(10, Math.min(v.rh + 4, 24));
   let cy, bx, ax;
-  if (it.k === 'q') { cy = AX - v.sy + it.hb * HH + (it.rmin + it.rmax + 1) / 2 * v.rh; bx = X(it.b) + CFG.boxGap; ax = bx; }
-  else { cy = AX - v.sy + it.hb * HH + (it.r0 + it.r1) / 2 * v.rh; bx = X(it.a) - CFG.boxGap - bw; if (bx < 4) bx = 4; ax = bx + bw; }
+  if (it.k === 'q') { cy = AX - v.sy + it.hb * HB + (it.rmin + it.rmax + 1) / 2 * v.rh; bx = X(it.b) + CFG.boxGap; ax = bx; }
+  else { cy = AX - v.sy + it.hb * HB + (it.r0 + it.r1) / 2 * v.rh; bx = X(it.a) - CFG.boxGap - bw; if (bx < 4) bx = 4; ax = bx + bw; }
   it.bx = bx; it.bw = bw; it.cy = cy; it.bh = bh;
   return { nm, bw, bh, cy, bx, ax, font };
 }
@@ -1318,7 +1322,7 @@ function resize() { const r = stage.getBoundingClientRect(); W = r.width; H = r.
 new ResizeObserver(resize).observe(stage);
 
 // ---------- hit testing ----------
-function rowAt(py) { const c = py - AX + v.sy; for (const it of ORDER) { if (it.k === 'p') continue; const t = top(it), h = it.k === 'h' ? HH : v.rh; if (c >= t && c < t + h) return it; } return null; }
+function rowAt(py) { const c = py - AX + v.sy; for (const it of ORDER) { if (it.k === 'p') continue; const t = top(it), h = it.k === 'h' ? HB : v.rh; if (c >= t && c < t + h) return it; } return null; }
 function entAt(px, py) {
   if (py < AX) return null;
   for (const b of BOXES) if (b.bx != null && px >= b.bx && px <= b.bx + b.bw && Math.abs(py - b.cy) <= b.bh / 2) return ENT[b.of];
@@ -1344,8 +1348,8 @@ function animTo(to) {
 function viewFor(ta, tb, chains, minSpan) {
   const span = Math.max((tb - ta) * 1.5, minSpan), ppy = Math.min(maxP(), Math.max(minP(), W / span)), x0 = (ta + tb) / 2 - W / ppy / 2;
   const its = chains.map(c => c.it), vh = H - AX - 40;
-  const ext = r => { const tops = its.map(it => it.hb * HH + it.rb * r); return [Math.min(...tops), Math.max(...tops) + r]; };
-  const hbs = its.map(i => i.hb), rbs = its.map(i => i.rb), fit = (vh - (Math.max(...hbs) - Math.min(...hbs)) * HH) / (Math.max(...rbs) - Math.min(...rbs) + 1);
+  const ext = r => { const tops = its.map(it => it.hb * HB + it.rb * r); return [Math.min(...tops), Math.max(...tops) + r]; };
+  const hbs = its.map(i => i.hb), rbs = its.map(i => i.rb), fit = (vh - (Math.max(...hbs) - Math.min(...hbs)) * HB) / (Math.max(...rbs) - Math.min(...rbs) + 1);
   const rh = Math.max(5, Math.min(44, Math.max(v.rh, 15), fit)); const [a, b] = ext(rh);
   return { ppy, x0, rh, sy: (a + b) / 2 - (H - AX) / 2 };
 }
@@ -1437,8 +1441,8 @@ q.addEventListener('blur', () => setTimeout(() => res.innerHTML = '', 150));
 // ---------- interaction ----------
 function zoomX(f, px) { const t = T(px); v.ppy *= f; clamp(); v.x0 = t - px / v.ppy; clamp(); req(); }
 function zoomY(f, py) {
-  const c = py - AX + v.sy, it = rowAt(py) || ORDER[ORDER.length - 1], t0 = top(it), frac = (c - t0) / (it.k === 'h' ? HH : v.rh);
-  v.rh *= f; clamp(); v.sy = top(it) + frac * (it.k === 'h' ? HH : v.rh) - (py - AX); clamp(); req();
+  const c = py - AX + v.sy, it = rowAt(py) || ORDER[ORDER.length - 1], t0 = top(it), frac = (c - t0) / (it.k === 'h' ? HB : v.rh);
+  v.rh *= f; clamp(); v.sy = top(it) + frac * (it.k === 'h' ? HB : v.rh) - (py - AX); clamp(); req();
 }
 stage.addEventListener('wheel', e => {
   e.preventDefault(); anim = null;
@@ -1466,8 +1470,8 @@ cv.addEventListener('pointermove', e => {
     if (pinch.dx > 40) { v.ppy = pinch.v.ppy * Math.abs(a.x - b.x) / pinch.dx; clamp(); }
     v.x0 = t - cx / v.ppy;
     if (pinch.dy > 40) {
-      const py0 = pinch.cy - r.top, it = rowAt(py0) || ORDER[0], fr = (py0 - AX + v.sy - top(it)) / (it.k === 'h' ? HH : v.rh);
-      v.rh = pinch.v.rh * Math.abs(a.y - b.y) / pinch.dy; clamp(); v.sy = top(it) + fr * (it.k === 'h' ? HH : v.rh) - (cy - AX);
+      const py0 = pinch.cy - r.top, it = rowAt(py0) || ORDER[0], fr = (py0 - AX + v.sy - top(it)) / (it.k === 'h' ? HB : v.rh);
+      v.rh = pinch.v.rh * Math.abs(a.y - b.y) / pinch.dy; clamp(); v.sy = top(it) + fr * (it.k === 'h' ? HB : v.rh) - (cy - AX);
     } else v.sy = pinch.v.sy - (cy - (pinch.cy - r.top));
     clamp(); req(); return;
   }

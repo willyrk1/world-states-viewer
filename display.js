@@ -8,6 +8,7 @@ const DISPLAY = {
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
   headerHeight: 28,    // region header rows
+  headerGap: 6,        // space between a region header and its first row
   rowHeight: 17,       // initial row height (the Rows +/- buttons change it, 5..44)
 
   // ---- Connectors ----
@@ -111,7 +112,10 @@ const DISPLAY = {
     nejd2: { newRow: true },      // second Emirate of Nejd (1824) off the Emirate of Diriyah
     skorea: { newRow: true },     // South Korea off Joseon/the Korean Empire
     domrep: { newRow: true },     // the restored Dominican Republic (1865) off the first (1844–61)
-    // Peru, the Peru–Bolivian Confederation (nested under Peru) and Bolivia on adjacent rows.
-    peru: { before: 'bolivia' },
+    // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
+    peru: { after: 'bolivia' },
+    perubol: { under: 'bolivia' },
+    // Gran Colombia (with Colombia, Panama, Venezuela, Ecuador) below Mexico's group under "Spain".
+    grancol: { after: 'mexico' },
   },
 };

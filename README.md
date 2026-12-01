@@ -50,7 +50,7 @@ Sovereign states and a few de facto ones. Protectorates, colonies, vassals and m
 
 ## Display controls (display.js)
 
-Global knobs: `startYear`, row/header/axis sizes, `farRows` (when a link becomes a "from X" tag), `parentBoxMin`, `lanes` (lanes or boxes for outside parents), `incomingBoxMin` / `incomingBoxYears`, `boxGap`, shaded `bands` (Napoleonic Wars, the World Wars), region `colors`.
+Global knobs: `startYear`, row/header/axis sizes, `headerGap` (space below each region header), `farRows` (when a link becomes a "from X" tag), `parentBoxMin`, `lanes` (lanes or boxes for outside parents), `incomingBoxMin` / `incomingBoxYears`, `boxGap`, shaded `bands` (Napoleonic Wars, the World Wars), region `colors`.
 
 Per-state overrides go in `DISPLAY.states`, keyed by state id:
 
