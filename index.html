@@ -452,7 +452,7 @@ DATA.ea=[
 ['roc','Republic of China','1912-01-01',null,{f:['qing'],n:[['1912-01-01','Republic of China'],['1949-12-07','Taiwan (Republic of China)']],aka:'Taiwan, ROC, Kuomintang',note:'Government moved to Taiwan in 1949; lost the UN seat in 1971 and is now recognized by about a dozen states.',q:'Q865'}],
 ['prc','China',"1949-10-01",null,{f:['roc'],aka:"People's Republic of China, PRC",q:'Q148'}],
 ['mongolia','Mongolia','1911-12-29',null,{f:['qing'],n:[['1911-12-29','Bogd Khanate of Mongolia'],['1924-11-26',"Mongolian People's Republic"],['1992-02-13','Mongolia']],aka:'Outer Mongolia',q:'Q711'}],
-['tibet','Tibet','1913-02-13','1951-05-23',{r:'tibet0',f:['qing'],t:['prc'],lim:1,note:'De facto independent; not formally recognized by other states.'}],
+['tibet','Tibet','1913-02-13','1951-05-23',{r:'tibet0',f:['roc'],t:['prc'],lim:1,note:'Expelled the Chinese garrison in 1912 and declared independence in 1913; de facto independent, not formally recognized by other states.'}],
 ['manchukuo','Manchukuo','1932-03-01','1945-08-18',{f:['roc'],t:['roc'],lim:1,note:'Japanese puppet state in Manchuria.',aka:'Manchuria'}],
 ['dzungar','Dzungar Khanate','1634','1757',{t:['qing'],q:'Q1923401',aka:'Zunghar, Oirat, Dzungaria, Xinjiang',note:'Founded by Erdeni Batur, who united the Oirat tribes. Destroyed by the Qing conquest of 1755–57.'}],
 ['japan','Japan',null,null,{note:'Divided among warring daimyo in the Sengoku period until Nobunaga, Hideyoshi and Ieyasu reunified it (shown as continuous).',n:[[null,'Japan (Ashikaga)'],['1573-09-02','Japan (Oda–Toyotomi)'],['1603-03-24','Tokugawa shogunate'],['1868-01-03','Empire of Japan'],['1947-05-03','Japan']],aka:'Empire of Japan, Tokugawa, Meiji, Ashikaga, Sengoku, Nobunaga, Hideyoshi',q:'Q17'}],
@@ -845,6 +845,12 @@ const DISPLAY = {
     mont1: { order: -5 },
     // Pskov (annexed 1510) with Kazan and Astrakhan under Russia, not on its own below Poland-Lithuania.
     pskov: { under: 'russia' },
+    // Tungning (from the Dutch Republic, so a top-level row) under Qing, next to the curve that ends it in 1683;
+    tungning: { under: 'qing' },
+    // the Neo-Inca State (from Spain) first in the Spain lane group, so its curves don't cross the Muisca row;
+    neoinca: { order: -1 },
+    // Tibet 1913 (from the Republic of China) off the old Tibet's row, so its curve doesn't cross the Republic's row.
+    tibet: { newRow: true },
     // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
     peru: { after: 'bolivia' },
     perubol: { under: 'bolivia' },

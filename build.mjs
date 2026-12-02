@@ -66,6 +66,15 @@ for (const [id, x] of ids) for (const p of x.o.f || []) {
   if (P?.o.t?.includes(id) && P.e && x.s && Math.abs(num(P.e) - num(x.s)) < 0.01 && chain(p) !== chain(id))
     warnings.push(`${x.reg}/${id}: f has '${p}', which already merges into it (t) on the same date; drop one (a merge into an existing state belongs in t only)`);
 }
+// a link drawn where the other state's line isn't: split from a state that had already ended (or not yet begun), or a
+// merge into one that had ended (or not yet begun). Tolerates up to LINK_GAP years, the slack of uncertain dates.
+const LINK_GAP = 1;
+const alive = (P, d) => (!P.s || num(P.s) <= d + LINK_GAP) && (!P.e || num(P.e) >= d - LINK_GAP);
+const span = P => P.s ? `${P.s}–${P.e || 'today'}` : `until ${P.e}`;
+for (const [id, x] of ids) {
+  for (const p of x.o.f || []) { const P = ids.get(p); if (P && x.s && !alive(P, num(x.s))) warnings.push(`${x.reg}/${id}: starts ${x.s} from '${p}', which existed only ${span(P)}; its curve would start from no line`); }
+  for (const p of x.o.t || []) { const P = ids.get(p); if (P && x.e && !alive(P, num(x.e))) warnings.push(`${x.reg}/${id}: ends ${x.e} into '${p}', which existed only ${span(P)}; its curve would end at no line`); }
+}
 const evIds = new Set();
 for (const ev of EVENTS) {
   if (!/^[a-z0-9-]+$/.test(ev.id)) errors.push(`event ${ev.id}: id must be lower-case letters, digits, hyphens`);

@@ -143,6 +143,12 @@ const DISPLAY = {
     mont1: { order: -5 },
     // Pskov (annexed 1510) with Kazan and Astrakhan under Russia, not on its own below Poland-Lithuania.
     pskov: { under: 'russia' },
+    // Tungning (from the Dutch Republic, so a top-level row) under Qing, next to the curve that ends it in 1683;
+    tungning: { under: 'qing' },
+    // the Neo-Inca State (from Spain) first in the Spain lane group, so its curves don't cross the Muisca row;
+    neoinca: { order: -1 },
+    // Tibet 1913 (from the Republic of China) off the old Tibet's row, so its curve doesn't cross the Republic's row.
+    tibet: { newRow: true },
     // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
     peru: { after: 'bolivia' },
     perubol: { under: 'bolivia' },
