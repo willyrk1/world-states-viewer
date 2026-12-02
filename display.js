@@ -3,7 +3,7 @@
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: 1700,
+  startYear: 1500,
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -36,6 +36,8 @@ const DISPLAY = {
 
   // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
   bands: [
+    { from: '1494-09-02', to: '1559-04-03', label: 'Italian Wars' },
+    { from: '1618-05-23', to: '1648-10-24', label: 'Thirty Years’ War' },
     { from: '1701-07-09', to: '1714-09-07', label: 'War of the Spanish Succession' },
     { from: '1756-05-17', to: '1763-02-15', label: 'Seven Years’ War' },
     { from: '1792-04-20', to: '1802-03-25', label: 'French Revolutionary Wars' },
@@ -74,7 +76,10 @@ const DISPLAY = {
     twosicilies: { under: false, before: 'hre' }, // under: false since Naples (1734) came from Austria
     papal: { before: 'hre' },
     liechtenstein: { under: false, before: 'hre' },
-    prussia: { after: 'hre' },
+    prussia: { under: false, after: 'hre' }, // under: false: it came from Poland (1657) but belongs with the German rows
+    // The Ottoman lane group (it holds Rhodes, so it starts in 1500 and would sort to the top) below Prussia's rows,
+    // where it was before the 1500 extension; the next moves place Austria and Russia around it.
+    rhodes: { after: 'prussia' },
     // Parma and Modena (before 1796 and restored in 1814) and Venice sit right above Italy.
     parma: { under: false, before: 'italy' },
     modena0: { under: false, before: 'italy' },
@@ -124,6 +129,20 @@ const DISPLAY = {
     crimea: { under: 'russia' },
     // Vientiane off Lan Xang's row, so Lan Xang keeps a visible label and Champasak's 1778 curve into Siam doesn't cross it.
     vientiane: { newRow: true },
+    // From the 1500 extension (measured with ?debug; score 54 -> 36.8):
+    // Aragonese Naples (to 1501) below Genoa, so its curve to France doesn't cross the Tuscan and Sienese rows;
+    naples0: { under: false, after: 'liguria' },
+    // Johor and Sulu above Siam, out of the way of the Lao kingdoms' 1778–79 curves into Siam;
+    johor: { under: false, before: 'thailand' },
+    sulu: { under: false, before: 'thailand' },
+    // the Husainid beylik of Tunis (1705) off the Hafsid row, which uncrosses the Ottoman group in North Africa;
+    tunis: { newRow: true },
+    // the Northern Yuan above Qing, so the Ming-to-Qing curve doesn't cross it;
+    northernyuan: { under: false, before: 'qing' },
+    // Montenegro first in the Ottoman lane group, so its 1516 curve doesn't cross Rhodes.
+    mont1: { order: -5 },
+    // Pskov (annexed 1510) with Kazan and Astrakhan under Russia, not on its own below Poland-Lithuania.
+    pskov: { under: 'russia' },
     // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
     peru: { after: 'bolivia' },
     perubol: { under: 'bolivia' },

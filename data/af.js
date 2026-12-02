@@ -1,6 +1,7 @@
 // af: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.af=[
-['ethiopia','Ethiopia',null,null,{note:'Occupied by Italy 1936–41.',aka:'Abyssinia',q:'Q115'}],
+['ethiopia','Ethiopia',null,null,{note:'Nearly conquered by Ahmad Gragn of Adal 1529–43. Occupied by Italy 1936–41.',aka:'Abyssinia',q:'Q115'}],
+['adal','Adal Sultanate',null,'1577',{q:'Q2365048',aka:'Adal, Harar, Ahmad Gragn',note:'Its imam Ahmad Gragn overran most of Ethiopia in 1529–43; it broke up after moving its capital to Aussa in 1577.'}],
 ['eritrea','Eritrea','1993-05-24',null,{f:['ethiopia'],q:'Q986'}],
 ['liberia','Liberia','1847-07-26',null,{note:'Founded as a colony for freed American slaves; declared independence in 1847.',q:'Q1014'}],
 ['transvaal1','South African Republic','1852-01-17','1877-04-12',{t:['uk'],q:'Q550374',aka:'Transvaal, Boer Republic',note:'Recognized by Britain in the Sand River Convention; annexed in 1877.'}],
@@ -10,6 +11,8 @@ DATA.af=[
 ['zulu','Zulu Kingdom','1816','1879-09-01',{t:['uk'],q:'Q729768',aka:'Zululand, Shaka',note:'Broken up after the Anglo-Zulu War; annexed by Britain in 1887.'}],
 ['southafrica','South Africa','1910-05-31',null,{f:['uk'],n:[['1910-05-31','Union of South Africa'],['1961-05-31','South Africa']],q:'Q258'}],
 ['namibia','Namibia','1990-03-21',null,{f:['southafrica'],aka:'South West Africa',q:'Q1030'}],
+['songhai','Songhai Empire',null,'1591-03-13',{t:['morocco1'],q:'Q202687',aka:'Songhay, Gao, Askia',note:'Destroyed by a Moroccan army at Tondibi.'}],
+['kongo','Kingdom of Kongo',null,'1857',{t:['portugal'],aka:'Kongo, Mbanza Kongo, São Salvador',note:'Broke into rival factions after Mbwila (1665); a Portuguese vassal from 1857.'}],
 ['ashanti','Ashanti Empire','1701','1896-01-20',{t:['uk'],q:'Q722071',aka:'Asante, Osei Tutu',note:'Founded by Osei Tutu after the defeat of Denkyira in 1701. A British protectorate from 1896; annexed in 1902.'}],
 ['ghana','Ghana','1957-03-06',null,{f:['uk'],aka:'Gold Coast',q:'Q117'}],
 ['guinea','Guinea','1958-10-02',null,{f:['france'],q:'Q1006'}],
@@ -25,7 +28,7 @@ DATA.af=[
 ['somaliland1','State of Somaliland','1960-06-26','1960-07-01',{f:['uk'],t:['somalia'],q:'Q1106857'}],
 ['somalia','Somalia','1960-07-01',null,{f:['italy'],q:'Q1045'}],
 ['somaliland2','Somaliland','1991-05-18',null,{f:['somalia'],r:'somaliland1',lim:1,note:'Self-declared; not recognized by any UN member.',q:'Q34754'}],
-['dahomey1','Kingdom of Dahomey',null,'1894-01-15',{t:['france'],q:'Q468814',aka:'Dahomey, Fon'}],
+['dahomey1','Kingdom of Dahomey','1600','1894-01-15',{note:'Founded on the Abomey plateau around 1600.',t:['france'],q:'Q468814',aka:'Dahomey, Fon'}],
 ['benin','Benin','1960-08-01',null,{f:['france'],r:'dahomey1',n:[['1960-08-01','Dahomey'],['1975-11-30','Benin']],aka:'Dahomey',q:'Q962'}],
 ['niger','Niger','1960-08-03',null,{f:['france'],q:'Q1032'}],
 ['burkina','Burkina Faso','1960-08-05',null,{f:['france'],n:[['1960-08-05','Upper Volta'],['1984-08-04','Burkina Faso']],aka:'Upper Volta',q:'Q965'}],
