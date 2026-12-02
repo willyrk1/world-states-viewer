@@ -431,7 +431,7 @@ function boxGeo(it) {
   return { nm, bw, bh, cy, bx, ax, font };
 }
 function draw() {
-  dirty = false;
+  dirty = false; updNav();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
   const ta = T(0), tb = T(W), lab = v.rh >= 13, th = Math.max(1.6, Math.min(7, v.rh * 0.22)), fs = Math.max(11, Math.min(14, v.rh * 0.58));
   const step = tickStep();
@@ -807,6 +807,110 @@ $('zx+').onclick = () => zoomX(1.6, W / 2); $('zx-').onclick = () => zoomX(1 / 1
 $('zy+').onclick = () => zoomY(1.3, AX + (H - AX) / 2); $('zy-').onclick = () => zoomY(1 / 1.3, AX + (H - AX) / 2);
 $('fit').onclick = () => animTo({ ppy: minP(), x0: T0 - 3, rh: CFG.rowHeight, sy: 0 });
 $('ptog').onclick = () => panel.classList.toggle('min');
+// Years navigator: a line for all the years the chart can show, with the span on screen highlighted. Drag either
+// end of the highlight to change the first or last year shown, drag the highlight to slide both, click the line to
+// centre the view there. The box itself can be dragged by its top bar, resized by its corner and hidden.
+const nav = $('nav'), nbar = nav.querySelector('.bar'), ntrk = nav.querySelector('.trk'), nhl = nav.querySelector('.hl'), nrz = nav.querySelector('.rz');
+const nhd = [...nav.querySelectorAll('.hd')], nlbl = $('navlbl'), navtog = $('navtog');
+const NA = T0 - 3, NB = NOW + 2;           // the same limits clamp() puts on the view
+const nSpan = () => W / v.ppy, nMin = () => W / maxP();
+// starts in the bottom-left corner; position is a fraction of the free room, so it keeps its corner on resize
+let nst = { fx: 0, fy: 1, w: null, hidden: false };
+try { Object.assign(nst, JSON.parse(localStorage.getItem('wst-nav')) || {}); } catch {}
+const nSave = () => { try { localStorage.setItem('wst-nav', JSON.stringify(nst)); } catch {} };
+const fmtY = (t, span) => {
+  t = Math.min(NOW, Math.max(T0, t));
+  if (span >= 8) return String(Math.min(now.getFullYear(), Math.round(t)));
+  const y = Math.floor(t), m = Math.min(11, Math.floor((t - y) * 12));
+  return `${MON[m]} ${y}`;
+};
+function updNav() {
+  if (nav.hidden) return;
+  const w = ntrk.clientWidth, a = v.x0, s = nSpan(), k = w / (NB - NA);
+  nhl.style.left = (a - NA) * k + 'px'; nhl.style.width = Math.max(2, s * k) + 'px';
+  nlbl.textContent = `${fmtY(a, s)} – ${fmtY(a + s, s)}`;
+  nhd[0].setAttribute('aria-valuetext', fmtY(a, s)); nhd[1].setAttribute('aria-valuetext', fmtY(a + s, s));
+}
+function navTicks() {
+  const w = ntrk.clientWidth; if (!w) return;
+  ntrk.querySelectorAll('.tk,.bd').forEach(n => n.remove());
+  const px = t => (t - NA) / (NB - NA) * w;
+  let h = BANDS.map(b => `<div class="bd" style="left:${px(b.a)}px;width:${Math.max(1, px(b.b) - px(b.a))}px" title="${esc(b.n)}"></div>`).join('');
+  const step = [10, 25, 50, 100, 200, 250, 500, 1000].find(s => s / (NB - NA) * w >= 46) || 1000;
+  for (let y = Math.ceil(NA / step) * step; y <= NB; y += step) h += `<div class="tk" style="left:${px(y)}px">${y}</div>`;
+  ntrk.insertAdjacentHTML('afterbegin', h);
+}
+function layoutNav() {
+  if (nav.hidden) return;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  nav.style.width = Math.max(180, Math.min(nst.w ?? Math.min(340, sw - 110), sw - 8)) + 'px'; // default leaves room for the phone Details button
+  const fw = Math.max(0, sw - nav.offsetWidth - 8), fh = Math.max(0, sh - AX - nav.offsetHeight - 8);
+  nav.style.left = 4 + nst.fx * fw + 'px'; nav.style.top = AX + 4 + nst.fy * fh + 'px';
+  navTicks(); updNav();
+}
+function setNav(show) {
+  nav.hidden = !show; nst.hidden = !show; navtog.setAttribute('aria-pressed', String(show)); nSave();
+  if (show) layoutNav();
+}
+// show years a..b (the caller keeps them inside NA..NB and at least nMin() apart)
+function setSpan(a, b) { anim = null; v.ppy = W / (b - a); clamp(); v.x0 = a; clamp(); req(); }
+const moveA = (d, a, b) => setSpan(Math.max(NA, Math.min(a + d, b - nMin())), b);
+const moveB = (d, a, b) => setSpan(a, Math.min(NB, Math.max(b + d, a + nMin())));
+let nd = null;
+ntrk.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  e.preventDefault(); anim = null;
+  const w = ntrk.clientWidth, r = ntrk.getBoundingClientRect();
+  let kind = e.target.closest('.hd.a') ? 'a' : e.target.closest('.hd.b') ? 'b' : e.target.closest('.hl') ? 'm' : null;
+  if (!kind) { v.x0 = NA + (e.clientX - r.left) / w * (NB - NA) - nSpan() / 2; clamp(); req(); kind = 'm'; }
+  nd = { kind, x: e.clientX, a: v.x0, b: v.x0 + nSpan(), ypp: (NB - NA) / w };
+  nhl.classList.toggle('drag', kind === 'm'); ntrk.setPointerCapture(e.pointerId);
+});
+ntrk.addEventListener('pointermove', e => {
+  if (!nd) return;
+  const d = (e.clientX - nd.x) * nd.ypp;
+  if (nd.kind === 'm') { v.x0 = nd.a + d; clamp(); req(); }
+  else if (nd.kind === 'a') moveA(d, nd.a, nd.b);
+  else moveB(d, nd.a, nd.b);
+});
+const ndEnd = () => { nd = null; nhl.classList.remove('drag'); };
+ntrk.addEventListener('pointerup', ndEnd); ntrk.addEventListener('pointercancel', ndEnd);
+nhd.forEach((h, i) => h.addEventListener('keydown', e => {
+  const dir = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : 0;
+  if (!dir) return;
+  e.preventDefault(); e.stopPropagation();
+  const a = v.x0, b = a + nSpan(), d = dir * Math.max(nMin(), (b - a) * (e.shiftKey ? 0.2 : 0.05));
+  (i ? moveB : moveA)(d, a, b);
+}));
+// moving and resizing the box
+let nm = null;
+nbar.addEventListener('pointerdown', e => {
+  if (e.button > 0 || e.target.closest('button')) return;
+  e.preventDefault(); nm = { kind: 'move', x: e.clientX, y: e.clientY, l: nav.offsetLeft, t: nav.offsetTop }; nbar.setPointerCapture(e.pointerId);
+});
+nrz.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  e.preventDefault(); nm = { kind: 'size', x: e.clientX, w: nav.offsetWidth }; nrz.setPointerCapture(e.pointerId);
+});
+function nmMove(e) {
+  if (!nm) return;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  if (nm.kind === 'move') {
+    const fw = Math.max(1, sw - nav.offsetWidth - 8), fh = Math.max(1, sh - AX - nav.offsetHeight - 8);
+    nst.fx = Math.min(1, Math.max(0, (nm.l + e.clientX - nm.x - 4) / fw));
+    nst.fy = Math.min(1, Math.max(0, (nm.t + e.clientY - nm.y - AX - 4) / fh));
+  } else {
+    // keep the left edge where it is while the width changes
+    const l = nav.offsetLeft; nst.w = Math.max(180, Math.min(sw - l - 4, nm.w + e.clientX - nm.x));
+    nav.style.width = nst.w + 'px'; const fw = sw - nst.w - 8; nst.fx = fw > 0 ? Math.min(1, (l - 4) / fw) : 0;
+  }
+  layoutNav();
+}
+const nmEnd = () => { if (nm) { nm = null; nSave(); } };
+for (const el of [nbar, nrz]) { el.addEventListener('pointermove', nmMove); el.addEventListener('pointerup', nmEnd); el.addEventListener('pointercancel', nmEnd); }
+$('navx').onclick = () => setNav(false);
+navtog.onclick = () => setNav(nav.hidden);
+new ResizeObserver(layoutNav).observe(stage);
 document.addEventListener('keydown', e => {
   if (e.target === q) return;
   if (e.key === '+' || e.key === '=') zoomX(1.4, W / 2); else if (e.key === '-') zoomX(1 / 1.4, W / 2);
@@ -829,6 +933,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 // ---------- boot ----------
 if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
 theme(); recolor(); resize(); v.ppy = minP(); v.x0 = T0 - 3; clamp();
+setNav(!nst.hidden);
 function fromHash() {
   const h = decodeURIComponent(location.hash.slice(1)), sid = h.slice(2).replace(/-/g, '_');
   if (h.startsWith('s-') && ENT[sid]) select({ type: 's', id: sid }, true);
