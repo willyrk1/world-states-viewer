@@ -18,6 +18,8 @@ no-crossing rule plus an optimiser; overrides are for what it cannot see or for 
    - `count`, `score` (weighted, what the layout minimises), `crossings` (link, kind, year, crossed row, weight),
      `byRow` (weighted, rows crossed most first)
    - `newRowCandidates`: states that continue a row after a 3+ year gap
+   - `rowOrder(reg)`: the rows of a region top to bottom, e.g. `TIMELINE_DEBUG.rowOrder('eu')` (lanes and boxes show as `[l]`, `[b]`); use it
+     to see what a `before`/`after` will move, and which rows are nested (a state with `f` or `t` links nests under that state)
    - `measure(over)` → score with extra overrides, e.g. `await TIMELINE_DEBUG.measure({ georgia1: { newRow: true } })`
    - `greedy(ids, make, base)` → tries `make(id)` for each id (default `{ [id]: { newRow: true } }`), keeps what lowers
      the count, two passes. Returns `{ start, best, kept, over }`.

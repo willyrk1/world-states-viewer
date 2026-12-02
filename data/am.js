@@ -1,10 +1,12 @@
 // am: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.am=[
-['aztec','Aztec Empire',null,'1521-08-13',{t:['spain'],q:'Q2608489',aka:'Triple Alliance, Mexica, Tenochtitlan, Moctezuma',note:'Fell to Cortés and his indigenous allies at Tenochtitlan.'}],
-['tarascan','Tarascan State',null,'1530',{t:['spain'],q:'Q2605410',aka:'Purépecha, Michoacán',note:'Submitted to Spain in 1522; its last ruler was executed in 1530.'}],
-['itza','Itza Kingdom',null,'1697-03-13',{t:['spain'],aka:'Itza, Nojpetén, Tayasal, Maya',note:'The last independent Maya kingdom; its island capital fell to the Spanish.'}],
+['aztec','Aztec Empire','1428','1521-08-13',{t:['spain'],q:'Q2608489',aka:'Triple Alliance, Mexica, Tenochtitlan, Moctezuma',note:'Tenochtitlan, Texcoco and Tlacopan formed the Triple Alliance in 1428. Fell to Cortés and his indigenous allies at Tenochtitlan.'}],
+['tarascan','Tarascan State','1300','1530',{t:['spain'],q:'Q2605410',aka:'Purépecha, Michoacán',note:'Submitted to Spain in 1522; its last ruler was executed in 1530.'}],
+['mayapan','League of Mayapan','1220','1441',{aka:'Mayapan, Cocom, Yucatán, Maya',note:'The leading Maya state of Yucatán, destroyed in a revolt.'}],
+['itza','Itza Kingdom','1450','1697-03-13',{t:['spain'],aka:'Itza, Nojpetén, Tayasal, Maya',note:'Founded around the Petén lakes in the mid-1400s. The last independent Maya kingdom; its island capital fell to the Spanish.'}],
 ['muisca','Muisca Confederation',null,'1540',{t:['spain'],aka:'Muisca, Chibcha, Bogotá',note:'Conquered by Spain 1537–40.'}],
-['inca','Inca Empire',null,'1533-11-15',{t:['spain'],q:'Q28573',aka:'Tawantinsuyu, Cusco, Atahualpa',note:'Pizarro executed Atahualpa and took Cusco in 1533.'}],
+['chimu','Chimú',null,'1470',{q:'Q581741',t:['inca'],aka:'Chimor, Chan Chan',note:'The coastal kingdom of northern Peru; conquered by the Inca.'}],
+['inca','Inca Empire','1438','1533-11-15',{t:['spain'],q:'Q28573',aka:'Tawantinsuyu, Cusco, Atahualpa',note:'Pachacuti made the Kingdom of Cusco an empire from 1438. Pizarro executed Atahualpa and took Cusco in 1533.'}],
 ['neoinca','Neo-Inca State','1537','1572-09-24',{f:['spain'],t:['spain'],aka:'Vilcabamba, Manco Inca, Túpac Amaru',note:'Manco Inca, crowned as a Spanish puppet, rebelled in 1536 and set up his state in the mountains of Vilcabamba; it fell when Túpac Amaru was captured.'}],
 ['usa','United States','1776-07-04',null,{f:['uk'],aka:'USA, America, US, Thirteen Colonies, American Revolution',note:'Declared independence in 1776; Britain recognized it in the Treaty of Paris (1783).',q:'Q30'}],
 ['csa','Confederate States of America','1861-02-08','1865-05',{f:['usa'],t:['usa'],lim:1,q:'Q81931',aka:'Confederacy, CSA, American Civil War'}],

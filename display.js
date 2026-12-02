@@ -3,7 +3,7 @@
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: 1500,
+  startYear: 1000,
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -36,6 +36,7 @@ const DISPLAY = {
 
   // ---- Shaded periods (drawn behind everything, labelled at the bottom) ----
   bands: [
+    { from: '1337-05-24', to: '1453-10-19', label: 'Hundred Years’ War' },
     { from: '1494-09-02', to: '1559-04-03', label: 'Italian Wars' },
     { from: '1618-05-23', to: '1648-10-24', label: 'Thirty Years’ War' },
     { from: '1701-07-09', to: '1714-09-07', label: 'War of the Spanish Succession' },
@@ -102,10 +103,10 @@ const DISPLAY = {
     sweden: { after: 'denmark' },
     iceland: { order: -1 },
     // Then the western rows at the bottom of Europe, after Scandinavia (keeps Austria-Hungary next to Germany).
-    portugal: { after: 'sweden' },
+    portugal: { under: false, after: 'sweden' }, // under: false: it came from León (1139)
     sanmarino: { after: 'portugal' },
     spain: { after: 'sanmarino' },
-    switzerland: { after: 'spain' },
+    switzerland: { under: false, after: 'spain' }, // under: false: it came from the Holy Roman Empire (1291)
     uk: { after: 'switzerland' },
     // Georgia (1918, 1991) off Kartli-Kakheti's row, so the kingdom can sit by Russia with a short 1801 curve
     // and Georgia among the 1991 independences.
@@ -149,6 +150,26 @@ const DISPLAY = {
     neoinca: { order: -1 },
     // Tibet 1913 (from the Republic of China) off the old Tibet's row, so its curve doesn't cross the Republic's row.
     tibet: { newRow: true },
+    // From the 1000 extension:
+    // Iberia in one group: Córdoba, Portugal, then León with Castile/Spain under it, and Aragon first among the rows
+    // under Spain, so its 1479 curve into Spain doesn't cross Granada and Navarre;
+    cordoba: { before: 'portugal' },
+    leon: { after: 'portugal' },
+    aragon: { under: 'castile', order: -3 },
+    // the Javanese kingdoms (Kediri–Singhasari, Srivijaya, Majapahit, Demak) right below the Dutch lane group, with Mataram
+    // last in that group, so Demak’s 1587 curve into Mataram is short;
+    kediri: { before: 'tahiti' },
+    majapahit: { before: 'tahiti' },
+    mataram: { order: 5 },
+    // Jaffna and the Ahom kingdom above the Deccan rows, out of the way of the Hoysala curve into Vijayanagara (1343);
+    jaffna: { order: -4 },
+    ahom: { order: -4 },
+    // the League of Mayapan (no links) at the top of the Americas, so the rows linked to Spain sit closer together;
+    mayapan: { order: -4 },
+    // Bosnia first in the Ottoman lane group, so its 1463 curve into the lane crosses no other row;
+    bosnia0: { order: -6 },
+    // modern Morocco off the row of the Moroccan dynasties.
+    morocco: { newRow: true },
     // Bolivia, the Peru–Bolivian Confederation (nested under Bolivia) and Peru on adjacent rows.
     peru: { after: 'bolivia' },
     perubol: { under: 'bolivia' },

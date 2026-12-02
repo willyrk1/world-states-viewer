@@ -381,6 +381,8 @@ if (DEBUG) {
     byRow: Object.entries(CROSS.reduce((m, x) => (m[x.row] = (m[x.row] || 0) + x.w, m), {})).sort((a, b) => b[1] - a[1]),
     // states that continue a row after a gap of 3+ years: candidates for newRow
     newRowCandidates: L.filter(e => e.rowPrev && e.a - end(e.rowPrev) > 3 && !OV(e.id).newRow).map(e => e.id),
+    // rowOrder(reg): the region's rows top to bottom (state keys; lanes and boxes as '[...]')
+    rowOrder: reg => ORDER.filter(o => o.reg === reg && o.k !== 'h').map(o => o.k === 'r' ? o.c.key : `[${o.k}]`),
     states: CFG.states, measure, greedy,
   };
 }
