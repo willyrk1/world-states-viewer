@@ -4,7 +4,7 @@ An interactive timeline of every sovereign state since 1000, showing how states 
 
 The years navigator (bottom left of the chart) shows all the years with the span on screen highlighted: drag either end of the highlight to change the first or last year shown, drag the highlight to slide both, or click the line to centre there. Drag its top bar to move it, its corner to resize it, and hide it with × or the Navigator button; its place, size and visibility are remembered in the browser.
 
-Live version (v9, from 1000): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.
+Live version (v10, from 1000): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.
 
 ## Working on it
 
@@ -30,7 +30,7 @@ node build.mjs --check  # check only
 | The viewer itself | `app.js` |
 | Wikidata import and checks | `wikidata/` |
 
-`index.html` is generated; don't edit it by hand. `versions/` holds the published snapshots v1–v9 and their changelog.
+`index.html` is generated; don't edit it by hand. `versions/` holds the published snapshots v1–v10 and their changelog.
 
 ## Data format (data/*.js)
 
