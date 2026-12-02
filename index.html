@@ -152,18 +152,44 @@ const DATA={};
 // ---- data/eu.js ----
 // eu: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.eu=[
-['uk','United Kingdom',null,null,{n:[[null,'Kingdom of England'],['1707-05-01','Great Britain'],['1801-01-01','United Kingdom']],aka:'Britain, Great Britain, British Empire, UK, Kingdom of Great Britain, United Kingdom of Great Britain and Ireland, England, Kingdom of England',note:'Conquered by William of Normandy in 1066 (shown as continuous). England and Scotland, sharing a monarch since 1603, merged as Great Britain under the Acts of Union 1707.',q:'Q145'}],
-['scotland','Kingdom of Scotland',null,'1707-05-01',{t:['uk'],q:'Q230791',note:'In personal union with England from 1603; merged into Great Britain by the Acts of Union 1707.'}],
-['wales','Principality of Wales',null,'1283-06',{q:'Q1483510',n:[[null,'Kingdom of Gwynedd'],['1216','Principality of Wales']],t:['uk'],aka:'Gwynedd, Wales, Llywelyn',note:'Gwynedd’s princes ruled most of Wales from 1216; Edward I conquered it in 1277–83.'}],
+['westrome','Western Roman Empire','395-01-17','476-09-04',{q:'Q42834',f:['byzantine'],aka:'Western Empire, Ravenna, Honorius, Romulus Augustulus',note:'The western half of the empire after Theodosius I died. The Visigoths sacked Rome in 410 and the Vandals in 455; Odoacer deposed the last emperor in Italy, Romulus Augustulus, in 476.'}],
+['odoacer','Kingdom of Odoacer','476-09-04','493-03-15',{q:'Q3755547',r:'westrome',aka:'Odoacer, Kingdom of Italy',note:'Odoacer ruled Italy as king, nominally under the eastern emperor; Theodoric the Great besieged him in Ravenna and killed him.'}],
+['ostrogoth','Ostrogothic Kingdom','493-03-15','553',{q:'Q583038',r:'odoacer',t:['byzantine'],aka:'Ostrogoths, Theodoric the Great, Ravenna, Gothic War',note:'Theodoric’s kingdom in Italy; reconquered by Justinian’s generals Belisarius and Narses in the Gothic War (535–554).'}],
+['lombard','Lombard Kingdom','568','774-06',{q:'Q854415',t:['francia'],aka:'Lombards, Langobards, Pavia, Desiderius',note:'The Lombards invaded Byzantine Italy in 568; Charlemagne took Pavia and their iron crown in 774.'}],
+['soissons','Domain of Soissons','457','486',{f:['westrome'],t:['francia'],aka:'Syagrius, Aegidius',note:'The last Roman enclave in northern Gaul; Clovis defeated Syagrius at Soissons.'}],
+['francia','Francia','481','843-08-10',{q:'Q146246',n:[['481','Frankish Kingdom'],['800-12-25','Carolingian Empire']],aka:'Franks, Frankish Empire, Merovingians, Carolingians, Clovis, Charles Martel, Charlemagne, Louis the Pious',note:'Clovis I united the Franks and conquered most of Gaul; Charlemagne was crowned emperor in Rome in 800. The Treaty of Verdun split it among his grandsons: West Francia (France, on this row), East Francia and Middle Francia.'}],
+['middlefrancia','Middle Francia','843-08-10','855-09-29',{q:'Q468902',f:['francia'],aka:'Lothair I, Lotharingia',note:'Lothair I’s share, from Frisia to Italy. When he died it was split among his sons into Lotharingia, Provence and Italy (Italy shown on this row).'}],
+['italyk','Kingdom of Italy','855-09-29','962-02-02',{r:'middlefrancia',t:['hre'],aka:'Regnum Italicum, Louis II, Berengar',note:'Fought over by Carolingian and Italian kings; Otto I took its crown and was crowned emperor in 962.'}],
+['visigoth','Visigothic Kingdom','418','721',{q:'Q126936',f:['westrome'],t:['umayyad'],aka:'Visigoths, Toulouse, Toledo, Hispania, Alaric, Roderic',note:'Settled in Aquitaine as Roman allies in 418; driven into Spain by the Franks in 507 and ruled it from Toledo until the Umayyad conquest of 711. Its last outpost, Septimania, fell about 721.'}],
+['suebi','Kingdom of the Suebi','409','585',{q:'Q1048918',f:['westrome'],t:['visigoth'],aka:'Suebi, Gallaecia, Braga',note:'Founded in Gallaecia, in northwest Iberia; conquered by the Visigothic king Leovigild.'}],
+['burgundians','Kingdom of the Burgundians','411','534',{q:'Q13590051',f:['westrome'],t:['francia'],aka:'Burgundy, Burgundians, Gundobad, Worms, Lyon',note:'Settled on the Rhine and later in the Rhône valley; conquered by the sons of Clovis.'}],
+['gallic','Gallic Empire','260','274',{q:'Q273025',f:['byzantine'],t:['byzantine'],lim:1,aka:'Imperium Galliarum, Postumus, Tetricus',note:'The Roman provinces of Gaul, Britain and (at first) Spain broke away during the Crisis of the Third Century; Aurelian won them back at Châlons.'}],
+['britannic','Britannic Empire','286','296',{q:'Q2078249',f:['byzantine'],t:['byzantine'],lim:1,aka:'Carausius, Allectus',note:'Carausius, commander of the Channel fleet, ruled Britain and part of northern Gaul; Constantius Chlorus retook Britain in 296.'}],
+['dacia','Kingdom of Dacia',null,'106',{q:'Q173082',t:['byzantine'],aka:'Dacians, Decebalus, Sarmizegetusa',note:'Trajan conquered it in two wars (101–106) and made it a Roman province.'}],
+['thrace','Odrysian Kingdom',null,'46',{q:'Q870517',t:['byzantine'],aka:'Thrace, Thracians, Odrysians',note:'A Roman client kingdom; Claudius annexed it as the province of Thracia.'}],
+['bosporan','Bosporan Kingdom',null,'527',{q:'Q321371',t:['byzantine'],aka:'Cimmerian Bosporus, Panticapaeum, Crimea',note:'A Roman client kingdom in Crimea and the Taman peninsula; it came under direct Byzantine rule under Justinian.'}],
+['huns','Hunnic Empire','370','469',{q:'Q10295972',aka:'Huns, Attila, Bleda',note:'Steppe empire that drove the Goths into the Roman Empire; at its height under Attila (434–453), it broke up soon after his death. Its start is approximate.'}],
+['gepids','Kingdom of the Gepids','454','567',{q:'Q2784785',f:['huns'],t:['avars'],aka:'Gepids, Ardaric, Sirmium',note:'Founded after the Gepids led the revolt against Attila’s sons at the Nedao; destroyed by the Lombards and Avars.'}],
+['avars','Avar Khaganate','567','822',{q:'Q28411',aka:'Pannonian Avars, Avars, Bayan',note:'Steppe empire on the middle Danube that besieged Constantinople in 626; Charlemagne’s armies destroyed it in the 790s, and the last Avars disappear from the record after 822.'}],
+['greatbulgaria','Old Great Bulgaria','632','668',{q:'Q191484',t:['khazars'],aka:'Kubrat, Onogurs, Bulgars',note:'Kubrat’s khanate north of the Black Sea. After his death the Khazars overran it, and his sons led the Bulgars west to the Danube (the First Bulgarian Empire) and north to the Volga.'}],
+['volgabulgaria','Volga Bulgaria','700','1236',{q:'Q185488',t:['mongol'],aka:'Bulgars, Bolghar, Biler',note:'Bulgar state on the middle Volga, Muslim from 922; destroyed by Batu’s Mongols. Its start is approximate.'}],
+['greatmoravia','Great Moravia','833','907',{q:'Q193152',t:['hungaryk'],aka:'Moravia, Mojmír, Svatopluk, Cyril and Methodius',note:'Slavic state on the Morava, where Cyril and Methodius brought a Slavonic liturgy; it collapsed under Magyar attacks after about 907.'}],
+['wessex','Kingdom of Wessex','519','927-07-12',{q:'Q105313',aka:'West Saxons, Cerdic, Alfred the Great, Winchester',note:'The kingdom of the West Saxons; Alfred the Great held off the Danes, and his grandson Æthelstan became the first king of all England in 927 (continued on this row).'}],
+['mercia','Kingdom of Mercia','527','918',{q:'Q105092',t:['wessex'],aka:'Mercians, Penda, Offa, Tamworth',note:'Dominant among the English kingdoms under Penda and Offa; after the Danish wars its western half was ruled by Æthelflæd, and Wessex took it over at her death.'}],
+['northumbria','Kingdom of Northumbria','604','927-07-12',{q:'Q107299',t:['uk'],aka:'Bernicia, Deira, Bamburgh, York, Lindisfarne',note:'Bernicia and Deira united under Æthelfrith. The Danes took York in 866; Æthelstan took York and the submission of Bamburgh in 927.'}],
+['kent','Kingdom of Kent','455','825',{q:'Q328818',t:['wessex'],aka:'Jutes, Hengist, Æthelberht, Canterbury',note:'By tradition founded by Hengist; Æthelberht welcomed Augustine’s mission in 597. Under Mercia from the 760s and taken by Wessex in 825.'}],
+['uk','United Kingdom','927-07-12',null,{r:'wessex',n:[['927-07-12','Kingdom of England'],['1707-05-01','Great Britain'],['1801-01-01','United Kingdom']],aka:'Britain, Great Britain, British Empire, UK, Kingdom of Great Britain, United Kingdom of Great Britain and Ireland, England, Kingdom of England',note:'Æthelstan of Wessex took York in 927 and ruled all England. Conquered by William of Normandy in 1066 (shown as continuous). England and Scotland, sharing a monarch since 1603, merged as Great Britain under the Acts of Union 1707.',q:'Q145'}],
+['scotland','Kingdom of Scotland','843','1707-05-01',{t:['uk'],q:'Q230791',note:'Kenneth MacAlpin united the Picts and the Scots of Dál Riata about 843, as the Kingdom of Alba. In personal union with England from 1603; merged into Great Britain by the Acts of Union 1707.'}],
+['wales','Principality of Wales','450','1283-06',{q:'Q1483510',n:[[null,'Kingdom of Gwynedd'],['1216','Principality of Wales']],t:['uk'],aka:'Gwynedd, Wales, Llywelyn',note:'Gwynedd’s princes ruled most of Wales from 1216; Edward I conquered it in 1277–83.'}],
 ['irelandk','Kingdom of Ireland','1171-10-17','1801-01-01',{f:['uk'],n:[['1171-10-17','Lordship of Ireland'],['1542-06-18','Kingdom of Ireland']],t:['uk'],q:'Q215530',note:'Henry II of England landed in 1171 and took the homage of the Irish kings. A lordship of the English crown until the Crown of Ireland Act 1542. A separate kingdom under the British crown until the Acts of Union 1800.'}],
 ['ireland','Ireland','1922-12-06',null,{f:['uk'],r:'irelandk',n:[['1922-12-06','Irish Free State'],['1937-12-29','Ireland']],aka:'Eire, Irish Free State',q:'Q27'}],
 ['malta','Malta','1964-09-21',null,{f:['uk'],q:'Q233'}],
 ['cyprus','Cyprus','1960-08-16',null,{f:['uk'],q:'Q229'}],
 ['ncyprus','Northern Cyprus','1983-11-15',null,{f:['cyprus'],lim:1,note:'Recognized only by Turkey.',aka:'Turkish Republic of Northern Cyprus, TRNC',q:'Q23681'}],
-['france','France',null,null,{n:[[null,'Kingdom of France'],['1792-09-21','French Republic'],['1804-05-18','French Empire'],['1814-04-06','Kingdom of France'],['1848-02-24','French Republic'],['1852-12-02','French Empire'],['1870-09-04','France']],aka:'Ancien Régime, French Revolution, First Republic, French Empire, First French Empire, Second French Empire, Bourbon Restoration, July Monarchy, French Second Republic, Third Republic',note:'Napoleon briefly restored the Empire during the Hundred Days (March–July 1815).',q:'Q142'}],
-['navarre','Kingdom of Navarre',null,'1512-07-25',{t:['spain'],q:'Q200262',aka:'Navarre, Pamplona',note:'Castile conquered Upper Navarre in 1512; Lower Navarre, north of the Pyrenees, passed to France with Henry IV.'}],
-['cordoba','Caliphate of Córdoba',null,'1031-11-30',{q:'Q171740',aka:'Al-Andalus, Umayyads of Córdoba, Cordoba',note:'Broke up into the taifa kingdoms after decades of civil war; the Almoravids took most of them in 1086–94.'}],
-['leon','Kingdom of León',null,'1230-09-24',{q:'Q175276',t:['castile'],aka:'León, Leon, Asturias',note:'United with Castile 1037–65 and 1072–1157 (shown on Castile’s row from its start in 1065); joined to it for good in 1230.'}],
+['france','France','843-08-10',null,{r:'francia',n:[['843-08-10','West Francia'],['987-07-03','Kingdom of France'],['1792-09-21','French Republic'],['1804-05-18','French Empire'],['1814-04-06','Kingdom of France'],['1848-02-24','French Republic'],['1852-12-02','French Empire'],['1870-09-04','France']],aka:'Ancien Régime, French Revolution, First Republic, French Empire, First French Empire, Second French Empire, Bourbon Restoration, July Monarchy, French Second Republic, Third Republic',note:'Charles the Bald’s share of the Frankish realm at Verdun (843); Hugh Capet’s accession in 987 began the Capetian kingdom. Napoleon briefly restored the Empire during the Hundred Days (March–July 1815).',q:'Q142'}],
+['navarre','Kingdom of Navarre','824','1512-07-25',{n:[['824','Kingdom of Pamplona'],['1162','Kingdom of Navarre']],t:['spain'],q:'Q200262',aka:'Navarre, Pamplona',note:'Castile conquered Upper Navarre in 1512; Lower Navarre, north of the Pyrenees, passed to France with Henry IV.'}],
+['cordoba','Caliphate of Córdoba','756-05-15','1031-11-30',{n:[['756-05-15','Emirate of Córdoba'],['929-01-16','Caliphate of Córdoba']],q:'Q171740',aka:'Al-Andalus, Umayyads of Córdoba, Cordoba',note:'Founded by Abd al-Rahman I, an Umayyad prince who escaped the Abbasids; Abd al-Rahman III took the title of caliph in 929. Broke up into the taifa kingdoms after decades of civil war; the Almoravids took most of them in 1086–94.'}],
+['leon','Kingdom of León','718','1230-09-24',{f:['visigoth'],n:[['718','Kingdom of Asturias'],['910','Kingdom of León']],q:'Q175276',t:['castile'],aka:'León, Leon, Asturias',note:'United with Castile 1037–65 and 1072–1157 (shown on Castile’s row from its start in 1065); joined to it for good in 1230.'}],
 ['castile','Kingdom of Castile','1065-12-27','1479-01-20',{q:'Q179293',f:['leon'],t:['spain'],n:[['1065-12-27','Kingdom of Castile'],['1230-09-24','Crown of Castile']],aka:'Castile, Castilla, Crown of Castile',note:'Ferdinand I left Castile to his son Sancho in 1065. Isabella and Ferdinand of Aragon ruled it together from 1474.'}],
 ['aragon','Crown of Aragon','1035','1479-01-20',{q:'Q204920',f:['navarre'],t:['spain'],n:[['1035','Kingdom of Aragon'],['1137-08-11','Crown of Aragon']],aka:'Aragon, Catalonia, Barcelona, Valencia',note:'Ramiro I inherited Aragon from Sancho III of Navarre; joined with the County of Barcelona in 1137. It passed to Ferdinand II, already Isabella’s husband, in 1479.'}],
 ['granada','Emirate of Granada','1238','1492-01-02',{q:'Q238445',t:['spain'],aka:'Nasrid, Granada, Alhambra',note:'The last Muslim state in Iberia; surrendered to the Catholic Monarchs.'}],
@@ -174,7 +200,7 @@ DATA.eu=[
 ['belgium','Belgium','1830-10-04',null,{f:['netherlands'],note:'Broke away in the Belgian Revolution; recognized by the Netherlands in the 1839 Treaty of London.',q:'Q31'}],
 ['luxembourg','Luxembourg','1815-06-09',null,{f:['france'],note:'Grand duchy in personal union with the Netherlands until 1890.',q:'Q32'}],
 ['switzerland','Switzerland','1291-08-01',null,{f:['hre'],n:[['1291-08-01','Old Swiss Confederacy'],['1798-04-12','Helvetic Republic'],['1803-02-19','Swiss Confederation'],['1848-09-12','Switzerland']],aka:'Old Swiss Confederacy, Helvetic Republic, Swiss Confederation',note:'Uri, Schwyz and Unterwalden swore the Federal Charter in 1291; independent of the Empire in practice from 1499. French armies ended the old confederacy in 1798. The Helvetic Republic was a French client state; the 1803 Act of Mediation restored a confederation and the 1848 constitution created the federal state.',q:'Q39'}],
-['hre','Holy Roman Empire',null,'1806-08-06',{q:'Q12548',aka:'HRE, Reich',note:'Dissolved when Francis II abdicated the imperial crown. Its member states are shown only once they became sovereign.'}],
+['hre','Holy Roman Empire','843-08-10','1806-08-06',{f:['francia'],n:[['843-08-10','East Francia'],['962-02-02','Holy Roman Empire']],q:'Q12548',aka:'HRE, Reich, East Francia, Kingdom of Germany, Otto the Great',note:'Louis the German’s share of the Frankish realm at Verdun (843); Otto I was crowned emperor in Rome in 962. Dissolved when Francis II abdicated the imperial crown. Its member states are shown only once they became sovereign.'}],
 ['liechtenstein','Liechtenstein','1806-07-12',null,{f:['hre'],note:'Sovereign on joining the Confederation of the Rhine.',q:'Q347'}],
 ['prussia','Kingdom of Prussia','1657-09-19','1867-07-01',{f:['plc'],t:['germany'],q:'Q27306',n:[['1657-09-19','Brandenburg-Prussia'],['1701-01-18','Kingdom of Prussia']],aka:'Prussia, Brandenburg-Prussia, Brandenburg',note:'Brandenburg lay inside the Holy Roman Empire, but the Duchy of Prussia, a Polish fief, lay outside it and became sovereign at Wehlau in 1657; the elector crowned himself king in Prussia in 1701. Led the North German Confederation from 1867 and the German Empire from 1871; it remained a state within Germany until 1947.'}],
 ['germany','Germany (Reich)','1867-07-01','1945-06-05',{f:['prussia'],r:'prussia',n:[['1867-07-01','North German Confederation'],['1871-01-01','German Empire'],['1918-11-09','Germany (Weimar Republic)'],['1933-01-30','Nazi Germany']],aka:'North German Confederation, German Empire, Weimar Republic, Third Reich, Nazi Germany',note:'Ends with the Berlin Declaration, when the Allies assumed supreme authority.',q:'Q1206012'}],
@@ -192,10 +218,10 @@ DATA.eu=[
 ['westphalia','Kingdom of Westphalia','1807-08-18','1813-10-26',{f:['prussia'],q:'Q153943',note:'Napoleonic kingdom under Jérôme Bonaparte, built largely from Prussian, Hessian and Hanoverian lands.'}],
 ['hanover','Kingdom of Hanover','1814-10-12','1866-09-20',{f:['westphalia'],t:['prussia'],q:'Q164079',aka:'Hanover, Hannover',note:'In personal union with the United Kingdom until 1837.'}],
 ['hessekassel','Electorate of Hesse','1813-11-21','1866-09-20',{f:['westphalia'],t:['prussia'],q:'Q529605',aka:'Hesse-Kassel, Hesse-Cassel, Kurhessen'}],
-['denmark','Denmark',null,null,{n:[[null,'Denmark'],['1397-06-17','Kalmar Union'],['1523-06-06','Denmark–Norway'],['1814-01-14','Denmark']],aka:'Denmark-Norway, Kalmar Union',note:'Margaret I united the three crowns at Kalmar in 1397. The Kalmar Union of Denmark, Norway and Sweden ended when Sweden elected Gustav Vasa king in 1523.'}],
-['norway0','Kingdom of Norway',null,'1397-06-17',{q:'Q2196956',t:['denmark'],aka:'Norway',note:'In personal union with Sweden from 1319 and with Denmark from 1380; joined the Kalmar Union in 1397.'}],
-['sweden0','Kingdom of Sweden',null,'1397-06-17',{t:['denmark'],aka:'Sweden',note:'Joined the Kalmar Union in 1397; often ruled by its own regents within it until 1523 (shown in the union).'}],
-['iceland0','Icelandic Commonwealth',null,'1262',{q:'Q62389',t:['norway0'],aka:'Iceland, Althing, Free State',note:'Its chieftains submitted to the King of Norway in the Old Covenant.'}],
+['denmark','Denmark','936',null,{n:[[null,'Denmark'],['1397-06-17','Kalmar Union'],['1523-06-06','Denmark–Norway'],['1814-01-14','Denmark']],aka:'Denmark-Norway, Kalmar Union',note:'Margaret I united the three crowns at Kalmar in 1397. The Kalmar Union of Denmark, Norway and Sweden ended when Sweden elected Gustav Vasa king in 1523.'}],
+['norway0','Kingdom of Norway','872','1397-06-17',{q:'Q2196956',t:['denmark'],aka:'Norway',note:'In personal union with Sweden from 1319 and with Denmark from 1380; joined the Kalmar Union in 1397.'}],
+['sweden0','Kingdom of Sweden','970','1397-06-17',{t:['denmark'],aka:'Sweden',note:'Joined the Kalmar Union in 1397; often ruled by its own regents within it until 1523 (shown in the union).'}],
+['iceland0','Icelandic Commonwealth','930','1262',{q:'Q62389',t:['norway0'],aka:'Iceland, Althing, Free State',note:'Its chieftains submitted to the King of Norway in the Old Covenant.'}],
 ['iceland','Iceland','1918-12-01',null,{f:['denmark'],n:[['1918-12-01','Kingdom of Iceland'],['1944-06-17','Iceland']],note:'Sovereign kingdom in personal union with Denmark until the 1944 republic.',q:'Q189'}],
 ['sweden','Sweden','1523-06-06',null,{r:'sweden0',note:'Left the Kalmar Union under Gustav Vasa.',f:['denmark'],n:[['1523-06-06','Sweden'],['1814-11-04','Sweden–Norway'],['1905-06-07','Sweden']],aka:'Sweden-Norway union',q:'Q34'}],
 ['norway1','Kingdom of Norway (1814)','1814-05-17','1814-11-04',{f:['denmark'],t:['sweden'],q:'Q2597352',note:'Declared independence under the Eidsvoll constitution rather than accept transfer to Sweden; entered union with Sweden after a short war.'}],
@@ -206,7 +232,7 @@ DATA.eu=[
 ['naples0','Kingdom of Naples','1130-12-25','1501-08-02',{n:[['1130-12-25','Kingdom of Sicily'],['1282-03-30','Kingdom of Naples']],t:['france','spain'],q:'Q173065',aka:'Naples, Aragonese Naples',note:'Founded by the Norman Roger II; lost the island of Sicily to Aragon in the Sicilian Vespers (1282). Held by Alfonso V of Aragon 1442–58 (shown as continuous). France and Spain partitioned the kingdom in 1501; Spain took all of it by 1504 and ruled it until 1707.'}],
 ['trinacria','Kingdom of Sicily (island)','1282-03-30','1409-07-25',{q:'Q188586',f:['naples0'],t:['aragon'],aka:'Trinacria, Sicily, Sicilian Vespers',note:'The island rose against Charles of Anjou and took Peter III of Aragon as king; it passed to the Crown of Aragon when Martin the Younger died.'}],
 ['twosicilies','Kingdom of the Two Sicilies','1734-05-15','1861-02-13',{r:'naples0',f:['ah'],t:['italy'],q:'Q180393',n:[['1734-05-15','Kingdom of Naples'],['1816-12-08','Kingdom of the Two Sicilies']],aka:'Naples, Sicily, Kingdom of Naples',note:'Naples was ruled from Madrid until 1707 and from Vienna until 1734, when Charles of Bourbon took it as a kingdom of its own (Sicily followed in 1735). Napoleon’s kings held Naples 1806–15 while the Bourbons kept Sicily. Ended with the fall of Gaeta.'}],
-['papal','Papal States',null,'1870-09-20',{t:['italy'],q:'Q170174',aka:'Pontifical State, Holy See, Rome',note:'Annexed by France 1809–14 (shown as continuous). Reduced to Rome and Lazio in 1860; taken by Italy in 1870.'}],
+['papal','Papal States','756','1870-09-20',{t:['italy'],q:'Q170174',aka:'Pontifical State, Holy See, Rome',note:'Annexed by France 1809–14 (shown as continuous). Reduced to Rome and Lazio in 1860; taken by Italy in 1870.'}],
 ['roman1849','Roman Republic (1849)','1849-02-09','1849-07-04',{f:['papal'],t:['papal'],lim:1,q:'Q1072140',note:'Revolutionary republic, crushed by French intervention.'}],
 ['vatican','Vatican City','1929-02-11',null,{f:['italy'],r:'papal',aka:'Holy See, Lateran Treaty',q:'Q237'}],
 ['siena','Republic of Siena','1125','1555-04-17',{t:['etruria'],q:'Q736727',aka:'Siena',note:'Taken by Spanish and Florentine troops after a long siege; Spain handed it to Florence in 1557.'}],
@@ -220,24 +246,24 @@ DATA.eu=[
 ['parma','Duchy of Parma','1814-04-11','1860-03-18',{f:['france'],t:['italy'],r:'parma0',q:'Q165040',aka:'Parma and Piacenza'}],
 ['modena0','Duchy of Modena','1471-04-14','1797-06-29',{q:'Q252580',n:[['1471-04-14','Duchy of Ferrara'],['1598-01-28','Duchy of Modena']],t:['cisalpine'],aka:'Modena and Reggio, Ferrara, Este',note:'Borso d’Este, lord of Ferrara, was made duke by the Pope in 1471. The Este dukes ruled Ferrara, Modena and Reggio; the Pope took Ferrara in 1598 and they moved to Modena. Occupied by France in 1796; its lands went into the Cispadane and then the Cisalpine Republic.'}],
 ['modena','Duchy of Modena','1814-07-14','1860-03-18',{f:['france'],t:['italy'],r:'modena0',q:'Q252580',aka:'Modena and Reggio'}],
-['venice','Republic of Venice',null,'1797-05-12',{t:['ah'],q:'Q4948',aka:'Venetian Republic, La Serenissima, Venezia',note:'Ended by Napoleon in May 1797; the Treaty of Campo Formio gave the city and most of its lands to Austria.'}],
+['venice','Republic of Venice','697','1797-05-12',{f:['byzantine'],t:['ah'],q:'Q4948',aka:'Venetian Republic, La Serenissima, Venezia',note:'Ended by Napoleon in May 1797; the Treaty of Campo Formio gave the city and most of its lands to Austria.'}],
 ['cisalpine','Cisalpine Republic','1797-06-29','1814-04-20',{f:['ah'],t:['ah'],q:'Q213353',n:[['1797-06-29','Cisalpine Republic'],['1802-01-26','Italian Republic'],['1805-03-17','Kingdom of Italy (Napoleonic)']],aka:'Italian Republic, Napoleonic Kingdom of Italy',note:'French client state in northern Italy, built from Austrian Lombardy, Modena and the northern Papal States; Lombardy and Venetia went to Austria.'}],
 ['liguria','Ligurian Republic','1099','1805-06-04',{note:'The commune of Genoa formed in 1099.',t:['france'],q:'Q659312',n:[['1099','Republic of Genoa'],['1797-06-14','Ligurian Republic']],aka:'Genoa, Republic of Genoa'}],
 ['rhodes','Knights of Rhodes','1310-08-15','1522-12-22',{f:['byzantine'],t:['ottoman'],aka:'Knights Hospitaller, Order of St John, Rhodes',note:'The Hospitallers conquered Rhodes from the Byzantines in 1306–10. The Hospitallers surrendered Rhodes to Suleiman the Magnificent after a six-month siege.'}],
 ['hospitaller','Malta (Knights Hospitaller)','1530-10-26','1798-06-12',{r:'rhodes',t:['france'],aka:'Knights of Malta, Order of St John, Hospitaller Malta',note:'Charles V gave Malta to the order in 1530; Napoleon took it on his way to Egypt in 1798.'}],
 ['corsica','Corsican Republic','1755-11-18','1769-06-13',{f:['liguria'],t:['france'],lim:1,q:'Q71234',aka:'Corsica, Pasquale Paoli',note:'Pasquale Paoli’s republic broke away from Genoa, which sold its claim to France in 1768; conquered by France in 1769.'}],
-['byzantine','Byzantine Empire',null,'1453-05-29',{q:'Q12544',t:['ottoman'],n:[[null,'Byzantine Empire'],['1204-04-13','Empire of Nicaea'],['1261-07-25','Byzantine Empire']],aka:'Eastern Roman Empire, Constantinople, Nicaea, Komnenos, Palaiologos',note:'After the Fourth Crusade took Constantinople (1204) the empire carried on from Nicaea (shown as one line) and retook the city in 1261. Mehmed II took Constantinople in 1453.'}],
+['byzantine','Byzantine Empire',null,'1453-05-29',{q:'Q12544',t:['ottoman'],n:[[null,'Roman Empire'],['395-01-17','Byzantine Empire'],['1204-04-13','Empire of Nicaea'],['1261-07-25','Byzantine Empire']],aka:'Roman Empire, Eastern Roman Empire, Augustus, Constantine, Constantinople, Nicaea, Komnenos, Palaiologos',note:'Shown from AD 1 as the Roman Empire. When Theodosius I died in 395 it was divided for good; the eastern half, ruled from Constantinople, carried on as the Byzantine (Eastern Roman) Empire on this row. After the Fourth Crusade took Constantinople (1204) the empire carried on from Nicaea (shown as one line) and retook the city in 1261. Mehmed II took Constantinople in 1453.'}],
 ['latin','Latin Empire','1204-05-16','1261-07-25',{q:'Q178897',f:['byzantine'],t:['byzantine'],aka:'Romania, Empire of Constantinople, Fourth Crusade',note:'Set up by the Fourth Crusade in Constantinople; Nicaea retook the city in 1261.'}],
 ['trebizond','Empire of Trebizond','1204-04','1461-08-15',{q:'Q178913',f:['byzantine'],t:['ottoman'],aka:'Trebizond, Trabzon, Grand Komnenoi',note:'Founded by the Komnenoi just before Constantinople fell to the crusaders; taken by Mehmed II.'}],
-['bulgaria0','First Bulgarian Empire',null,'1018',{q:'Q203817',t:['byzantine'],aka:'Bulgaria, Samuel of Bulgaria',note:'Conquered by Basil II the Bulgar-Slayer.'}],
+['bulgaria0','First Bulgarian Empire','681','1018',{q:'Q203817',t:['byzantine'],aka:'Bulgaria, Samuel of Bulgaria',note:'Conquered by Basil II the Bulgar-Slayer.'}],
 ['bulgaria2','Second Bulgarian Empire','1185','1396',{q:'Q420759',f:['byzantine'],r:'bulgaria0',t:['ottoman'],aka:'Bulgaria, Tarnovo, Asen',note:'Rose against Byzantium under the Asen brothers; the Ottomans took Tarnovo in 1393 and Vidin in 1396.'}],
 ['serbia0','Serbia','1166','1459-06-20',{f:['byzantine'],t:['ottoman'],n:[['1166','Grand Principality of Serbia'],['1217','Kingdom of Serbia'],['1346-04-16','Serbian Empire'],['1371','Serbia (Lazar)'],['1402','Serbian Despotate']],aka:'Nemanjić, Stefan Dušan, Serbian Empire, Kosovo, Smederevo',note:'United by Stefan Nemanja; an empire under Stefan Dušan. Fragmented after 1371 and an Ottoman vassal after Kosovo (1389, shown as continuous); conquered in 1459.'}],
 ['zeta','Zeta','1356','1499',{q:'Q178085',f:['serbia0'],t:['ottoman'],aka:'Zeta, Crnojević, Montenegro',note:'Independent of Serbia under the Balšić and then the Crnojević lords; annexed by the Ottomans in 1499.'}],
 ['cyprusk','Kingdom of Cyprus','1192-05','1489-02-26',{q:'Q213638',f:['byzantine'],t:['venice'],aka:'Cyprus, Lusignan',note:'Richard I took the island from Isaac Komnenos in 1191 and it passed to Guy of Lusignan; its last queen, Catherine Cornaro, ceded it to Venice.'}],
 ['ragusa','Republic of Ragusa','1358-02-18','1808-01-31',{note:'Under Venice from 1205 until the Treaty of Zadar (1358).',f:['venice'],t:['france'],q:'Q208169',aka:'Dubrovnik'}],
-['sanmarino','San Marino',null,null,{q:'Q238'}],
-['hungaryk','Kingdom of Hungary','1000-12-25','1526-08-29',{t:['ah','ottoman'],q:'Q171150',aka:'Hungary, Jagiellonian Hungary, Bohemia',note:'Stephen I was crowned the first king of Hungary at Christmas 1000. Its king Louis II died at Mohács; the Habsburgs won the crown and the Ottomans took the centre of the country.'}],
-['croatia0','Kingdom of Croatia',null,'1102',{q:'Q858841',t:['hungaryk'],aka:'Croatia, Trpimirović',note:'Entered a personal union with Hungary in 1102, which it kept until 1918.'}],
+['sanmarino','San Marino','301-09-03',null,{note:'Founded, by tradition, by Saint Marinus in 301.',q:'Q238'}],
+['hungaryk','Kingdom of Hungary','895','1526-08-29',{t:['ah','ottoman'],n:[['895','Principality of Hungary'],['1000-12-25','Kingdom of Hungary']],q:'Q171150',aka:'Hungary, Jagiellonian Hungary, Bohemia',note:'The Magyars settled the Carpathian Basin from 895. Stephen I was crowned the first king of Hungary at Christmas 1000. Its king Louis II died at Mohács; the Habsburgs won the crown and the Ottomans took the centre of the country.'}],
+['croatia0','Kingdom of Croatia','925','1102',{q:'Q858841',t:['hungaryk'],aka:'Croatia, Trpimirović',note:'Entered a personal union with Hungary in 1102, which it kept until 1918.'}],
 ['bosnia0','Kingdom of Bosnia','1154','1463-06',{q:'Q2980623',t:['ottoman'],n:[['1154','Banate of Bosnia'],['1377-10-26','Kingdom of Bosnia']],aka:'Bosnia, Kotromanić, Tvrtko',note:'Its bans were vassals of Hungary in name; Tvrtko I took the royal title in 1377. Conquered by Mehmed II.'}],
 ['wallachia','Wallachia','1330-11-12','1417',{q:'Q389004',f:['hungaryk'],t:['ottoman'],aka:'Wallachia, Basarab, Mircea the Elder, Vlad the Impaler',note:'Basarab I won independence from Hungary at Posada (1330). An Ottoman vassal from 1417 (vassals are not shown); united with Moldavia as Romania in 1859.'}],
 ['moldavia','Moldavia','1359','1538',{q:'Q10957559',f:['hungaryk'],t:['ottoman'],aka:'Moldavia, Stephen the Great',note:'Bogdan I broke away from Hungary in 1359. Paid tribute to the Ottomans from 1456 and became a vassal in 1538 (vassals are not shown).'}],
@@ -251,7 +277,7 @@ DATA.eu=[
 ['slovak1','Slovak Republic (1939–45)','1939-03-14','1945-04-04',{f:['cs1'],t:['cs2'],lim:1,note:'German client state during WWII.'}],
 ['slovakia','Slovakia','1993-01-01',null,{f:['cs2'],r:'slovak1',q:'Q214'}],
 ['russia','Russia / Soviet Union','1263',null,{note:'Tributary of the Golden Horde until the Great Stand on the Ugra (1480).',f:['vladimir'],n:[['1263','Principality of Moscow'],['1389','Grand Duchy of Moscow'],['1547-01-16','Tsardom of Russia'],['1721-11-02','Russian Empire'],['1917-09-14','Russian Republic'],['1917-11-07','Soviet Russia'],['1922-12-30','Soviet Union'],['1991-12-26','Russia']],aka:'USSR, Soviet Union, RSFSR, Russian Federation, Russian Empire, Tsardom of Russia, Muscovy, Grand Duchy of Moscow, Ivan the Terrible',q:'Q159'}],
-['kievanrus','Kievan Rus',null,'1240-12-06',{q:'Q1108445',t:['mongol'],aka:'Rus, Kyiv, Kiev, Yaroslav the Wise',note:'Divided among princes of the Rurikid house after 1132; the Mongols sacked Kyiv in 1240.'}],
+['kievanrus','Kievan Rus','882','1240-12-06',{q:'Q1108445',t:['mongol'],aka:'Rus, Kyiv, Kiev, Yaroslav the Wise',note:'Divided among princes of the Rurikid house after 1132; the Mongols sacked Kyiv in 1240.'}],
 ['novgorod','Novgorod Republic','1136','1478-01-15',{q:'Q151536',f:['kievanrus'],t:['russia'],aka:'Novgorod, Lord Novgorod the Great',note:'Expelled its prince in 1136; annexed by Ivan III of Moscow.'}],
 ['vladimir','Vladimir-Suzdal','1157','1331',{q:'Q83546',f:['kievanrus'],t:['russia'],aka:'Grand Principality of Vladimir, Suzdal, Andrey Bogolyubsky',note:'The leading Rus principality from Andrey Bogolyubsky’s reign; its grand title passed for good to the princes of Moscow under Ivan Kalita.'}],
 ['galicia','Galicia–Volhynia','1199','1349',{q:'Q239502',f:['kievanrus'],t:['plc'],aka:'Kingdom of Ruthenia, Halych, Volhynia, Daniel of Galicia',note:'Casimir III of Poland took Galicia in 1349; Lithuania took Volhynia.'}],
@@ -261,7 +287,7 @@ DATA.eu=[
 ['lithuania0','Grand Duchy of Lithuania','1236','1569-07-01',{q:'Q49683',t:['plc'],aka:'Lithuania',note:'United by Mindaugas, who was crowned king in 1253. In personal union with Poland; merged into the Commonwealth by the Union of Lublin, keeping its own laws and army.'}],
 ['livonia','Livonian Confederation','1207-02-02','1561-11-28',{q:'Q1064825',n:[['1207-02-02','Terra Mariana'],['1435-12-04','Livonian Confederation']],t:['plc','sweden'],aka:'Livonia, Livonian Order, Terra Mariana',note:'Crusader states of the Livonian Order and the bishops, recognized by the Emperor in 1207. Broken up in the Livonian War: Lithuania took Livonia and Courland became its vassal, Sweden took Estonia.'}],
 ['teutonic','State of the Teutonic Order','1230','1525-04-10',{q:'Q156020',t:['plc'],aka:'Teutonic Knights, Prussia, Marienburg',note:'Conquered Prussia from the 1230s; a Polish fief from 1466. Its last grand master became the first Duke of Prussia under the Polish crown in 1525.'}],
-['plc','Polish–Lithuanian Commonwealth',null,'1795-10-24',{n:[[null,'Duchy of Poland'],['1025-04-18','Kingdom of Poland'],['1569-07-01','Polish–Lithuanian Commonwealth']],t:['russia','prussia','ah'],q:'Q172107',aka:'Poland, Lithuania, Rzeczpospolita, Partitions of Poland, Poland-Lithuania',note:'Split among Piast dukes 1138–1320 (shown as continuous). Poland and Lithuania shared their kings from 1386 and became one commonwealth by the Union of Lublin (1569). Lost land to Russia, Prussia and Austria in the partitions of 1772 and 1793 and was divided up entirely in 1795.'}],
+['plc','Polish–Lithuanian Commonwealth','960','1795-10-24',{n:[[null,'Duchy of Poland'],['1025-04-18','Kingdom of Poland'],['1569-07-01','Polish–Lithuanian Commonwealth']],t:['russia','prussia','ah'],q:'Q172107',aka:'Poland, Lithuania, Rzeczpospolita, Partitions of Poland, Poland-Lithuania',note:'Split among Piast dukes 1138–1320 (shown as continuous). Poland and Lithuania shared their kings from 1386 and became one commonwealth by the Union of Lublin (1569). Lost land to Russia, Prussia and Austria in the partitions of 1772 and 1793 and was divided up entirely in 1795.'}],
 ['crimea0','Crimean Khanate','1441','1478',{f:['goldenhorde'],t:['ottoman'],aka:'Crimea, Crimean Tatars, Giray',note:'Founded by Hacı Giray; an Ottoman vassal from 1478 (vassals are not shown).'}],
 ['crimea','Crimean Khanate','1774-07-21','1783-04-19',{f:['ottoman'],t:['russia'],q:'Q160440',aka:'Crimea, Crimean Tatars',note:'An Ottoman vassal until the Treaty of Küçük Kaynarca made it independent in 1774; annexed by Russia in 1783.'}],
 ['warsaw','Duchy of Warsaw','1807-07-22','1815-06-09',{f:['prussia'],t:['russia'],q:'Q152115',note:'Napoleonic client state; most of it became the Russian-ruled Kingdom of Poland (Congress Poland).'}],
@@ -301,7 +327,17 @@ DATA.eu=[
 // ---- data/ca.js ----
 // ca: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.ca=[
-['karakhanid','Kara-Khanid Khanate',null,'1212',{q:'Q494354',t:['khwarazm'],aka:'Qarakhanids, Ilek Khans, Kashgar, Samarkand',note:'A Turkic khanate split into eastern and western halves; vassals of the Seljuks and then the Qara Khitai, ended by the Khwarazmshah.'}],
+['armenia0','Kingdom of Armenia',null,'428',{q:'Q208404',t:['sasanian'],aka:'Arsacid Armenia, Greater Armenia, Tiridates III',note:'Ruled by a branch of the Parthian Arsacids and fought over by Rome and Persia; the first state to adopt Christianity, about 301. Partitioned in 387; the Persian part was made a province in 428.'}],
+['iberia0','Kingdom of Iberia',null,'580',{q:'Q19083',t:['sasanian'],aka:'Kartli, Iberia, Mtskheta, Chosroids',note:'Eastern Georgian kingdom, Christian from about 337; the Sasanians abolished its monarchy in 580.'}],
+['abkhazia0','Kingdom of Abkhazia','778','1008',{q:'Q325493',t:['georgia0'],aka:'Abkhazia, Egrisi, Kutaisi, Leon II',note:'Leon II threw off Byzantine rule about 778. Bagrat III inherited it in 978 and united it with the lands of the Bagratids as the Kingdom of Georgia.'}],
+['tao','Kingdom of the Iberians','888','1008',{q:'Q154816',t:['georgia0'],aka:'Tao-Klarjeti, Bagratids, Adarnase IV',note:'Adarnase IV of the Bagratids took the title of king in 888; his descendant Bagrat III united the Georgian lands as the Kingdom of Georgia.'}],
+['khazars','Khazar Khaganate','650','969',{q:'Q2090473',t:['kievanrus'],aka:'Khazaria, Khazars, Itil',note:'Turkic khaganate between the Caspian and the Black Sea, whose rulers adopted Judaism; Sviatoslav of Kyiv sacked its capital Itil in 965–969.'}],
+['kushan','Kushan Empire','30','375',{q:'Q25979',t:['sasanian'],aka:'Kushans, Kanishka, Kujula Kadphises, Bactria, Gandhara, Mathura, Yuezhi',note:'Founded by Kujula Kadphises of the Yuezhi; under Kanishka it ruled from Central Asia to the Ganges. The Sasanians took its western lands in the 230s, and the rest faded by about 375. Both dates are approximate.'}],
+['hephthalite','Hephthalite Empire','450','560',{q:'Q26576',t:['gokturk','sasanian'],aka:'White Huns, Hephthalites, Hunas',note:'Nomad empire of Bactria that defeated the Sasanians and raided India; destroyed about 560 by the Göktürks and the Sasanians together.'}],
+['westturkic','Western Turkic Khaganate','603','657',{q:'Q874357',f:['gokturk'],t:['tang'],aka:'Onoq, Western Göktürks, Tong Yabghu',note:'The western half of the Göktürk empire, from the Altai to the Oxus; the Tang defeated its last khagan in 657.'}],
+['tahirid','Tahirid dynasty','821','873',{q:'Q373981',f:['abbasid'],t:['saffarid'],aka:'Tahirids, Khorasan, Nishapur',note:'Hereditary governors of Khorasan for the Abbasids; the Saffarids took Nishapur in 873.'}],
+['samanid','Samanid Empire','819','999',{q:'Q12150341',f:['abbasid'],t:['karakhanid','ghaznavid'],aka:'Samanids, Bukhara, Samarkand, Ismail Samani',note:'Persian dynasty of Bukhara, Abbasid governors who became independent; the Kara-Khanids took Bukhara in 999 and the Ghaznavids its lands south of the Oxus.'}],
+['karakhanid','Kara-Khanid Khanate','840','1212',{q:'Q494354',t:['khwarazm'],aka:'Qarakhanids, Ilek Khans, Kashgar, Samarkand',note:'A Turkic khanate split into eastern and western halves; vassals of the Seljuks and then the Qara Khitai, ended by the Khwarazmshah.'}],
 ['khwarazm','Khwarazmian Empire','1077','1231',{q:'Q63134381',f:['seljuk'],t:['mongol'],aka:'Khwarazmshahs, Khorezm, Anushtegin, Muhammad II, Jalal ad-Din',note:'Seljuk governors who became independent and conquered Iran and Transoxiana; destroyed by Genghis Khan in 1219–21, its last shah died in 1231.'}],
 ['qarakhitai','Qara Khitai','1124','1218',{q:'Q862304',f:['liao'],t:['mongol'],aka:'Western Liao, Kara Khitan, Gurkhan',note:'Founded in Central Asia by Khitan who fled the fall of the Liao; taken over by Kuchlug of the Naimans and conquered by the Mongols.'}],
 ['chagatai','Chagatai Khanate','1225','1370-04-09',{q:'Q487829',f:['mongol'],t:['timurid'],aka:'Chagatai, Chagatai ulus, Transoxiana',note:'The ulus of Genghis Khan’s son Chagatai; it split in 1347 into Moghulistan in the east and a western khanate that Timur took over.'}],
@@ -314,7 +350,7 @@ DATA.ca=[
 ['sibir','Khanate of Sibir','1490','1598-08-20',{q:'Q190513',f:['goldenhorde'],t:['russia'],aka:'Sibir, Siberia, Kuchum',note:'Yermak’s Cossacks took its capital in 1582; Khan Kuchum’s last army was destroyed in 1598.'}],
 ['tuva','Tuvan Republic','1921-08-14','1944-10-11',{t:['russia'],lim:1,aka:'Tannu Tuva',note:'Recognized only by the USSR and Mongolia.'}],
 ['georgia0','Kingdom of Georgia','1008','1490',{q:'Q154667',aka:'Georgia, Bagrationi, Tamar, David the Builder',note:'United by Bagrat III; at its height under David IV and Tamar. Mongol and Timurid invasions weakened it, and it broke into Kartli, Kakheti and Imereti in 1490.'}],
-['ani','Bagratid Armenia',null,'1045',{q:'Q2622868',t:['byzantine'],aka:'Kingdom of Armenia, Ani, Bagratuni',note:'Its capital Ani was ceded to Byzantium in 1045.'}],
+['ani','Bagratid Armenia','885','1045',{f:['abbasid'],q:'Q2622868',t:['byzantine'],aka:'Kingdom of Armenia, Ani, Bagratuni',note:'Its capital Ani was ceded to Byzantium in 1045.'}],
 ['kartli','Kingdom of Kartli-Kakheti','1490','1801-09-12',{f:['georgia0'],t:['russia'],q:'Q282475',n:[['1490','Kingdom of Kartli'],['1762-01','Kingdom of Kartli-Kakheti']],aka:'Georgia, Kartli-Kakheti, Kartli, Kakheti, Erekle II',note:'Under Persian overlordship for much of the early 1700s; Erekle II united Kartli and Kakheti in 1762. Annexed by Russia under Tsar Alexander I.'}],
 ['imereti','Kingdom of Imereti','1490','1810-02-20',{f:['georgia0'],t:['russia'],q:'Q1069959',aka:'Imeretia'}],
 ['circassia','Circassia',null,'1864-05-21',{t:['russia'],lim:1,q:'Q1408764',note:'A confederation of Circassian tribes, conquered at the end of the Russo-Circassian War.'}],
@@ -336,8 +372,26 @@ DATA.ca=[
 // ---- data/me.js ----
 // me: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.me=[
-['abbasid','Abbasid Caliphate',null,'1258-02-10',{q:'Q12536',t:['ilkhanate'],aka:'Abbasids, Baghdad, Caliphate',note:'The caliphs were under Buyid and then Seljuk sultans until the 1150s. Hulagu’s Mongols sacked Baghdad in 1258.'}],
-['buyid','Buyid dynasty',null,'1062',{q:'Q273874',t:['seljuk'],aka:'Buwayhids, Buyids, Daylamites',note:'Shia emirs ruling western Iran and Iraq in the name of the Abbasid caliph; displaced by the Seljuks.'}],
+['parthia','Parthian Empire',null,'224-04-28',{q:'Q1986139',aka:'Arsacids, Ctesiphon, Parthia',note:'The Arsacid empire of Iran and Mesopotamia, Rome’s eastern rival; Ardashir I defeated its last king at Hormozdgan.'}],
+['sasanian','Sasanian Empire','224-04-28','651',{q:'Q83891',r:'parthia',t:['rashidun'],aka:'Sassanids, Sasanids, Eranshahr, Ctesiphon, Shapur, Khosrow',note:'Ardashir I’s Persian empire, Rome’s great rival for four centuries; the Arabs conquered it after Qadisiyyah (636) and Nahavand (642), and its last shah, Yazdegerd III, was killed in 651.'}],
+['nabataea','Nabataean Kingdom',null,'106',{q:'Q11029653',t:['byzantine'],aka:'Nabataeans, Petra',note:'Arab trading kingdom of Petra; Trajan annexed it as the province of Arabia Petraea.'}],
+['mauretania','Mauretania',null,'40',{t:['byzantine'],aka:'Juba II, Ptolemy of Mauretania, Caesarea',note:'Roman client kingdom in northwest Africa; Caligula had its king Ptolemy killed, and it was made two provinces.'}],
+['palmyra','Palmyrene Empire','270','273',{q:'Q877875',f:['byzantine'],t:['byzantine'],lim:1,aka:'Zenobia, Palmyra, Vaballathus',note:'Queen Zenobia of Palmyra took Egypt and much of Anatolia from Rome; Aurelian defeated her and sacked Palmyra.'}],
+['himyar','Himyarite Kingdom',null,'525',{q:'Q289577',t:['aksum'],aka:'Himyar, Yemen, Saba, Zafar, Dhu Nuwas',note:'Ruled Yemen and at times much of Arabia; its Jewish king Dhu Nuwas was overthrown by an army from Aksum.'}],
+['lakhmid','Lakhmid kingdom','300','602',{q:'Q943191',t:['sasanian'],aka:'Lakhmids, al-Hira, Nasrids',note:'Arab kingdom of al-Hira on the Euphrates, Persia’s client; Khosrow II abolished it. Its start is approximate.'}],
+['ghassanid','Ghassanid kingdom','220','638',{q:'Q733668',t:['rashidun'],aka:'Ghassanids, Jabala',note:'Christian Arab kingdom on the Syrian frontier, Byzantium’s client; ended by the Muslim conquest of Syria. Its start is approximate.'}],
+['vandal','Vandal Kingdom','439-10-19','534-03',{q:'Q10416611',f:['westrome'],t:['byzantine'],aka:'Vandals, Alans, Carthage, Genseric, Gaiseric, Gelimer',note:'The Vandals crossed from Spain in 429, took Carthage in 439 and sacked Rome in 455. Belisarius conquered the kingdom for Justinian.'}],
+['rashidun','Rashidun Caliphate','622-09-24','661-01-28',{q:'Q12490507',n:[['622-09-24','Medina (Muhammad)'],['632-06-08','Rashidun Caliphate']],aka:'Rashidun, Medina, Muhammad, Abu Bakr, Umar, Uthman, Ali, Caliphate, Ummah',note:'Muhammad’s community at Medina, from the Hijra in 622, united Arabia; the first four caliphs after his death in 632 conquered Syria, Iraq, Egypt and Persia. After Ali was murdered in 661, Muawiya became caliph.'}],
+['umayyad','Umayyad Caliphate','661-01-28','750-01-25',{q:'Q8575586',r:'rashidun',aka:'Umayyads, Damascus, Muawiya, Abd al-Malik',note:'Ruled from Damascus, it reached from Spain to the Indus. The Abbasids defeated it at the Zab in 750; a surviving prince founded the Emirate of Córdoba.'}],
+['idrisid','Idrisid dynasty','788','974',{q:'Q431575',f:['abbasid'],t:['cordoba'],aka:'Idrisids, Fez, Idris I',note:'Founded in Morocco by Idris I, a descendant of Ali who fled the Abbasids; its last emir surrendered to the Umayyads of Córdoba.'}],
+['rustamid','Rustamid dynasty','777','909',{q:'Q940123',t:['fatimid'],aka:'Rustamids, Tahert, Ibadi',note:'Ibadi imamate of Tahert in western Algeria; destroyed by the Fatimids.'}],
+['aghlabid','Aghlabid dynasty','800','909',{q:'Q207600',f:['abbasid'],t:['fatimid'],aka:'Aghlabids, Ifriqiya, Kairouan',note:'Abbasid governors of Ifriqiya who ruled as hereditary emirs and conquered Sicily; overthrown by the Fatimids.'}],
+['tulunid','Tulunid dynasty','868','905-01',{q:'Q726798',f:['abbasid'],t:['abbasid'],aka:'Tulunids, Ahmad ibn Tulun, Egypt',note:'Ahmad ibn Tulun, governor of Egypt, made it independent and took Syria; the Abbasids won it back in 905.'}],
+['ikhshidid','Ikhshidid dynasty','935','969-07',{q:'Q828665',t:['fatimid'],aka:'Ikhshidids, Kafur, Egypt',note:'Autonomous rulers of Egypt and southern Syria; the Fatimids took Egypt in 969 and founded Cairo.'}],
+['hamdanid','Hamdanid dynasty','890','1002',{q:'Q837187',t:['fatimid'],aka:'Hamdanids, Sayf al-Dawla, Mosul, Aleppo',note:'Arab dynasty of Mosul and, from 945, Aleppo; the last of the Aleppo line was displaced and the city passed to Fatimid overlordship.'}],
+['saffarid','Saffarid dynasty','861','1003',{q:'Q45310',t:['ghaznavid'],aka:'Saffarids, Sistan, Yaqub ibn al-Layth',note:'Founded in Sistan by the coppersmith Yaqub ibn al-Layth, who conquered most of Iran; reduced to Sistan, it was taken by Mahmud of Ghazni.'}],
+['abbasid','Abbasid Caliphate','750-01-25','1258-02-10',{r:'umayyad',q:'Q12536',t:['ilkhanate'],aka:'Abbasids, Baghdad, Caliphate',note:'The caliphs were under Buyid and then Seljuk sultans until the 1150s. Hulagu’s Mongols sacked Baghdad in 1258.'}],
+['buyid','Buyid dynasty','934','1062',{q:'Q273874',t:['seljuk'],aka:'Buwayhids, Buyids, Daylamites',note:'Shia emirs ruling western Iran and Iraq in the name of the Abbasid caliph; displaced by the Seljuks.'}],
 ['seljuk','Seljuk Empire','1037','1194',{q:'Q3708094',t:['khwarazm'],aka:'Great Seljuk Empire, Seljuks, Tughril, Alp Arslan, Malik-Shah',note:'Turkic conquerors of Iran, Iraq and much of Anatolia; it fragmented after 1092, and its last sultan in Iran was killed by the Khwarazmshah in 1194.'}],
 ['rum','Sultanate of Rum','1077','1308',{q:'Q975405',f:['seljuk'],t:['ilkhanate'],aka:'Seljuks of Rum, Konya, Iconium',note:'A Mongol vassal after Köse Dağ (1243); it dissolved into Turkish beyliks.'}],
 ['zengid','Zengid dynasty','1127','1174-05-15',{q:'Q189545',f:['seljuk'],t:['ayyubid'],aka:'Zengids, Zengi, Nur ad-Din, Mosul, Aleppo',note:'Seljuk atabegs of Mosul and Aleppo; after Nur ad-Din died, Saladin took Syria.'}],
@@ -355,7 +409,7 @@ DATA.me=[
 ['aqqoyunlu','Aq Qoyunlu','1378','1503-06-21',{t:['iran'],q:'Q555994',aka:'White Sheep Turkomans, Ak Koyunlu',note:'Turkoman confederation ruling Iran and eastern Anatolia; destroyed by Ismail I.'}],
 ['mamluk','Mamluk Sultanate','1250-05-02','1517-01-22',{r:'ayyubid',t:['ottoman'],q:'Q282428',aka:'Mamluks, Egypt, Cairo',note:'Mamluk soldiers killed the last Ayyubid sultan of Egypt in 1250 and stopped the Mongols at Ain Jalut in 1260. Ruled Egypt, Syria and the Hejaz; conquered by Selim I at Marj Dabiq (1516) and Ridaniya (1517).'}],
 ['rasulid','Rasulid Yemen','1229','1517',{q:'Q2132267',f:['ayyubid'],t:['mamluk'],n:[['1229','Rasulid Sultanate'],['1454','Tahirid Sultanate']],aka:'Rasulids, Tahirids, Yemen, Zabid, Taiz',note:'Ayyubid governors who made themselves sultans of Yemen; the Tahirids followed in 1454 and fell to the Mamluks in 1517.'}],
-['fatimid','Fatimid Caliphate',null,'1171-09-13',{q:'Q160307',t:['ayyubid'],aka:'Fatimids, Cairo, Ismaili caliphate',note:'Shia caliphs ruling Egypt; Saladin, their vizier, abolished the caliphate.'}],
+['fatimid','Fatimid Caliphate','909','1171-09-13',{q:'Q160307',t:['ayyubid'],aka:'Ubayd Allah al-Mahdi, Fatimids, Cairo, Ismaili caliphate',note:'Shia caliphs ruling Egypt; Saladin, their vizier, abolished the caliphate.'}],
 ['ayyubid','Ayyubid Sultanate','1171-09-13','1250-05-02',{q:'Q63135869',r:'fatimid',t:['mamluk'],aka:'Ayyubids, Saladin, Salah ad-Din',note:'Saladin’s sultanate of Egypt and Syria; it took Jerusalem from the crusaders in 1187. Ayyubid princes held parts of Syria until 1260.'}],
 ['yemenimam','Zaydi Imamate of Yemen','1635','1872-04',{f:['ottoman'],t:['ottoman'],aka:'Qasimid, Yemen, Sanaa',note:'The Qasimid imams drove the Ottomans out in 1635; the Ottomans took the coast back in 1849 and Sanaa in 1872.'}],
 ['sennar','Funj Sultanate of Sennar','1504','1821-06-14',{t:['ottoman'],q:'Q1475713',aka:'Funj, Sennar, Blue Sultanate, Sudan',note:'Conquered by Muhammad Ali’s Ottoman Egyptian army.'}],
@@ -367,7 +421,7 @@ DATA.me=[
 ['yemenn','North Yemen','1918-10-30','1990-05-22',{f:['ottoman'],t:['yemen'],n:[['1918-10-30','Kingdom of Yemen'],['1962-09-26','Yemen Arab Republic']],aka:'Mutawakkilite Kingdom of Yemen, YAR',q:'Q267584'}],
 ['yemens','South Yemen','1967-11-30','1990-05-22',{f:['uk'],t:['yemen'],aka:"People's Democratic Republic of Yemen, Aden",q:'Q199841'}],
 ['yemen','Yemen','1990-05-22',null,{r:'yemenn',q:'Q805'}],
-['oman','Oman',null,null,{note:'The Portuguese held Muscat 1507–1650. The Al Said dynasty took power in 1744.',n:[[null,'Imamate of Oman'],['1744','Muscat and Oman'],['1970-08-09','Oman']],q:'Q842'}],
+['oman','Oman','751',null,{note:'The first Ibadi imamate was set up in 751. The Portuguese held Muscat 1507–1650. The Al Said dynasty took power in 1744.',n:[[null,'Imamate of Oman'],['1744','Muscat and Oman'],['1970-08-09','Oman']],q:'Q842'}],
 ['iraq','Iraq','1932-10-03',null,{f:['uk'],aka:'Mesopotamia',q:'Q796'}],
 ['jordan','Jordan','1946-05-25',null,{f:['uk'],n:[['1946-05-25','Transjordan'],['1949-04-26','Jordan']],aka:'Transjordan',q:'Q810'}],
 ['syria1','Syria','1946-04-17','1958-02-22',{f:['france'],t:['egypt']}],
@@ -382,7 +436,7 @@ DATA.me=[
 ['uae','United Arab Emirates','1971-12-02',null,{f:['uk'],aka:'UAE, Trucial States',q:'Q878'}],
 ['morocco1','Morocco','1040','1912-03-30',{n:[['1040','Almoravid Empire'],['1147-04','Almohad Caliphate'],['1269-09-08','Marinid Sultanate'],['1472','Wattasid Sultanate'],['1549','Saadi Sultanate'],['1666','Alaouite Sultanate']],t:['france'],note:'Each dynasty took Marrakesh or Fez from the one before (shown as one line): the Almoravids, who also ruled al-Andalus, the Almohads (from 1147), the Marinids (from 1269), then the Wattasid, Saadi (from 1549) and Alaouite (from 1666) dynasties. Became a French (and Spanish) protectorate under the Treaty of Fez.',aka:'Sultanate of Morocco, Wattasid, Saadi, Alaouite'}],
 ['morocco','Morocco','1956-03-02',null,{f:['france'],r:'morocco1',q:'Q1028'}],
-['zirid','Zirid dynasty',null,'1148',{q:'Q205718',t:['naples0'],aka:'Zirids, Ifriqiya, Mahdia, Kairouan',note:'Fatimid governors of Ifriqiya who broke with Cairo in 1048; the Normans of Sicily took Mahdia in 1148.'}],
+['zirid','Zirid dynasty','973','1148',{f:['fatimid'],q:'Q205718',t:['naples0'],aka:'Zirids, Ifriqiya, Mahdia, Kairouan',note:'Fatimid governors of Ifriqiya who broke with Cairo in 1048; the Normans of Sicily took Mahdia in 1148.'}],
 ['hammadid','Hammadid dynasty','1014','1152',{q:'Q588672',f:['zirid'],t:['morocco1'],aka:'Hammadids, Béjaïa, Bougie',note:'A branch of the Zirids in what is now Algeria; conquered by the Almohads.'}],
 ['hafsid','Hafsid Sultanate','1229','1574-09-13',{f:['morocco1'],t:['ottoman'],q:'Q752662',aka:'Hafsids, Tunis, Ifriqiya',note:'Almohad governors of Ifriqiya who declared independence in 1229. A Spanish protectorate from 1535; conquered by the Ottomans in 1574.'}],
 ['tunis','Beylik of Tunis','1705-07-15','1881-05-12',{f:['ottoman'],r:'hafsid',t:['france'],q:'Q4899891',aka:'Tunis, Barbary States',note:'Ottoman from 1574; the Husainid beys founded their dynasty in 1705. Nominally Ottoman, in practice independent until the French protectorate.'}],
@@ -401,7 +455,11 @@ DATA.me=[
 // ---- data/af.js ----
 // af: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.af=[
-['ethiopia','Ethiopia',null,null,{n:[[null,'Ethiopia (Zagwe)'],['1270-08-10','Ethiopian Empire']],note:'Yekuno Amlak overthrew the Zagwe dynasty in 1270 and founded the Solomonic dynasty. Nearly conquered by Ahmad Gragn of Adal 1529–43. Occupied by Italy 1936–41.',aka:'Abyssinia',q:'Q115'}],
+['kush','Kingdom of Kush',null,'350',{q:'Q241790',t:['aksum'],aka:'Meroë, Meroe, Kush, Nubia, Kandake',note:'The kingdom of Meroë on the Nile; it declined in the 300s, and King Ezana of Aksum campaigned there about 350.'}],
+['aksum','Kingdom of Aksum','100','960',{q:'Q139377',aka:'Axum, Aksumite Empire, Ezana, Kaleb',note:'Trading kingdom of Eritrea and northern Ethiopia, Christian from King Ezana (about 330); it conquered Himyar in 525. It declined after the Arab conquests and fell about 960, by tradition to Queen Gudit; the Zagwe kings followed (on this row). Both dates are approximate.'}],
+['nobatia','Nobatia','400','700',{q:'Q568523',t:['makuria'],aka:'Nobadia, Faras, Nubia',note:'The northernmost Nubian kingdom, Christian from 543; merged into Makuria about 700.'}],
+['makuria','Makuria','540','1365',{q:'Q829356',aka:'Dongola, Nubia, Dotawo',note:'Christian Nubian kingdom of Old Dongola, which held off the Arab invasions in 642 and 652. Weakened by Mamluk interventions, it collapsed when Dongola was abandoned in 1365. Its start is approximate.'}],
+['ethiopia','Ethiopia','960',null,{r:'aksum',n:[[null,'Ethiopia (Zagwe)'],['1270-08-10','Ethiopian Empire']],note:'Yekuno Amlak overthrew the Zagwe dynasty in 1270 and founded the Solomonic dynasty. Nearly conquered by Ahmad Gragn of Adal 1529–43. Occupied by Italy 1936–41.',aka:'Abyssinia',q:'Q115'}],
 ['ifat','Ifat Sultanate','1285','1415',{q:'Q157727',t:['ethiopia'],aka:'Ifat, Walashma',note:'Conquered by Ethiopia; the Walashma family went on to found Adal.'}],
 ['adal','Adal Sultanate','1415','1577',{q:'Q2365048',aka:'Adal, Harar, Ahmad Gragn',note:'Its imam Ahmad Gragn overran most of Ethiopia in 1529–43; it broke up after moving its capital to Aussa in 1577.'}],
 ['eritrea','Eritrea','1993-05-24',null,{f:['ethiopia'],q:'Q986'}],
@@ -414,9 +472,9 @@ DATA.af=[
 ['southafrica','South Africa','1910-05-31',null,{f:['uk'],n:[['1910-05-31','Union of South Africa'],['1961-05-31','South Africa']],q:'Q258'}],
 ['namibia','Namibia','1990-03-21',null,{f:['southafrica'],aka:'South West Africa',q:'Q1030'}],
 ['songhai','Songhai Empire','1464','1591-03-13',{f:['malie'],t:['morocco1'],q:'Q202687',aka:'Songhay, Gao, Askia',note:'Sonni Ali made the Gao kingdom, a Mali vassal, an empire from 1464. Destroyed by a Moroccan army at Tondibi.'}],
-['ghanaemp','Ghana Empire',null,'1240',{q:'Q206789',t:['malie'],aka:'Wagadu, Ghana, Koumbi Saleh',note:'Weakened by Almoravid raids and the Sosso; absorbed by Mali.'}],
+['ghanaemp','Ghana Empire','300','1240',{q:'Q206789',t:['malie'],aka:'Wagadu, Ghana, Koumbi Saleh',note:'Weakened by Almoravid raids and the Sosso; absorbed by Mali.'}],
 ['malie','Mali Empire','1235','1610',{q:'Q184536',aka:'Mali, Manden, Sundiata Keita, Mansa Musa, Timbuktu',note:'Founded by Sundiata Keita; at its height under Mansa Musa. It lost its eastern lands to Songhai and broke up after 1610.'}],
-['kanem','Kanem–Bornu Empire',null,'1893',{q:'Q1139762',n:[[null,'Kanem Empire'],['1380','Bornu Empire']],aka:'Kanem, Bornu, Borno, Sayfawa',note:'The Sayfawa kings moved from Kanem to Bornu around 1380. Conquered by the warlord Rabih az-Zubayr in 1893.'}],
+['kanem','Kanem–Bornu Empire','700','1893',{q:'Q1139762',n:[[null,'Kanem Empire'],['1380','Bornu Empire']],aka:'Kanem, Bornu, Borno, Sayfawa',note:'The Sayfawa kings moved from Kanem to Bornu around 1380. Conquered by the warlord Rabih az-Zubayr in 1893.'}],
 ['kongo','Kingdom of Kongo','1390','1857',{q:'Q796583',t:['portugal'],aka:'Kongo, Mbanza Kongo, São Salvador',note:'Founded around 1390. Broke into rival factions after Mbwila (1665); a Portuguese vassal from 1857.'}],
 ['ashanti','Ashanti Empire','1701','1896-01-20',{t:['uk'],q:'Q722071',aka:'Asante, Osei Tutu',note:'Founded by Osei Tutu after the defeat of Denkyira in 1701. A British protectorate from 1896; annexed in 1902.'}],
 ['ghana','Ghana','1957-03-06',null,{f:['uk'],aka:'Gold Coast',q:'Q117'}],
@@ -426,10 +484,10 @@ DATA.af=[
 ['malifed','Mali Federation','1960-06-20','1960-08-20',{f:['france'],q:'Q216632'}],
 ['senegal','Senegal','1960-08-20',null,{f:['malifed'],q:'Q1041'}],
 ['mali','Mali','1960-09-22',null,{f:['malifed'],r:'malifed',aka:'French Sudan, Sudanese Republic',q:'Q912'}],
-['kilwa','Kilwa Sultanate',null,'1505-07-24',{q:'Q3107156',t:['portugal'],aka:'Kilwa, Swahili coast',note:'The richest city of the Swahili coast; sacked and occupied by the Portuguese in 1505.'}],
+['kilwa','Kilwa Sultanate','957','1505-07-24',{q:'Q3107156',t:['portugal'],aka:'Kilwa, Swahili coast',note:'The richest city of the Swahili coast; sacked and occupied by the Portuguese in 1505.'}],
 ['greatzim','Kingdom of Zimbabwe','1220','1450',{q:'Q596092',t:['mutapa'],aka:'Great Zimbabwe, Shona',note:'Its stone capital was abandoned in the 15th century, as power moved north to Mutapa.'}],
 ['mutapa','Kingdom of Mutapa','1430','1629-05-24',{q:'Q854468',t:['portugal'],aka:'Monomotapa, Mwenemutapa, Shona',note:'Became a Portuguese vassal by treaty in 1629.'}],
-['alodia','Alodia',null,'1504',{q:'Q449639',t:['sennar'],aka:'Alwa, Soba, Nubia',note:'The last Christian kingdom of Nubia; overrun by the Funj and Arab tribes.'}],
+['alodia','Alodia','500','1504',{q:'Q449639',t:['sennar'],aka:'Alwa, Soba, Nubia',note:'The last Christian kingdom of Nubia; overrun by the Funj and Arab tribes.'}],
 ['merina','Kingdom of Madagascar','1540','1896-08-06',{t:['france'],q:'Q1071439',aka:'Merina Kingdom, Imerina',note:'The Merina kingdom of Imerina took shape in the 16th century. Annexed by France after a protectorate imposed in 1885–95.'}],
 ['madagascar','Madagascar','1960-06-26',null,{f:['france'],r:'merina',aka:'Malagasy Republic',q:'Q1019'}],
 ['congofree','Congo Free State','1885-07-01','1908-11-15',{t:['belgium'],q:'Q76048',note:'Personal possession of King Leopold II; annexed by Belgium after international outcry.'}],
@@ -484,33 +542,48 @@ DATA.af=[
 // ---- data/sa.js ----
 // sa: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.sa=[
+['satavahana','Satavahana dynasty',null,'225',{q:'Q5257',aka:'Satavahanas, Andhras, Pratishthana, Gautamiputra Satakarni',note:'Ruled the Deccan; it broke up into smaller kingdoms in the early 200s.'}],
+['westernsatraps','Western Satraps','35','415',{q:'Q2086608',t:['gupta'],aka:'Kshatrapas, Sakas, Ujjain, Rudradaman',note:'Saka rulers of western India and Malwa; Chandragupta II of the Gupta Empire conquered them.'}],
+['gupta','Gupta Empire','320','550',{q:'Q11774',aka:'Guptas, Chandragupta, Samudragupta, Pataliputra',note:'Northern Indian empire at its height under Samudragupta and Chandragupta II; weakened by the Huna (Hephthalite) invasions, it faded away by about 550.'}],
+['vakataka','Vakataka dynasty','250','500',{aka:'Vakatakas, Ajanta, Prabhavatigupta',note:'Deccan dynasty allied with the Guptas by marriage; patrons of the Ajanta caves. Both dates are approximate.'}],
+['pallava','Pallava dynasty','275','897',{q:'Q466803',t:['chola'],aka:'Pallavas, Kanchipuram, Mamallapuram',note:'Tamil kingdom of Kanchipuram; its last king Aparajita was defeated by Aditya I of the Chola.'}],
+['pandya0','Pandya dynasty','590','920',{t:['chola'],aka:'Pandyas, Madurai',note:'The early medieval Pandya kingdom of Madurai; conquered by Parantaka I of the Chola about 920. The Pandyas ruled again in the 1200s.'}],
+['badami','Chalukyas of Badami','543','753',{q:'Q1395011',t:['rashtrakuta'],aka:'Early Chalukyas, Badami, Vatapi, Pulakeshin II',note:'Pulakeshin II stopped Harsha’s advance on the Narmada; the Rashtrakutas overthrew the dynasty in 753.'}],
+['rashtrakuta','Rashtrakuta dynasty','753','982',{q:'Q856691',t:['chalukya'],aka:'Rashtrakutas, Manyakheta, Amoghavarsha, Ellora',note:'Deccan empire that fought the Pratiharas and the Palas for Kannauj; Tailapa II of the Western Chalukyas overthrew it.'}],
+['harsha','Empire of Harsha','606','647',{q:'Q20732380',aka:'Harshavardhana, Pushyabhuti, Kannauj, Thanesar',note:'Harsha ruled northern India from Kannauj; the empire broke up when he died without an heir.'}],
+['pratihara','Gurjara-Pratihara dynasty','730','1036',{aka:'Pratiharas, Kannauj, Mihira Bhoja',note:'Held Kannauj and stopped the Arab advance from Sindh; it broke into its feudatories (the Chahamanas, Paramaras, Chandelas and others) after Mahmud of Ghazni sacked Kannauj in 1018.'}],
+['kamarupa','Kamarupa','350','1140',{q:'Q1194765',aka:'Kamarupa, Pragjyotisha, Assam, Varman',note:'Kingdom of Assam under the Varman, Mlechchha and Pala dynasties; it broke into smaller states in the 1100s. Both dates are approximate.'}],
+['kashmir0','Kingdom of Kashmir','625','1339',{n:[['625','Karkota dynasty'],['855','Utpala dynasty'],['1003','Lohara dynasty']],aka:'Kashmir, Karkota, Lalitaditya, Utpala, Lohara, Didda',note:'Ruled by Hindu dynasties until Shah Mir took the throne in 1339 (the Kashmir Sultanate, on this row).'}],
+['maitraka','Maitraka dynasty','475','776',{q:'Q6737189',aka:'Maitrakas, Valabhi, Gujarat',note:'Ruled Gujarat from Valabhi, which was sacked by Arab raiders about 776.'}],
+['chach','Kingdom of Sindh','632','712',{t:['umayyad'],aka:'Chach dynasty, Raja Dahir, Sindh, Aror',note:'The Brahmin dynasty of Chach; Muhammad ibn Qasim conquered Sindh for the Umayyads and killed Raja Dahir.'}],
+['shahi','Kabul Shahi','665','1026',{t:['ghaznavid'],n:[['665','Turk Shahi'],['822','Hindu Shahi']],aka:'Shahis, Kabul, Gandhara, Udabhandapura, Jayapala, Anandapala',note:'Ruled Kabul and Gandhara; Mahmud of Ghazni defeated Jayapala in 1001 and ended the dynasty by 1026.'}],
 ['hotak','Hotak Afghanistan','1709-04','1738-03-24',{f:['iran'],t:['iran'],q:'Q627449',aka:'Hotaki dynasty, Ghilji, Kandahar, Mirwais Hotak',note:'Mirwais Hotak threw off Safavid rule in Kandahar; his son Mahmud took Isfahan in 1722, but Nader Shah drove the Afghans out of Persia and took Kandahar in 1738.'}],
 ['afghanistan','Afghanistan','1747-10',null,{f:['iran'],r:'hotak',n:[['1747-10','Durrani Empire'],['1823','Afghanistan']],aka:'Durrani Empire, Emirate of Afghanistan, Kabul, Ahmad Shah Durrani',note:'Ahmad Shah Durrani founded the empire after the murder of Nader Shah. Britain controlled its foreign affairs until 1919.',q:'Q889'}],
 ['ahom','Ahom Kingdom','1228','1821',{t:['konbaung'],q:'Q2308237',aka:'Assam, Ahom',note:'Ruled the Brahmaputra valley for six centuries; overrun by Burma in 1817–21 and taken by Britain in 1826.'}],
 ['nepal','Nepal','1559',null,{n:[['1559','Gorkha Kingdom'],['1768-09-25','Nepal']],aka:'Kingdom of Nepal, Gorkha',note:'The Gorkha kingdom was founded in 1559; it conquered the Kathmandu Valley in 1768 and became the Kingdom of Nepal.',q:'Q837'}],
 ['kathmandu','Malla kingdoms (Kathmandu Valley)','1201','1768-09-25',{t:['nepal'],aka:'Malla, Kathmandu, Patan, Lalitpur, Bhaktapur, Kantipur',note:'Under the Malla dynasty from 1201; split among three kingdoms in 1482. The valley was divided among the Malla kingdoms of Kathmandu, Patan and Bhaktapur; conquered by Gorkha.'}],
 ['bhutan','Bhutan','1616',null,{note:'Unified by Ngawang Namgyal, the first Zhabdrung, who came from Tibet in 1616.',q:'Q917'}],
-['ghaznavid','Ghaznavid Empire',null,'1186',{q:'Q249578',t:['ghurid'],aka:'Ghaznavids, Ghazni, Mahmud of Ghazni, Lahore',note:'Mahmud of Ghazni raided deep into India; the dynasty lost Ghazni to the Ghurids and Lahore in 1186.'}],
+['ghaznavid','Ghaznavid Empire','977','1186',{f:['samanid'],q:'Q249578',t:['ghurid'],aka:'Ghaznavids, Ghazni, Mahmud of Ghazni, Lahore',note:'Mahmud of Ghazni raided deep into India; the dynasty lost Ghazni to the Ghurids and Lahore in 1186.'}],
 ['ghurid','Ghurid Sultanate','1148','1215',{q:'Q199443',f:['ghaznavid'],t:['khwarazm'],aka:'Ghurids, Ghor, Muhammad of Ghor',note:'Conquered northern India at Tarain (1192); its Indian lands became the Delhi Sultanate and its homeland fell to the Khwarazmshah.'}],
-['chauhan','Chahamanas of Shakambhari',null,'1192',{q:'Q24897370',t:['ghurid'],aka:'Chauhan, Prithviraj Chauhan, Ajmer',note:'Prithviraj III was defeated by Muhammad of Ghor at the second battle of Tarain.'}],
+['chauhan','Chahamanas of Shakambhari','650','1192',{q:'Q24897370',t:['ghurid'],aka:'Chauhan, Prithviraj Chauhan, Ajmer',note:'Prithviraj III was defeated by Muhammad of Ghor at the second battle of Tarain.'}],
 ['gahadavala','Gahadavala dynasty','1089','1194',{t:['ghurid'],aka:'Gahadavalas, Kannauj, Varanasi, Jayachandra',note:'Defeated by the Ghurids at Chandawar.'}],
-['paramara','Paramara dynasty',null,'1305',{q:'Q7135130',t:['delhi'],aka:'Paramaras, Malwa, Dhar, Bhoja',note:'Rulers of Malwa; conquered by Alauddin Khalji.'}],
-['chaulukya','Chaulukya Gujarat',null,'1304',{q:'Q18211496',t:['delhi'],n:[[null,'Chaulukya dynasty'],['1244','Vaghela dynasty']],aka:'Solanki, Chaulukya, Vaghela, Anahilavada, Gujarat',note:'Conquered by Alauddin Khalji.'}],
-['pala','Pala Empire',null,'1161',{q:'Q668412',t:['sena'],aka:'Palas, Bengal, Bihar',note:'The Buddhist kings of Bengal and Bihar, displaced by the Senas.'}],
+['paramara','Paramara dynasty','800','1305',{q:'Q7135130',t:['delhi'],aka:'Paramaras, Malwa, Dhar, Bhoja',note:'Rulers of Malwa; conquered by Alauddin Khalji.'}],
+['chaulukya','Chaulukya Gujarat','940','1304',{q:'Q18211496',t:['delhi'],n:[[null,'Chaulukya dynasty'],['1244','Vaghela dynasty']],aka:'Solanki, Chaulukya, Vaghela, Anahilavada, Gujarat',note:'Conquered by Alauddin Khalji.'}],
+['pala','Pala Empire','750','1161',{q:'Q668412',t:['sena'],aka:'Palas, Bengal, Bihar',note:'The Buddhist kings of Bengal and Bihar, displaced by the Senas.'}],
 ['sena','Sena dynasty','1095','1230',{q:'Q2428714',f:['pala'],t:['delhi'],aka:'Senas, Bengal, Lakshmana Sena',note:'Bakhtiyar Khalji took its capital in 1204; its last kings held eastern Bengal until about 1230.'}],
 ['jaunpur','Jaunpur Sultanate','1394','1479',{q:'Q167134',f:['delhi'],t:['delhi'],aka:'Sharqi, Jaunpur',note:'Founded by a Tughlaq governor; reconquered by Bahlul Lodi.'}],
-['chalukya','Western Chalukya Empire',null,'1189',{q:'Q14624218',aka:'Kalyani Chalukyas, Later Chalukyas, Kalyani',note:'Ruled the western Deccan; it broke up among its feudatories, the Hoysalas, Yadavas and Kakatiyas.'}],
+['chalukya','Western Chalukya Empire','973','1189',{q:'Q14624218',aka:'Kalyani Chalukyas, Later Chalukyas, Kalyani',note:'Ruled the western Deccan; it broke up among its feudatories, the Hoysalas, Yadavas and Kakatiyas.'}],
 ['hoysala','Hoysala Empire','1187','1343',{q:'Q466581',f:['chalukya'],t:['vijayanagara'],aka:'Hoysalas, Halebidu, Dwarasamudra',note:'Its last king died fighting the Madurai Sultanate; Vijayanagara took its lands.'}],
 ['yadava','Seuna (Yadava) dynasty','1187','1317',{q:'Q5790',f:['chalukya'],t:['delhi'],aka:'Seuna, Yadavas, Devagiri',note:'Conquered by the Delhi Sultanate.'}],
 ['kakatiya','Kakatiya dynasty','1163','1323',{q:'Q2086556',f:['chalukya'],t:['delhi'],aka:'Kakatiyas, Warangal, Rudrama Devi',note:'Warangal fell to the Tughlaqs.'}],
-['chola','Chola Empire',null,'1279',{q:'Q151148',aka:'Cholas, Rajendra Chola, Thanjavur',note:'Conquered Sri Lanka and raided Srivijaya under Rajaraja I and Rajendra I; its last king was defeated by the Pandyas.'}],
-['odisha','Kingdom of Odisha',null,'1568',{q:'Q250515',t:['bengalsultanate'],n:[[null,'Eastern Ganga dynasty'],['1434','Gajapati Kingdom']],aka:'Eastern Gangas, Gajapati, Kalinga, Orissa, Puri',note:'Ruled the east coast; conquered by the Karrani sultans of Bengal.'}],
+['chola','Chola Empire','848','1279',{q:'Q151148',aka:'Cholas, Rajendra Chola, Thanjavur',note:'Conquered Sri Lanka and raided Srivijaya under Rajaraja I and Rajendra I; its last king was defeated by the Pandyas.'}],
+['odisha','Kingdom of Odisha','498','1568',{q:'Q250515',t:['bengalsultanate'],n:[[null,'Eastern Ganga dynasty'],['1434','Gajapati Kingdom']],aka:'Eastern Gangas, Gajapati, Kalinga, Orissa, Puri',note:'Ruled the east coast; conquered by the Karrani sultans of Bengal.'}],
 ['delhi','Delhi Sultanate','1206-06-25','1526-04-21',{q:'Q229411',f:['ghurid'],t:['mughal'],aka:'Lodi dynasty, Delhi',n:[['1206-06-25','Delhi Sultanate (Mamluk)'],['1290-06-13','Delhi Sultanate (Khalji)'],['1320-09-06','Delhi Sultanate (Tughlaq)'],['1414-05-28','Delhi Sultanate (Sayyid)'],['1451-04-19','Delhi Sultanate (Lodi)']],note:'Founded by Qutb ud-Din Aibak, Muhammad of Ghor’s general; it ruled most of India under the Tughlaqs. Timur sacked Delhi in 1398. It ended when Babur defeated Ibrahim Lodi at Panipat.'}],
 ['sur','Sur Empire','1540-05-17','1556-11-05',{f:['mughal'],t:['mughal'],aka:'Sher Shah Suri, Suri dynasty',note:'Sher Shah drove Humayun out of India; the Mughals came back in 1555 and won at the second battle of Panipat.'}],
 ['gujarat','Gujarat Sultanate','1407','1573',{f:['delhi'],t:['mughal'],q:'Q507796',aka:'Gujarat, Ahmedabad',note:'Conquered by Akbar.'}],
 ['malwa','Malwa Sultanate','1401','1562',{f:['delhi'],t:['mughal'],q:'Q937879',aka:'Malwa, Mandu',note:'Conquered by Akbar.'}],
 ['bengalsultanate','Bengal Sultanate','1352','1576-07-12',{f:['delhi'],t:['mughal'],q:'Q4083686',aka:'Bengal, Gaur, Karrani',note:'United by Shamsuddin Ilyas Shah. Ended when Akbar’s army defeated the Karrani sultan at Rajmahal.'}],
-['kashmir','Kashmir Sultanate','1339','1586',{t:['mughal'],q:'Q123027565',aka:'Kashmir, Shah Mir, Chak',note:'Annexed by Akbar.'}],
+['kashmir','Kashmir Sultanate','1339','1586',{r:'kashmir0',t:['mughal'],q:'Q123027565',aka:'Kashmir, Shah Mir, Chak',note:'Annexed by Akbar.'}],
 ['bahmani','Bahmani Sultanate','1347-08-03','1527',{q:'Q374521',f:['delhi'],aka:'Bahmani, Bidar, Deccan',note:'Broke up into the five Deccan sultanates; its last sultans were puppets at Bidar.'}],
 ['ahmadnagar','Ahmadnagar Sultanate','1490','1636',{f:['bahmani'],t:['mughal'],q:'Q400998',aka:'Nizam Shahi, Ahmadnagar',note:'One of the Deccan sultanates; annexed by Shah Jahan.'}],
 ['bijapur','Bijapur Sultanate','1490','1686-09-12',{f:['bahmani'],t:['mughal'],q:'Q83821',aka:'Adil Shahi, Bijapur',note:'One of the Deccan sultanates; conquered by Aurangzeb.'}],
@@ -540,13 +613,54 @@ DATA.sa=[
 // ---- data/ea.js ----
 // ea: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.ea=[
+['han','Han dynasty',null,'9-01-10',{aka:'Western Han, Former Han, Chang’an, China',note:'Wang Mang, regent for a child emperor, took the throne in AD 9 and founded the Xin dynasty.'}],
+['xin','Xin dynasty','9-01-10','23-10-06',{q:'Q504769',r:'han',aka:'Wang Mang',note:'Wang Mang’s reforms and the Yellow River floods set off the Red Eyebrows and Lülin revolts; he was killed when rebels took Chang’an.'}],
+['ehan','Eastern Han','25-08-05','220-12-11',{q:'Q1147037',r:'xin',aka:'Later Han, Luoyang, China, Guangwu',note:'Liu Xiu restored the Han with its capital at Luoyang. After the Yellow Turban revolt (184) power passed to warlords, and Cao Pi made the last emperor abdicate in 220.'}],
+['wei','Cao Wei','220-12-11','266-02-08',{q:'Q320930',r:'ehan',aka:'Wei, Cao Cao, Cao Pi, Three Kingdoms, Luoyang',note:'The northern of the Three Kingdoms; the Sima family took the throne in 266 as the Jin dynasty.'}],
+['shu','Shu Han','221-05-15','263-12',{q:'Q320925',f:['ehan'],t:['wei'],aka:'Shu, Liu Bei, Zhuge Liang, Chengdu, Three Kingdoms',note:'Founded by Liu Bei in Sichuan as the continuation of the Han; conquered by Wei.'}],
+['wu','Eastern Wu','222','280-05-01',{q:'Q274488',f:['wei'],t:['jin0'],aka:'Wu, Sun Quan, Jianye, Three Kingdoms',note:'Sun Quan’s kingdom on the Yangtze, which broke with Wei in 222; its surrender to Jin in 280 reunited China.'}],
+['jin0','Jin dynasty','266-02-08','420-07-10',{q:'Q7352',r:'wei',n:[['266-02-08','Western Jin'],['317','Eastern Jin']],aka:'Sima Yan, Luoyang, Jiankang, Western Jin, Eastern Jin',note:'Reunited China in 280. The War of the Eight Princes and the Xiongnu sack of Luoyang (311) cost it the north; it carried on in the south from Jiankang (Nanjing) until Liu Yu usurped the throne in 420.'}],
+['liusong','Liu Song','420-07-10','479',{q:'Q49697',r:'jin0',aka:'Song, Southern dynasties, Liu Yu',note:'The first of the Southern dynasties at Jiankang.'}],
+['southernqi','Southern Qi','479','502',{q:'Q62456',r:'liusong',aka:'Qi, Southern dynasties, Xiao Daocheng'}],
+['liang','Liang dynasty','502','557',{q:'Q1069868',r:'southernqi',aka:'Liang, Southern dynasties, Emperor Wu of Liang, Hou Jing'}],
+['chen','Chen dynasty','557','589-02-10',{q:'Q62454',r:'liang',t:['sui'],aka:'Chen, Southern dynasties',note:'The last of the Southern dynasties; Sui armies took Jiankang in 589 and reunited China.'}],
+['hanzhao','Han Zhao','304','329',{aka:'Former Zhao, Xiongnu, Liu Yuan, Sixteen Kingdoms',note:'Xiongnu state that sacked Luoyang (311) and Chang’an (316), ending the Western Jin in the north; destroyed by its former general’s Later Zhao.'}],
+['formerqin','Former Qin','351','394',{q:'Q1471995',aka:'Fu Jian, Sixteen Kingdoms, Chang’an',note:'Fu Jian united northern China by 376, but his invasion of the south was routed at the Fei River (383) and the state fell apart.'}],
+['northernwei','Northern Wei','386','534-11',{q:'Q875305',aka:'Tuoba, Xianbei, Pingcheng, Luoyang, Northern dynasties',note:'The Xianbei Tuoba clan reunited northern China by 439. It split in 534–35 into Eastern Wei (on this row) and Western Wei.'}],
+['easternwei','Eastern Wei','534-11','550-06',{q:'Q307069',r:'northernwei',aka:'Gao Huan, Ye, Northern dynasties'}],
+['northernqi','Northern Qi','550-06','577',{q:'Q1143524',r:'easternwei',t:['northernzhou'],aka:'Gao Yang, Ye, Northern dynasties',note:'The Gao family took the throne from Eastern Wei; conquered by Northern Zhou.'}],
+['westernwei','Western Wei','535-02','557-02',{q:'Q1143164',f:['northernwei'],aka:'Yuwen Tai, Chang’an, Northern dynasties'}],
+['northernzhou','Northern Zhou','557-02','581-03-04',{q:'Q551067',r:'westernwei',aka:'Yuwen, Chang’an, Northern dynasties',note:'The Yuwen family took the throne from Western Wei; it reunited the north in 577, and its regent Yang Jian took the throne in 581 as the first Sui emperor.'}],
+['sui','Sui dynasty','581-03-04','618-06-18',{q:'Q7405',r:'northernzhou',aka:'Yang Jian, Emperor Wen, Emperor Yang, Grand Canal',note:'Reunited China in 589 and built the Grand Canal; Emperor Yang’s failed wars in Korea led to revolts, and Li Yuan took the throne as the first Tang emperor.'}],
+['tang','Tang dynasty','618-06-18','907-06-01',{q:'Q9683',r:'sui',n:[['618-06-18','Tang dynasty'],['690-10-16','Wu Zhou'],['705-03-03','Tang dynasty']],aka:'Tang, Chang’an, Taizong, Wu Zetian, Xuanzong, An Lushan, Huang Chao',note:'Ruled from Chang’an and, at its height, the Tarim Basin; Wu Zetian ruled as emperor of her own Zhou dynasty 690–705. Never recovered from the An Lushan rebellion (755–763); Zhu Wen deposed the last emperor in 907.'}],
+['fived','Five Dynasties','907-06-01','960-02-04',{r:'tang',n:[['907-06-01','Later Liang'],['923','Later Tang'],['936','Later Jin'],['947','Later Han'],['951','Later Zhou']],aka:'Later Liang, Later Tang, Later Jin, Later Han, Later Zhou, Five Dynasties and Ten Kingdoms, Kaifeng',note:'Five short-lived dynasties held the north while the south split into the Ten Kingdoms; the Later Zhou general Zhao Kuangyin took the throne in 960 as the first Song emperor.'}],
+['wuyue','Wuyue','907','978-05',{q:'Q1193822',t:['song'],aka:'Ten Kingdoms, Hangzhou, Qian Liu',note:'Kingdom of the Hangzhou region; its king handed it over peacefully to the Song.'}],
+['southernhan','Southern Han','917','971',{q:'Q1198071',t:['song'],aka:'Ten Kingdoms, Guangzhou, Liu Yan',note:'Kingdom of Guangzhou; conquered by the Song.'}],
+['latershu','Later Shu','934','965',{q:'Q526507',t:['song'],aka:'Ten Kingdoms, Chengdu, Meng Zhixiang',note:'Kingdom of Sichuan; conquered by the Song.'}],
+['southerntang','Southern Tang','937','976',{q:'Q1326742',t:['song'],aka:'Ten Kingdoms, Jinling, Nanjing, Li Yu',note:'The largest of the southern kingdoms; the Song took Jinling (Nanjing) in 975 and its poet-king Li Yu surrendered.'}],
+['northernhan','Northern Han','951','979-06',{q:'Q1141471',t:['song'],aka:'Ten Kingdoms, Taiyuan, Liao',note:'Founded in Taiyuan by the Later Han royal family with Khitan support; the last of the Ten Kingdoms to fall to the Song.'}],
+['xiongnu','Xiongnu',null,'91',{q:'Q188836',aka:'Xiongnu, Chanyu, Northern Xiongnu, Southern Xiongnu',note:'Steppe empire north of China. It split in 48 into a southern half that submitted to the Han and a northern half that Han armies destroyed in 89–91.'}],
+['rouran','Rouran Khaganate','402','555',{q:'Q155361',t:['gokturk'],aka:'Rouran, Ruanruan, Juan-juan',note:'Nomad empire of Mongolia; the Göktürks, once its vassal blacksmiths, destroyed it.'}],
+['gokturk','Turkic Khaganate','552','630',{t:['tang'],aka:'Göktürks, Gokturks, First Turkic Khaganate, Bumin, Eastern Turkic Khaganate',note:'Bumin Qaghan overthrew the Rouran; the empire split in 603, and the Eastern Khaganate (on this row) was conquered by the Tang in 630.'}],
+['gokturk2','Second Turkic Khaganate','682','744',{q:'Q4833446',r:'gokturk',aka:'Göktürks, Ilterish, Bilge Khagan, Kul Tigin, Orkhon inscriptions',note:'Ilterish Qaghan restored Turkic rule over Mongolia; overthrown by the Uyghurs and their allies.'}],
+['uyghur','Uyghur Khaganate','744','840',{q:'Q831218',r:'gokturk2',aka:'Uyghurs, Ordu-Baliq, Karabalgasun',note:'Steppe empire that helped the Tang crush the An Lushan rebellion. The Yenisei Kyrgyz destroyed it in 840; Uyghurs moved to Gansu and Turpan, where they founded the Kingdom of Qocho (on this row).'}],
+['tibetemp','Tibetan Empire','618','842',{q:'Q2431480',aka:'Yarlung, Songtsen Gampo, Trisong Detsen, Lhasa, Tibet',note:'Songtsen Gampo united Tibet; at its height it ruled the Tarim Basin and briefly took Chang’an (763). It broke up after the death of Langdarma in 842.'}],
+['nanzhao','Nanzhao','738','902',{q:'Q1045322',aka:'Nanzhao, Yunnan, Piluoge, Dali',note:'Kingdom of Yunnan, an ally and rival of the Tang and Tibet; its throne was usurped in 902, and after three short dynasties the Duan founded the Dali Kingdom in 937 (on this row).'}],
+['buyeo','Buyeo',null,'494',{q:'Q28511',t:['goguryeo'],aka:'Puyo, Fuyu',note:'Kingdom of Manchuria; its last king surrendered to Goguryeo.'}],
+['goguryeo','Goguryeo',null,'668-10',{q:'Q28370',t:['tang'],aka:'Koguryo, Goryeo, Pyongyang, Gwanggaeto',note:'The largest of the Three Kingdoms of Korea, ruling Manchuria and northern Korea; it fell to a Tang and Silla alliance.'}],
+['baekje','Baekje',null,'660-08',{q:'Q28428',t:['silla'],aka:'Paekche, Sabi, Three Kingdoms of Korea',note:'Kingdom of southwest Korea that passed Buddhism to Japan; conquered by Silla and the Tang.'}],
+['gaya','Gaya confederacy','42','562',{q:'Q28084',t:['silla'],aka:'Kaya, Gimhae, Goryeong',note:'League of small states in southern Korea; Silla absorbed the last of them. The founding date is traditional.'}],
+['silla','Silla',null,'935-12',{q:'Q28456',t:['goryeo'],n:[[null,'Silla'],['668-10','Unified Silla']],aka:'Unified Silla, Gyeongju, Three Kingdoms of Korea',note:'With Tang help it conquered Baekje and Goguryeo, then drove the Tang out of Korea by 676. Its last king surrendered to Goryeo in 935.'}],
+['balhae','Balhae','698','926-02',{t:['liao'],aka:'Bohai, Parhae, Dae Jo-yeong',note:'Founded by Dae Jo-yeong, a former Goguryeo general, in Manchuria; conquered by the Khitan.'}],
+['hubaekje','Later Baekje','892','936-09',{t:['goryeo'],aka:'Hubaekje, Gyeon Hwon, Later Three Kingdoms',note:'Gyeon Hwon’s rebel kingdom in southwest Korea; conquered by Goryeo.'}],
+['taebong','Taebong','901','918-07-25',{q:'Q699871',aka:'Later Goguryeo, Majin, Gung Ye, Later Three Kingdoms',note:'Gung Ye’s rebel kingdom; his generals overthrew him and made Wang Geon king of Goryeo (on this row).'}],
 ['qing','Qing China','1616-02-17','1912-02-12',{note:'Nurhaci founded the Later Jin; Hong Taiji renamed it Qing in 1636, and it took Beijing in 1644.',f:['ming'],n:[['1616-02-17','Later Jin'],['1636-05-15','Qing China']],aka:'Later Jin, Manchu, Qing dynasty, Chinese Empire, Manchu',q:'Q8733'}],
-['song','Song China',null,'1279-03-19',{q:'Q7462',t:['yuan'],n:[[null,'Song dynasty'],['1127-06-12','Southern Song']],aka:'Northern Song, Southern Song, Kaifeng, Hangzhou, China',note:'Lost the north to the Jin in 1127 and carried on from Hangzhou (shown as one line); its last emperor drowned at Yamen.'}],
-['liao','Liao dynasty',null,'1125',{q:'Q4958',t:['jin'],aka:'Khitan, Liao, Great Liao',note:'The Khitan empire of the north; conquered by the Jurchen Jin. A remnant fled west and founded Qara Khitai.'}],
+['song','Song China','960-02-04','1279-03-19',{r:'fived',q:'Q7462',t:['yuan'],n:[[null,'Song dynasty'],['1127-06-12','Southern Song']],aka:'Northern Song, Southern Song, Kaifeng, Hangzhou, China',note:'Lost the north to the Jin in 1127 and carried on from Hangzhou (shown as one line); its last emperor drowned at Yamen.'}],
+['liao','Liao dynasty','916','1125',{n:[['916','Khitan Empire'],['947','Liao dynasty']],q:'Q4958',t:['jin'],aka:'Khitan, Liao, Great Liao',note:'The Khitan empire of the north; conquered by the Jurchen Jin. A remnant fled west and founded Qara Khitai.'}],
 ['jin','Jin dynasty','1115','1234-02-09',{q:'Q5066',f:['liao'],t:['mongol'],aka:'Jurchen Jin, Great Jin',note:'The Jurchen conquered the Liao and northern China; destroyed by the Mongols and the Song at Caizhou.'}],
 ['xixia','Western Xia','1038','1227',{q:'Q7427',t:['mongol'],aka:'Tangut, Xi Xia, Great Xia',note:'The Tangut state in the northwest; destroyed by Genghis Khan.'}],
-['dali','Dali Kingdom',null,'1253',{q:'Q26472',t:['mongol'],aka:'Dali, Yunnan, Duan',note:'Conquered by Kublai Khan.'}],
-['qocho','Kingdom of Qocho',null,'1209',{t:['mongol'],aka:'Uyghurs, Gaochang, Idiqut, Turpan',note:'The Uyghur kingdom of Turpan; submitted to Genghis Khan in 1209.'}],
+['dali','Dali Kingdom','937','1253',{r:'nanzhao',q:'Q26472',t:['mongol'],aka:'Dali, Yunnan, Duan',note:'Conquered by Kublai Khan.'}],
+['qocho','Kingdom of Qocho','843','1209',{r:'uyghur',t:['mongol'],aka:'Uyghurs, Gaochang, Idiqut, Turpan',note:'The Uyghur kingdom of Turpan; submitted to Genghis Khan in 1209.'}],
 ['mongol','Mongol Empire','1206','1271-12-18',{q:'Q12557',t:['yuan'],aka:'Genghis Khan, Ögedei, Möngke, Karakorum',note:'Genghis Khan united the Mongol tribes in 1206. After 1260 it split into the Yuan, the Golden Horde, the Chagatai Khanate and the Ilkhanate (the Yuan shown on this row).'}],
 ['yuan','Yuan dynasty','1271-12-18','1368-09-14',{q:'Q7313',r:'mongol',t:['northernyuan'],aka:'Yuan, Kublai Khan, Khanbaliq, Dadu',note:'Kublai Khan’s Chinese dynasty; it conquered the Song in 1279 and was driven north by the Ming in 1368.'}],
 ['ming','Ming China','1368-01-23','1644-04-25',{f:['yuan'],t:['qing'],q:'Q9903',aka:'Ming dynasty, China, Southern Ming',note:'Zhu Yuanzhang proclaimed the Ming in Nanjing in 1368 and drove the Yuan out of Beijing that year. Beijing fell to Li Zicheng’s rebels and then to the Qing; Ming loyalists held out in the south as the Southern Ming until 1662.'}],
@@ -562,10 +676,10 @@ DATA.ea=[
 ['tibet','Tibet','1913-02-13','1951-05-23',{r:'tibet0',f:['roc'],t:['prc'],lim:1,note:'Expelled the Chinese garrison in 1912 and declared independence in 1913; de facto independent, not formally recognized by other states.'}],
 ['manchukuo','Manchukuo','1932-03-01','1945-08-18',{f:['roc'],t:['roc'],lim:1,note:'Japanese puppet state in Manchuria.',aka:'Manchuria'}],
 ['dzungar','Dzungar Khanate','1634','1757',{t:['qing'],q:'Q1923401',aka:'Zunghar, Oirat, Dzungaria, Xinjiang',note:'Founded by Erdeni Batur, who united the Oirat tribes. Destroyed by the Qing conquest of 1755–57.'}],
-['japan','Japan',null,null,{note:'Divided among warring daimyo in the Sengoku period until Nobunaga, Hideyoshi and Ieyasu reunified it (shown as continuous).',n:[[null,'Japan (Heian)'],['1185-04-25','Japan (Kamakura)'],['1336','Japan (Ashikaga)'],['1573-09-02','Japan (Oda–Toyotomi)'],['1603-03-24','Tokugawa shogunate'],['1868-01-03','Empire of Japan'],['1947-05-03','Japan']],aka:'Empire of Japan, Tokugawa, Meiji, Ashikaga, Sengoku, Nobunaga, Hideyoshi',q:'Q17'}],
+['japan','Japan','250',null,{note:'The Yamato kings united much of Japan from about 250 (an approximate date). Divided among warring daimyo in the Sengoku period until Nobunaga, Hideyoshi and Ieyasu reunified it (shown as continuous).',n:[['250','Yamato'],['710','Japan (Nara)'],['794','Japan (Heian)'],['1185-04-25','Japan (Kamakura)'],['1336','Japan (Ashikaga)'],['1573-09-02','Japan (Oda–Toyotomi)'],['1603-03-24','Tokugawa shogunate'],['1868-01-03','Empire of Japan'],['1947-05-03','Japan']],aka:'Empire of Japan, Tokugawa, Meiji, Ashikaga, Sengoku, Nobunaga, Hideyoshi',q:'Q17'}],
 ['ezo','Republic of Ezo','1869-01-27','1869-06-27',{f:['japan'],t:['japan'],lim:1,q:'Q714006',aka:'Hokkaido, Boshin War'}],
 ['ryukyu','Ryukyu Kingdom','1429','1879-04-04',{t:['japan'],q:'Q28025',aka:'Okinawa, Loochoo',note:'Shō Hashi united Okinawa’s three kingdoms in 1429. A tributary of both China and Satsuma; annexed by Japan as Okinawa Prefecture.'}],
-['goryeo','Goryeo',null,'1392-08-05',{q:'Q28208',t:['korea1'],aka:'Koryo, Korea, Kaesong',note:'A Mongol vassal 1270–1356 (shown as continuous); the general Yi Seong-gye overthrew it and founded Joseon.'}],
+['goryeo','Goryeo','918-07-25','1392-08-05',{r:'taebong',q:'Q28208',t:['korea1'],aka:'Koryo, Korea, Kaesong',note:'A Mongol vassal 1270–1356 (shown as continuous); the general Yi Seong-gye overthrew it and founded Joseon.'}],
 ['korea1','Korean Empire','1392-08-05','1910-08-29',{r:'goryeo',t:['japan'],n:[['1392-08-05','Joseon'],['1897-10-12','Korean Empire']],aka:'Joseon, Korea',q:'Q28233'}],
 ['skorea','South Korea','1948-08-15',null,{f:['japan'],r:'korea1',aka:'Republic of Korea, ROK',q:'Q884'}],
 ['nkorea','North Korea','1948-09-09',null,{f:['japan'],aka:"Democratic People's Republic of Korea, DPRK",q:'Q423'}]
@@ -575,6 +689,10 @@ DATA.ea=[
 // ---- data/se.js ----
 // se: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.se=[
+['funan','Funan','100','550',{q:'Q867782',t:['chenla'],aka:'Funan, Oc Eo, Mekong delta',note:'Trading kingdom of the Mekong delta; absorbed by its former vassal Chenla. Both dates are approximate.'}],
+['chenla','Chenla','550','802',{q:'Q1057118',aka:'Zhenla, Bhavavarman, Isanapura',note:'Khmer kingdom that took over Funan; Jayavarman II proclaimed himself universal monarch in 802 and founded the Khmer Empire of Angkor (on this row).'}],
+['tarumanagara','Tarumanagara','358','669',{q:'Q2247225',aka:'Taruma, West Java, Purnawarman',note:'Early Hindu kingdom of West Java. Both dates are approximate.'}],
+['medang','Mataram Kingdom','732','1016',{q:'Q402580',aka:'Medang, Mataram, Sailendra, Sanjaya, Borobudur, Prambanan',note:'Javanese kingdom of the Sanjaya and Sailendra dynasties, builders of Borobudur and Prambanan; it moved to East Java about 929 and collapsed in 1016 when its capital was sacked.'}],
 ['thailand','Thailand','1351-03-04',null,{n:[['1351-03-04','Ayutthaya Kingdom'],['1767-12-28','Thonburi Kingdom'],['1782-04-06','Siam'],['1939-06-24','Thailand']],aka:'Siam, Ayutthaya, Thonburi, Rattanakosin, Taksin',note:'A Burmese vassal 1564–84 (shown as continuous). Ayutthaya fell to Burma in April 1767; Taksin reunited the kingdom from Thonburi within the year (shown as continuous).',q:'Q869'}],
 ['sukhothai','Sukhothai Kingdom','1238','1438',{q:'Q863279',t:['thailand'],aka:'Sukhothai, Ram Khamhaeng',note:'An Ayutthaya vassal from 1378; absorbed in 1438.'}],
 ['lanna','Lan Na','1292','1558-04-02',{q:'Q1059707',t:['konbaung'],aka:'Lanna, Chiang Mai, Mangrai',note:'Founded by Mangrai; Bayinnaung took Chiang Mai in 1558 and it stayed under Burma until 1775.'}],
@@ -582,14 +700,14 @@ DATA.se=[
 ['philippines','Philippines','1946-07-04',null,{f:['usa'],r:'phil1',q:'Q928'}],
 ['arakan','Kingdom of Mrauk-U','1429-04-18','1785-01-02',{t:['konbaung'],q:'Q10791211',aka:'Arakan, Rakhine',note:'Conquered by Burma.'}],
 ['hanthawaddy','Restored Hanthawaddy','1740-11-29','1757-05-06',{r:'hanthawaddy0',f:['konbaung'],t:['konbaung'],q:'Q3302610',aka:'Pegu, Mon kingdom',note:'Mon kingdom of Lower Burma that rose against the Toungoo kings and took Ava in 1752; conquered by Alaungpaya.'}],
-['pagan','Pagan Kingdom',null,'1297-12-17',{q:'Q888574',t:['ava'],aka:'Bagan, Pagan, Anawrahta',note:'The first Burmese empire, united by Anawrahta; it fell apart after the Mongol invasions of 1277–87.'}],
+['pagan','Pagan Kingdom','849','1297-12-17',{q:'Q888574',t:['ava'],aka:'Bagan, Pagan, Anawrahta',note:'The first Burmese empire, united by Anawrahta; it fell apart after the Mongol invasions of 1277–87.'}],
 ['ava','Kingdom of Ava','1297-12-17','1555-01-22',{n:[['1297-12-17','Myinsaing and Pinya'],['1364-02-26','Kingdom of Ava']],t:['konbaung'],q:'Q2500952',aka:'Ava, Inwa, Upper Burma',note:'Conquered by Bayinnaung of Toungoo.'}],
 ['hanthawaddy0','Hanthawaddy Kingdom','1287-01-30','1539',{f:['pagan'],t:['konbaung'],q:'Q1572529',aka:'Pegu, Bago, Mon kingdom',note:'Mon kingdom of Lower Burma; conquered by Tabinshwehti of Toungoo.'}],
 ['konbaung','Kingdom of Burma','1510-10-16','1885-11-29',{f:['ava'],t:['uk'],q:'Q1062422',n:[['1510-10-16','Toungoo Burma'],['1752-02-29','Kingdom of Burma']],aka:'Toungoo dynasty, Bayinnaung, Konbaung dynasty, Ava, Mandalay, Toungoo, Alaungpaya',note:'Annexed after the Third Anglo-Burmese War.'}],
 ['burma','Myanmar','1948-01-04',null,{f:['uk'],r:'konbaung',n:[['1948-01-04','Burma'],['1989-06-18','Myanmar']],aka:'Burma',q:'Q836'}],
 ['malacca','Malacca Sultanate','1400','1511-08-24',{t:['portugal'],q:'Q46652',aka:'Melaka, Malacca',note:'Taken by Afonso de Albuquerque.'}],
 ['johor','Johor Sultanate','1528','1824-03-17',{t:['uk','netherlands'],q:'Q1150344',aka:'Johor-Riau, Johore',note:'Founded by the heirs of Malacca; the Anglo-Dutch Treaty of 1824 split it into British Johor and Dutch Riau-Lingga.'}],
-['srivijaya','Srivijaya',null,'1288',{q:'Q234197',t:['singhasari'],aka:'Palembang, Jambi, Sumatra',note:'The maritime empire of the Malacca Strait; weakened by the Chola raid of 1025 and absorbed by Javanese kingdoms.'}],
+['srivijaya','Srivijaya','650','1288',{q:'Q234197',t:['singhasari'],aka:'Palembang, Jambi, Sumatra',note:'The maritime empire of the Malacca Strait; weakened by the Chola raid of 1025 and absorbed by Javanese kingdoms.'}],
 ['kediri','Kediri Kingdom','1042','1222',{t:['singhasari'],aka:'Kediri, Kadiri, Panjalu, Java',note:'One of the two halves of Airlangga’s kingdom; overthrown by Ken Arok of Singhasari.'}],
 ['singhasari','Singhasari','1222','1292',{q:'Q2060657',r:'kediri',aka:'Singosari, Kertanegara, Java',note:'Its king Kertanegara was killed in a revolt in 1292; his son-in-law founded Majapahit.'}],
 ['majapahit','Majapahit','1293-11-10','1527',{q:'Q49326',t:['demak'],aka:'Majapahit, Daha, Java',note:'Founded after the Mongol invasion of Java; ruled much of the archipelago under Hayam Wuruk. By 1500 a remnant around Daha; conquered by Demak.'}],
@@ -602,10 +720,10 @@ DATA.se=[
 ['indonesia','Indonesia','1945-08-17',null,{f:['netherlands'],note:'Declared 1945; the Netherlands recognized sovereignty in December 1949.',aka:'Dutch East Indies',q:'Q252'}],
 ['timor1','East Timor (1975)','1975-11-28','1976-07-17',{f:['portugal'],t:['indonesia'],lim:1,note:'Invaded by Indonesia nine days after declaring independence.'}],
 ['timor','Timor-Leste','2002-05-20',null,{f:['indonesia'],r:'timor1',aka:'East Timor',q:'Q574'}],
-['daiviet0','Đại Việt',null,'1407',{q:'Q430309',t:['ming'],n:[[null,'Đại Cồ Việt'],['1054','Đại Việt'],['1400','Đại Ngu']],aka:'Dai Viet, Ly dynasty, Tran dynasty, Ho dynasty, Lý, Trần, Hồ',note:'Under the Lý (1009) and Trần (1225) dynasties it threw back three Mongol invasions; the Ming conquered it in 1407.'}],
+['daiviet0','Đại Việt','939','1407',{f:['southernhan'],q:'Q430309',t:['ming'],n:[['939','Ngô dynasty'],['968','Đại Cồ Việt'],['1054','Đại Việt'],['1400','Đại Ngu']],aka:'Dai Viet, Ly dynasty, Tran dynasty, Ho dynasty, Lý, Trần, Hồ',note:'Ngô Quyền won independence from the Southern Han at Bạch Đằng (938). Under the Lý (1009) and Trần (1225) dynasties it threw back three Mongol invasions; the Ming conquered it in 1407.'}],
 ['daiviet','Đại Việt (Lê dynasty)','1428-04','1789-01-30',{f:['ming'],r:'daiviet0',t:['tayson'],q:'Q10800791',aka:'Later Lê dynasty, Revival Le, Trịnh lords, Trinh lords, Tonkin, Dai Viet',note:'Lê Lợi drove out the Ming in 1428. The Mạc usurped the throne in 1527; Lê loyalists fought back from the south and retook Hanoi in 1592. Lê emperors reigned while the Trịnh lords ruled the north; ended when the Tây Sơn routed the Qing army sent to restore the Lê.'}],
 ['mac','Mạc dynasty','1527-07','1592-12',{f:['daiviet'],t:['daiviet'],q:'Q1317991',aka:'Mac dynasty, Mạc Đăng Dung',note:'Seized the Lê throne and held the north until the Trịnh retook Hanoi; a remnant held Cao Bằng until 1677.'}],
-['champa','Champa',null,'1697',{t:['nguyenlords'],q:'Q216786',aka:'Panduranga, Cham',note:'By 1500 reduced to Panduranga in the far south; a vassal of the Nguyễn lords from 1697 and annexed in 1832.'}],
+['champa','Champa','192','1697',{t:['nguyenlords'],q:'Q216786',aka:'Panduranga, Cham',note:'By 1500 reduced to Panduranga in the far south; a vassal of the Nguyễn lords from 1697 and annexed in 1832.'}],
 ['nguyenlords','Đàng Trong (Nguyễn lords)','1558','1777',{f:['daiviet'],t:['tayson'],q:'Q2301908',aka:'Nguyen lords, Cochinchina, Dang Trong, Hue',note:'Nguyễn Hoàng took the southern frontier in 1558. The southern Nguyễn lords, nominally loyal to the Lê, ruled the south as a separate state until the Tây Sơn destroyed them in 1777. A survivor, Nguyễn Ánh, founded the Nguyễn dynasty in 1802.'}],
 ['tayson','Tây Sơn Vietnam','1776','1802-07-20',{f:['nguyenlords'],t:['nguyen'],q:'Q1034173',aka:'Tay Son dynasty',note:'The Tây Sơn brothers rebelled in 1771; Nguyễn Nhạc proclaimed himself king in 1776 and emperor in 1778, and they took the north in 1786–89.'}],
 ['nguyen','Đại Nam (Vietnam)','1802-06-01','1884-06-06',{t:['france'],r:'nguyenlords',q:'Q6500483',aka:'Nguyen dynasty, Dai Nam, Annam, Vietnam',note:'A French protectorate from the 1883–84 treaties; the dynasty reigned nominally until 1945.'}],
@@ -615,7 +733,7 @@ DATA.se=[
 ['luangprabang','Kingdom of Luang Prabang','1707','1779',{f:['lanxang'],t:['thailand'],q:'Q338248',aka:'Luang Phrabang, Laos',note:'A vassal of Siam from 1779; part of French Laos from 1893.'}],
 ['vientiane','Kingdom of Vientiane','1707','1779',{f:['lanxang'],t:['thailand'],r:'lanxang',q:'Q1141632',aka:'Laos',note:'A vassal of Siam from 1779; destroyed after Anouvong’s revolt in 1828.'}],
 ['champasak','Kingdom of Champasak','1713','1778',{f:['vientiane'],t:['thailand'],q:'Q1062415',aka:'Bassac, Laos',note:'A vassal of Siam from 1778.'}],
-['cambodia1','Kingdom of Cambodia',null,'1863-08-11',{n:[[null,'Khmer Empire'],['1431','Kingdom of Cambodia']],t:['france'],q:'Q4919413',note:'The Khmer Empire of Angkor; Ayutthaya sacked Angkor in 1431 and the capital moved south. Later a vassal of Siam and Vietnam; a French protectorate from 1863.'}],
+['cambodia1','Kingdom of Cambodia','802','1863-08-11',{r:'chenla',n:[[null,'Khmer Empire'],['1431','Kingdom of Cambodia']],t:['france'],q:'Q4919413',note:'The Khmer Empire of Angkor; Ayutthaya sacked Angkor in 1431 and the capital moved south. Later a vassal of Siam and Vietnam; a French protectorate from 1863.'}],
 ['cambodia','Cambodia','1953-11-09',null,{f:['france'],r:'cambodia1',aka:'Kampuchea, Khmer Republic',q:'Q424'}],
 ['laos','Laos','1953-10-22',null,{f:['france'],q:'Q819'}],
 ['malaysia','Malaysia','1957-08-31',null,{f:['uk'],n:[['1957-08-31','Malaya'],['1963-09-16','Malaysia']],aka:'Malaya, Federation of Malaya',q:'Q833'}],
@@ -646,12 +764,23 @@ DATA.se=[
 // ---- data/am.js ----
 // am: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.am=[
+['teotihuacan','Teotihuacan',null,'550',{q:'Q172613',aka:'Teotihuacán, Valley of Mexico',note:'The largest city of the Americas in its time, with influence reaching the Maya lowlands; its centre was burned about 550.'}],
+['montealban','Monte Albán',null,'750',{aka:'Zapotecs, Zapotec civilization, Oaxaca',note:'Capital of the Zapotec state in the Valley of Oaxaca; abandoned by about 750.'}],
+['tikal','Tikal','90','869',{aka:'Mutul, Yax Ehb Xook, Jasaw Chan Kawiil, Maya',note:'Maya city-state, founded as a dynasty about AD 90; its long rivalry with Calakmul dominated the Classic period. Its last dated monument is from 869.'}],
+['calakmul','Kaan kingdom','500','900',{aka:'Calakmul, Snake kingdom, Dzibanche, Kaanul, Maya',note:'The Snake kingdom ruled from Dzibanche and, from 635, Calakmul; it defeated Tikal in 562 and lost to it in 695. Both dates are approximate.'}],
+['copan','Copán','426','822',{aka:'Copan, Xukpi, Yax Kuk Mo, Uaxaclajuun Ubaah Kʼawiil, Maya',note:'Southernmost of the great Maya city-states, founded by Kʼinich Yax Kʼukʼ Moʼ; its last ruler took the throne in 822.'}],
+['palenque','Palenque','431','799',{aka:'Lakamha, Baakal, Pakal, Maya',note:'Maya city-state of Kʼinich Janaab Pakal; its last dated inscription is from 799.'}],
+['chichenitza','Chichen Itza','750','1200',{q:'Q5859',aka:'Chichén Itzá, Itza, Maya, Yucatán',note:'The leading city of northern Yucatán after the Classic Maya collapse; its power faded about 1200 and Mayapan took its place. Both dates are approximate.'}],
+['toltec','Toltec state','950','1150',{q:'Q17523945',aka:'Toltecs, Tula, Tollan',note:'State of Tula in central Mexico, later remembered by the Aztecs as the source of civilization; Tula was sacked about 1150. Both dates are approximate.'}],
+['moche','Moche','100','700',{aka:'Mochica, Sipán, Moche valley',note:'Culture and state (or states) of the north coast of Peru. Both dates are approximate.'}],
+['tiwanaku','Tiwanaku','550','1000',{q:'Q1307407',aka:'Tiahuanaco, Lake Titicaca',note:'State centred on Lake Titicaca. Both dates are approximate.'}],
+['wari','Wari Empire','600','1100',{q:'Q923516',aka:'Huari, Ayacucho',note:'The first empire of the Andes, from the highlands near Ayacucho. Both dates are approximate.'}],
 ['aztec','Aztec Empire','1428','1521-08-13',{t:['spain'],q:'Q2608489',aka:'Triple Alliance, Mexica, Tenochtitlan, Moctezuma',note:'Tenochtitlan, Texcoco and Tlacopan formed the Triple Alliance in 1428. Fell to Cortés and his indigenous allies at Tenochtitlan.'}],
 ['tarascan','Tarascan State','1300','1530',{t:['spain'],q:'Q2605410',aka:'Purépecha, Michoacán',note:'Submitted to Spain in 1522; its last ruler was executed in 1530.'}],
 ['mayapan','League of Mayapan','1220','1441',{aka:'Mayapan, Cocom, Yucatán, Maya',note:'The leading Maya state of Yucatán, destroyed in a revolt.'}],
 ['itza','Itza Kingdom','1450','1697-03-13',{t:['spain'],aka:'Itza, Nojpetén, Tayasal, Maya',note:'Founded around the Petén lakes in the mid-1400s. The last independent Maya kingdom; its island capital fell to the Spanish.'}],
-['muisca','Muisca Confederation',null,'1540',{t:['spain'],aka:'Muisca, Chibcha, Bogotá',note:'Conquered by Spain 1537–40.'}],
-['chimu','Chimú',null,'1470',{q:'Q581741',t:['inca'],aka:'Chimor, Chan Chan',note:'The coastal kingdom of northern Peru; conquered by the Inca.'}],
+['muisca','Muisca Confederation','800','1540',{t:['spain'],aka:'Muisca, Chibcha, Bogotá',note:'Conquered by Spain 1537–40.'}],
+['chimu','Chimú','900','1470',{q:'Q581741',t:['inca'],aka:'Chimor, Chan Chan',note:'The coastal kingdom of northern Peru; conquered by the Inca.'}],
 ['inca','Inca Empire','1438','1533-11-15',{t:['spain'],q:'Q28573',aka:'Tawantinsuyu, Cusco, Atahualpa',note:'Pachacuti made the Kingdom of Cusco an empire from 1438. Pizarro executed Atahualpa and took Cusco in 1533.'}],
 ['neoinca','Neo-Inca State','1537','1572-09-24',{f:['spain'],t:['spain'],aka:'Vilcabamba, Manco Inca, Túpac Amaru',note:'Manco Inca, crowned as a Spanish puppet, rebelled in 1536 and set up his state in the mountains of Vilcabamba; it fell when Túpac Amaru was captured.'}],
 ['usa','United States','1776-07-04',null,{f:['uk'],aka:'USA, America, US, Thirteen Colonies, American Revolution',note:'Declared independence in 1776; Britain recognized it in the Treaty of Paris (1783).',q:'Q30'}],
@@ -704,6 +833,36 @@ DATA.am=[
 // ---- data/events.js ----
 // Named events: id, n name, aka, a start, b end (optional), ids involved, d description
 const EVENTS=[
+{id:'teutoburg',n:'Battle of the Teutoburg Forest',aka:'Varus, Arminius, Varian disaster',a:'9-09',ids:['byzantine'],d:'Germanic tribes under Arminius destroyed three Roman legions; Rome gave up conquering Germany beyond the Rhine.'},
+{id:'dacian-wars',n:'Trajan’s Dacian Wars',aka:'Trajan, Decebalus, Trajan’s Column',a:'101',b:'106',ids:['byzantine','dacia','nabataea'],d:'Trajan conquered Dacia; in 106 Rome also annexed the Nabataean kingdom, and the empire soon reached its greatest extent.'},
+{id:'end-of-han',n:'End of the Han dynasty',aka:'Three Kingdoms, Cao Pi, Battle of Red Cliffs',a:'220-12-11',ids:['ehan','wei','shu','wu'],d:'Cao Pi forced the last Han emperor to abdicate; Liu Bei and Sun Quan set up rival states, and China was divided among the Three Kingdoms.'},
+{id:'hormozdgan',n:'Battle of Hormozdgan',aka:'Ardashir I, Artabanus IV',a:'224-04-28',ids:['parthia','sasanian'],d:'Ardashir I killed the last Parthian king and founded the Sasanian Empire.'},
+{id:'edessa',n:'Battle of Edessa',aka:'Valerian, Shapur I',a:'260',ids:['byzantine','sasanian','gallic','palmyra'],d:'Shapur I captured the Roman emperor Valerian; in the chaos that followed, the Gallic and Palmyrene empires broke away.'},
+{id:'constantinople-founded',n:'Founding of Constantinople',aka:'Constantine the Great, Byzantium, New Rome',a:'330-05-11',ids:['byzantine'],d:'Constantine, the first Christian emperor, rebuilt Byzantium as his new capital.'},
+{id:'adrianople',n:'Battle of Adrianople',aka:'Valens, Goths, Fritigern',a:'378-08-09',ids:['byzantine','huns'],d:'Gothic refugees fleeing the Huns destroyed a Roman army and killed the emperor Valens.'},
+{id:'fei-river',n:'Battle of the Fei River',aka:'Fu Jian, Xie An, Xie Xuan',a:'383',ids:['formerqin','jin0'],d:'A small Eastern Jin army routed Fu Jian’s invasion of the south; the Former Qin fell apart.'},
+{id:'roman-split',n:'Division of the Roman Empire',aka:'Theodosius I, Arcadius, Honorius',a:'395-01-17',ids:['byzantine','westrome'],d:'When Theodosius I died, his sons divided the empire into eastern and western halves, never again ruled by one emperor.'},
+{id:'sack-of-rome-410',n:'Visigothic sack of Rome',aka:'Alaric',a:'410-08-24',ids:['westrome','visigoth'],d:'Alaric’s Visigoths sacked Rome, the first time in 800 years the city fell to a foreign enemy.'},
+{id:'catalaunian-plains',n:'Battle of the Catalaunian Plains',aka:'Attila, Aetius, Theodoric I, Châlons',a:'451-06-20',ids:['westrome','huns','visigoth','burgundians'],d:'A Roman and Visigothic army under Aetius stopped Attila’s invasion of Gaul.'},
+{id:'fall-of-rome',n:'Fall of the Western Roman Empire',aka:'Romulus Augustulus, Odoacer, 476',a:'476-09-04',ids:['westrome','odoacer','byzantine'],d:'Odoacer deposed the last western emperor and sent the imperial regalia to Constantinople.'},
+{id:'aksum-himyar',n:'Aksumite conquest of Himyar',aka:'Kaleb, Dhu Nuwas',a:'525',ids:['aksum','himyar'],d:'King Kaleb of Aksum crossed the Red Sea and overthrew the Himyarite king Dhu Nuwas.'},
+{id:'justinian-reconquest',n:'Justinian’s reconquest of the West',aka:'Belisarius, Narses, Gothic War, Vandalic War',a:'533-06',b:'554',ids:['byzantine','vandal','ostrogoth','visigoth'],d:'Justinian’s generals conquered the Vandal kingdom, Ostrogothic Italy and southern Spain.'},
+{id:'sui-reunification',n:'Sui reunification of China',aka:'Emperor Wen of Sui, Jiankang',a:'589-02-10',ids:['sui','chen'],d:'Sui armies took the Chen capital Jiankang, reuniting China after nearly three centuries of division.'},
+{id:'hijra',n:'The Hijra',aka:'Muhammad, Medina, Mecca, Islamic calendar',a:'622-09-24',ids:['rashidun'],d:'Muhammad moved from Mecca to Medina, where he led the first Muslim community; year one of the Islamic calendar.'},
+{id:'arab-conquests',n:'Early Muslim conquests',aka:'Yarmouk, Qadisiyyah, Nahavand, Arab conquests',a:'633',b:'651',ids:['rashidun','byzantine','sasanian','ghassanid'],d:'Arab armies won at Yarmouk (636) and Qadisiyyah (636), took Syria, Egypt and Iraq from Byzantium and Persia, and destroyed the Sasanian Empire.'},
+{id:'unification-of-korea',n:'Silla’s unification of Korea',aka:'Silla–Tang alliance, Baekgang, Silla–Tang War',a:'660-08',b:'676',ids:['silla','baekje','goguryeo','tang'],d:'Silla and the Tang destroyed Baekje (660) and Goguryeo (668), and Silla then drove the Tang out of the peninsula.'},
+{id:'umayyad-hispania',n:'Umayyad conquest of Hispania',aka:'Tariq ibn Ziyad, Guadalete, Covadonga',a:'711-04',b:'718',ids:['umayyad','visigoth','leon'],d:'Tariq ibn Ziyad crossed from Africa and destroyed the Visigothic army; within a few years only Asturias held out.'},
+{id:'tours',n:'Battle of Tours',aka:'Poitiers, Charles Martel, Abd al-Rahman al-Ghafiqi',a:'732-10-10',ids:['francia','umayyad'],d:'Charles Martel defeated an Umayyad army raiding from Spain deep into Francia.'},
+{id:'abbasid-revolution',n:'Abbasid Revolution',aka:'Battle of the Zab, Abu Muslim, al-Saffah',a:'747-06-09',b:'750-01-25',ids:['umayyad','abbasid','cordoba'],d:'A revolt from Khorasan overthrew the Umayyads at the Zab; one surviving prince fled to Spain.'},
+{id:'talas',n:'Battle of Talas',aka:'Gao Xianzhi, Ziyad ibn Salih',a:'751-07',ids:['tang','abbasid'],d:'An Abbasid army defeated the Tang near the Talas River, ending Chinese expansion into Central Asia.'},
+{id:'an-lushan',n:'An Lushan rebellion',aka:'An–Shi rebellion, Shi Siming',a:'755-12-16',b:'763-02-17',ids:['tang','uyghur','tibetemp'],d:'The general An Lushan’s revolt took both Tang capitals; the dynasty survived with Uyghur help but never regained its strength, and Tibet briefly took Chang’an.'},
+{id:'lindisfarne',n:'Viking raid on Lindisfarne',aka:'Viking Age',a:'793-06-08',ids:['northumbria'],d:'Norse raiders sacked the monastery of Lindisfarne, the start of the Viking Age in western Europe.'},
+{id:'charlemagne-crowned',n:'Coronation of Charlemagne',aka:'Leo III, Carolingian Empire',a:'800-12-25',ids:['francia','papal'],d:'Pope Leo III crowned Charlemagne emperor of the Romans in St Peter’s.'},
+{id:'maya-collapse',n:'Classic Maya collapse',aka:'Terminal Classic',a:'800',b:'950',ids:['tikal','calakmul','copan','palenque'],d:'The great city-states of the southern Maya lowlands stopped raising monuments and were largely abandoned.'},
+{id:'treaty-of-verdun',n:'Treaty of Verdun',aka:'Lothair, Louis the German, Charles the Bald',a:'843-08-10',ids:['francia','france','hre','middlefrancia'],d:'Louis the Pious’s sons divided the Carolingian Empire into West, Middle and East Francia.'},
+{id:'lechfeld',n:'Battle of Lechfeld',aka:'Otto the Great, Magyars',a:'955-08-10',ids:['hre','hungaryk'],d:'Otto I destroyed a Magyar army near Augsburg, ending their raids into western Europe.'},
+{id:'otto-crowned',n:'Coronation of Otto I',aka:'Holy Roman Empire, Otto the Great',a:'962-02-02',ids:['hre','italyk','papal'],d:'Pope John XII crowned Otto I emperor in Rome, founding what became the Holy Roman Empire.'},
+{id:'baptism-of-rus',n:'Christianization of Kievan Rus',aka:'Vladimir the Great, Baptism of Kiev',a:'988',ids:['kievanrus','byzantine'],d:'Vladimir of Kyiv was baptized and married the Byzantine emperor’s sister.'},
 {id:'chola-srivijaya',n:'Chola raid on Srivijaya',aka:'Rajendra Chola',a:'1025',ids:['chola','srivijaya'],d:'Rajendra I sent a fleet across the Bay of Bengal and sacked the ports of Srivijaya, which never fully recovered.'},
 {id:'norman-conquest',n:'Norman Conquest of England',aka:'Battle of Hastings, William the Conqueror',a:'1066-10-14',ids:['uk'],d:'William of Normandy defeated Harold II at Hastings and was crowned King of England.'},
 {id:'manzikert',n:'Battle of Manzikert',aka:'Malazgirt, Alp Arslan, Romanos IV',a:'1071-08-26',ids:['byzantine','seljuk','rum'],d:'Alp Arslan captured the Byzantine emperor; Turkish tribes poured into Anatolia, where the Sultanate of Rum soon formed.'},
@@ -849,7 +1008,7 @@ const EVENTS=[
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: 1000,
+  startYear: 1,
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -920,7 +1079,7 @@ const DISPLAY = {
     // and Prussia (with what came from it) right below it.
     // (Listed in this order on purpose: each move applies to the rows as the earlier ones left them.)
     italy: { before: 'hre' },
-    twosicilies: { under: false, before: 'hre' }, // under: false since Naples (1734) came from Austria
+    twosicilies: { under: false, before: 'hre', newRow: true }, // under: false since Naples (1734) came from Austria
     papal: { before: 'hre' },
     liechtenstein: { under: false, before: 'hre' },
     prussia: { under: false, after: 'hre' }, // under: false: it came from Poland (1657) but belongs with the German rows
@@ -928,7 +1087,7 @@ const DISPLAY = {
     // where it was before the 1500 extension; the next moves place Austria and Russia around it.
     rhodes: { after: 'prussia' },
     // Parma and Modena (before 1796 and restored in 1814) and Venice sit right above Italy.
-    parma: { under: false, before: 'italy' },
+    parma: { under: false, before: 'italy', newRow: true },
     modena0: { under: false, before: 'italy' },
     venice: { under: false, before: 'italy' },
     // France's rows: Luxembourg and Monaco (both from 1814), then Napoleon's absorptions, earliest on top
@@ -1021,6 +1180,14 @@ const DISPLAY = {
     perubol: { under: 'bolivia' },
     // Gran Colombia (with Colombia, Panama, Venezuela, Ecuador) below Mexico's group under "Spain".
     grancol: { after: 'mexico' },
+    // From the AD 1 extension (measured with ?debug; score 46 -> 39):
+    // the Western Roman Empire (with Odoacer and the Ostrogoths) and the Tahirids first among their siblings;
+    westrome: { order: -4 },
+    tahirid: { order: -4 },
+    // the Second Turkic Khaganate (with the Uyghurs and Qocho) off the first Göktürk row;
+    gokturk2: { newRow: true },
+    // and, among the later rows, Tunisia off the Husainid row (the Two Sicilies and restored Parma got newRow above).
+    tunisia: { newRow: true },
   },
 };
 </script>
@@ -1039,6 +1206,7 @@ if (QS.has('try')) {
   catch (err) { console.warn('?try is not valid JSON:', err.message); }
 }
 const T0 = CFG.startYear;
+const T0S = T0 <= 1 ? 'AD 1' : String(T0); // how the start year is written in text
 const now = new Date();
 const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
 const AX = CFG.axisHeight, HH = CFG.headerHeight, HB = HH + (CFG.headerGap || 0); // HB: header band plus the gap below it
@@ -1049,8 +1217,8 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
 const fmtD = s => {
   if (!s) return '';
-  const p = String(s).split('-').map(Number);
-  return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${p[0]}` : p.length === 2 ? `${MON[p[1] - 1]} ${p[0]}` : String(p[0]);
+  const p = String(s).split('-').map(Number), y = p[0] < 100 ? 'AD ' + p[0] : p[0]; // 'AD 9', not a bare 9 that reads like a day
+  return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${y}` : p.length === 2 ? `${MON[p[1] - 1]} ${y}` : String(y);
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const OV = id => CFG.states[id] || {};   // per-state display overrides
@@ -1424,7 +1592,7 @@ for (const x of L) x.seg.forEach((g, i) => { if (i > 0) REN.push({ id: 'r-' + x.
 const EVALL = [...EV, ...REN];
 const EVA = Object.fromEntries(EVALL.map(e => [e.id, e]));
 const BANDS = CFG.bands.map(b => ({ a: D(b.from), b: D(b.to), n: b.label }));
-document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0}: splits, mergers and renames. Dashed lines have limited recognition.`;
+document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0S}: splits, mergers and renames. Dashed lines have limited recognition.`;
 if (DEBUG) document.getElementById('sub').textContent += ` · Debug: ${CROSS.length} crossings, score ${TIMELINE_DEBUG.score} (red rings; small = next to a line end); TIMELINE_DEBUG in the console`;
 
 // ---------- view ----------
@@ -1642,10 +1810,10 @@ function draw() {
     const w = ctx.measureText(s).width; if (x - w / 2 > -2 && x + w / 2 < W + 2) ctx.fillText(s, x - w / 2, 19);
   }
 }
-function tickStep() { for (const s of [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]) if (s * v.ppy >= (s < 1 ? 46 : 58)) return s; return 100; }
+function tickStep() { for (const s of [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]) if (s * v.ppy >= (s < 1 ? 46 : 58)) return s; return 500; }
 function ticks(s, a, b) {
   const out = [];
-  if (s >= 1) { for (let t = Math.ceil(a / s) * s; t <= b; t += s) out.push(t); }
+  if (s >= 1) { for (let t = Math.max(s, Math.ceil(a / s) * s); t <= b; t += s) out.push(t); } // no year 0
   else { const sm = Math.round(s * 12); for (let m = Math.ceil(a * 12 / sm) * sm; m / 12 <= b; m += sm) out.push(m / 12); }
   return out;
 }
@@ -1693,7 +1861,7 @@ const panel = document.getElementById('panel');
 const dot = x => `<i style="background:${colorOf(x)}"></i>`;
 // t: the year the link happened, to name the state as it was called then (the Dutch Republic, not the Batavian Republic, in 1662)
 const chip = (x, t) => `<button data-s="${esc(x.id)}">${dot(x)}${esc(t == null ? x.name : nameAt(x, t))}</button>`;
-const span = x => `${x.pre ? (x.s ? fmtD(x.s) : 'Before ' + T0) : fmtD(x.s)} – ${x.e ? fmtD(x.e) : 'today'}`;
+const span = x => `${x.pre ? (x.s ? fmtD(x.s) : 'Before ' + T0S) : fmtD(x.s)} – ${x.e ? fmtD(x.e) : 'today'}`;
 function select(s, nav) {
   sel = s; hiE = new Set();
   if (s && s.type === 's') {
@@ -1712,7 +1880,7 @@ function renderHome() {
   const byDec = {};
   for (const e of [...EV].sort((p, q) => p.ta - q.ta)) (byDec[Math.floor(e.ta / 10) * 10] ??= []).push(e);
   panel.innerHTML = `<h2>Key events</h2><p class="meta">Pick an event to jump the chart to it, or click any line.</p>` +
-    Object.entries(byDec).map(([d, l]) => `<div class="dec">${d}s</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
+    Object.entries(byDec).map(([d, l]) => `<div class="dec">${d === '0' ? 'AD 1–9' : d + 's'}</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
     `<p class="note">Sovereign states and a few de facto ones, dated to the day where known. Compiled by hand and checked against Wikidata. Wartime occupations with governments in exile are shown as continuous unless the state was annexed or dissolved.</p>`;
 }
 function renderEntity(x) {
@@ -1720,13 +1888,13 @@ function renderEntity(x) {
   const from = [...x.f.map(k => ENT[k]), ...(prev && !x.f.includes(prev.id) ? [prev] : [])];
   const to = [...x.t.map(k => ENT[k]), ...(KIDS[x.id] || []).filter(k => k !== next), ...(next ? [next] : [])];
   const evs = EVALL.filter(e => e.ids.includes(x.id)).sort((p, q) => p.ta - q.ta);
-  const before = x.s ? fmtD(x.s) : 'before ' + T0;
+  const before = x.s ? fmtD(x.s) : 'before ' + T0S;
   panel.innerHTML = `<div class="top"><button data-home>← All events</button><button data-go="${esc(x.id)}">Zoom to</button>${x.q ? `<a class="wd" href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener">Wikidata</a>` : ''}</div>
  <h2>${esc(x.name)}${x.lim ? '<span class="lim">limited recognition</span>' : ''}</h2>
  <p class="meta"><span class="sw" style="background:${colorOf(x)}"></span>${esc(REGIONS.find(r => r.id === x.reg).name)} · ${esc(span(x))}</p>
  ${x.note ? `<p>${esc(x.note)}</p>` : ''}
  ${x.seg.length > 1 ? `<h3>Names</h3><ol class="ev">${x.seg.map((g, j) => `<li style="cursor:default"><span class="d">${j ? esc(fmtD(x.nm[j][0])) : esc(before)}</span><span>${esc(g.n)}</span></li>`).join('')}</ol>` : ''}
- <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(y => chip(y, x.a)).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0 : 'No predecessor state in this dataset'}</p>`}
+ <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(y => chip(y, x.a)).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0S : 'No predecessor state in this dataset'}</p>`}
  <h3>Led to</h3>${to.length ? `<div class="lnk">${to.map(y => chip(y, x.t.includes(y.id) ? end(x) : y.a)).join('')}</div>` : `<p class="meta">${x.b == null ? 'Still exists' : 'Dissolved'}</p>`}
  <h3>Events</h3>${evs.length ? `<ol class="ev">${evs.map(evRow).join('')}</ol>` : `<p class="meta">No named events yet.</p>`}`;
 }
@@ -1749,8 +1917,8 @@ panel.addEventListener('click', ev => {
 const q = document.getElementById('q'), res = document.getElementById('res');
 let hits = [], hi = 0;
 const IDX = [
-  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? x.s.slice(0, 4) : 'pre-' + T0}–${x.e ? x.e.slice(0, 4) : 'today'}` })),
-  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${String(e.a).slice(0, 4)}` })),
+  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? x.s.split('-')[0] : 'pre-' + T0S}–${x.e ? x.e.split('-')[0] : 'today'}` })),
+  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${String(e.a).split('-')[0]}` })),
 ];
 function search() {
   const s = q.value.trim().toLowerCase(); if (!s) { res.innerHTML = ''; hits = []; return; }
@@ -1865,7 +2033,7 @@ function navTicks() {
   const px = t => (t - NA) / (NB - NA) * w;
   let h = BANDS.map(b => `<div class="bd" style="left:${px(b.a)}px;width:${Math.max(1, px(b.b) - px(b.a))}px" title="${esc(b.n)}"></div>`).join('');
   const step = [10, 25, 50, 100, 200, 250, 500, 1000].find(s => s / (NB - NA) * w >= 46) || 1000;
-  for (let y = Math.ceil(NA / step) * step; y <= NB; y += step) h += `<div class="tk" style="left:${px(y)}px">${y}</div>`;
+  for (let y = Math.max(step, Math.ceil(NA / step) * step); y <= NB; y += step) h += `<div class="tk" style="left:${px(y)}px">${y}</div>`;
   ntrk.insertAdjacentHTML('afterbegin', h);
 }
 function layoutNav() {

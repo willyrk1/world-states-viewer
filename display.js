@@ -3,7 +3,7 @@
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: 1000,
+  startYear: 1,
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -74,7 +74,7 @@ const DISPLAY = {
     // and Prussia (with what came from it) right below it.
     // (Listed in this order on purpose: each move applies to the rows as the earlier ones left them.)
     italy: { before: 'hre' },
-    twosicilies: { under: false, before: 'hre' }, // under: false since Naples (1734) came from Austria
+    twosicilies: { under: false, before: 'hre', newRow: true }, // under: false since Naples (1734) came from Austria
     papal: { before: 'hre' },
     liechtenstein: { under: false, before: 'hre' },
     prussia: { under: false, after: 'hre' }, // under: false: it came from Poland (1657) but belongs with the German rows
@@ -82,7 +82,7 @@ const DISPLAY = {
     // where it was before the 1500 extension; the next moves place Austria and Russia around it.
     rhodes: { after: 'prussia' },
     // Parma and Modena (before 1796 and restored in 1814) and Venice sit right above Italy.
-    parma: { under: false, before: 'italy' },
+    parma: { under: false, before: 'italy', newRow: true },
     modena0: { under: false, before: 'italy' },
     venice: { under: false, before: 'italy' },
     // France's rows: Luxembourg and Monaco (both from 1814), then Napoleon's absorptions, earliest on top
@@ -175,5 +175,13 @@ const DISPLAY = {
     perubol: { under: 'bolivia' },
     // Gran Colombia (with Colombia, Panama, Venezuela, Ecuador) below Mexico's group under "Spain".
     grancol: { after: 'mexico' },
+    // From the AD 1 extension (measured with ?debug; score 46 -> 39):
+    // the Western Roman Empire (with Odoacer and the Ostrogoths) and the Tahirids first among their siblings;
+    westrome: { order: -4 },
+    tahirid: { order: -4 },
+    // the Second Turkic Khaganate (with the Uyghurs and Qocho) off the first Göktürk row;
+    gokturk2: { newRow: true },
+    // and, among the later rows, Tunisia off the Husainid row (the Two Sicilies and restored Parma got newRow above).
+    tunisia: { newRow: true },
   },
 };

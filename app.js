@@ -11,6 +11,7 @@ if (QS.has('try')) {
   catch (err) { console.warn('?try is not valid JSON:', err.message); }
 }
 const T0 = CFG.startYear;
+const T0S = T0 <= 1 ? 'AD 1' : String(T0); // how the start year is written in text
 const now = new Date();
 const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
 const AX = CFG.axisHeight, HH = CFG.headerHeight, HB = HH + (CFG.headerGap || 0); // HB: header band plus the gap below it
@@ -21,8 +22,8 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
 const fmtD = s => {
   if (!s) return '';
-  const p = String(s).split('-').map(Number);
-  return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${p[0]}` : p.length === 2 ? `${MON[p[1] - 1]} ${p[0]}` : String(p[0]);
+  const p = String(s).split('-').map(Number), y = p[0] < 100 ? 'AD ' + p[0] : p[0]; // 'AD 9', not a bare 9 that reads like a day
+  return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${y}` : p.length === 2 ? `${MON[p[1] - 1]} ${y}` : String(y);
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const OV = id => CFG.states[id] || {};   // per-state display overrides
@@ -396,7 +397,7 @@ for (const x of L) x.seg.forEach((g, i) => { if (i > 0) REN.push({ id: 'r-' + x.
 const EVALL = [...EV, ...REN];
 const EVA = Object.fromEntries(EVALL.map(e => [e.id, e]));
 const BANDS = CFG.bands.map(b => ({ a: D(b.from), b: D(b.to), n: b.label }));
-document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0}: splits, mergers and renames. Dashed lines have limited recognition.`;
+document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0S}: splits, mergers and renames. Dashed lines have limited recognition.`;
 if (DEBUG) document.getElementById('sub').textContent += ` · Debug: ${CROSS.length} crossings, score ${TIMELINE_DEBUG.score} (red rings; small = next to a line end); TIMELINE_DEBUG in the console`;
 
 // ---------- view ----------
@@ -614,10 +615,10 @@ function draw() {
     const w = ctx.measureText(s).width; if (x - w / 2 > -2 && x + w / 2 < W + 2) ctx.fillText(s, x - w / 2, 19);
   }
 }
-function tickStep() { for (const s of [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]) if (s * v.ppy >= (s < 1 ? 46 : 58)) return s; return 100; }
+function tickStep() { for (const s of [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]) if (s * v.ppy >= (s < 1 ? 46 : 58)) return s; return 500; }
 function ticks(s, a, b) {
   const out = [];
-  if (s >= 1) { for (let t = Math.ceil(a / s) * s; t <= b; t += s) out.push(t); }
+  if (s >= 1) { for (let t = Math.max(s, Math.ceil(a / s) * s); t <= b; t += s) out.push(t); } // no year 0
   else { const sm = Math.round(s * 12); for (let m = Math.ceil(a * 12 / sm) * sm; m / 12 <= b; m += sm) out.push(m / 12); }
   return out;
 }
@@ -665,7 +666,7 @@ const panel = document.getElementById('panel');
 const dot = x => `<i style="background:${colorOf(x)}"></i>`;
 // t: the year the link happened, to name the state as it was called then (the Dutch Republic, not the Batavian Republic, in 1662)
 const chip = (x, t) => `<button data-s="${esc(x.id)}">${dot(x)}${esc(t == null ? x.name : nameAt(x, t))}</button>`;
-const span = x => `${x.pre ? (x.s ? fmtD(x.s) : 'Before ' + T0) : fmtD(x.s)} – ${x.e ? fmtD(x.e) : 'today'}`;
+const span = x => `${x.pre ? (x.s ? fmtD(x.s) : 'Before ' + T0S) : fmtD(x.s)} – ${x.e ? fmtD(x.e) : 'today'}`;
 function select(s, nav) {
   sel = s; hiE = new Set();
   if (s && s.type === 's') {
@@ -684,7 +685,7 @@ function renderHome() {
   const byDec = {};
   for (const e of [...EV].sort((p, q) => p.ta - q.ta)) (byDec[Math.floor(e.ta / 10) * 10] ??= []).push(e);
   panel.innerHTML = `<h2>Key events</h2><p class="meta">Pick an event to jump the chart to it, or click any line.</p>` +
-    Object.entries(byDec).map(([d, l]) => `<div class="dec">${d}s</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
+    Object.entries(byDec).map(([d, l]) => `<div class="dec">${d === '0' ? 'AD 1–9' : d + 's'}</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
     `<p class="note">Sovereign states and a few de facto ones, dated to the day where known. Compiled by hand and checked against Wikidata. Wartime occupations with governments in exile are shown as continuous unless the state was annexed or dissolved.</p>`;
 }
 function renderEntity(x) {
@@ -692,13 +693,13 @@ function renderEntity(x) {
   const from = [...x.f.map(k => ENT[k]), ...(prev && !x.f.includes(prev.id) ? [prev] : [])];
   const to = [...x.t.map(k => ENT[k]), ...(KIDS[x.id] || []).filter(k => k !== next), ...(next ? [next] : [])];
   const evs = EVALL.filter(e => e.ids.includes(x.id)).sort((p, q) => p.ta - q.ta);
-  const before = x.s ? fmtD(x.s) : 'before ' + T0;
+  const before = x.s ? fmtD(x.s) : 'before ' + T0S;
   panel.innerHTML = `<div class="top"><button data-home>← All events</button><button data-go="${esc(x.id)}">Zoom to</button>${x.q ? `<a class="wd" href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener">Wikidata</a>` : ''}</div>
  <h2>${esc(x.name)}${x.lim ? '<span class="lim">limited recognition</span>' : ''}</h2>
  <p class="meta"><span class="sw" style="background:${colorOf(x)}"></span>${esc(REGIONS.find(r => r.id === x.reg).name)} · ${esc(span(x))}</p>
  ${x.note ? `<p>${esc(x.note)}</p>` : ''}
  ${x.seg.length > 1 ? `<h3>Names</h3><ol class="ev">${x.seg.map((g, j) => `<li style="cursor:default"><span class="d">${j ? esc(fmtD(x.nm[j][0])) : esc(before)}</span><span>${esc(g.n)}</span></li>`).join('')}</ol>` : ''}
- <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(y => chip(y, x.a)).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0 : 'No predecessor state in this dataset'}</p>`}
+ <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(y => chip(y, x.a)).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0S : 'No predecessor state in this dataset'}</p>`}
  <h3>Led to</h3>${to.length ? `<div class="lnk">${to.map(y => chip(y, x.t.includes(y.id) ? end(x) : y.a)).join('')}</div>` : `<p class="meta">${x.b == null ? 'Still exists' : 'Dissolved'}</p>`}
  <h3>Events</h3>${evs.length ? `<ol class="ev">${evs.map(evRow).join('')}</ol>` : `<p class="meta">No named events yet.</p>`}`;
 }
@@ -721,8 +722,8 @@ panel.addEventListener('click', ev => {
 const q = document.getElementById('q'), res = document.getElementById('res');
 let hits = [], hi = 0;
 const IDX = [
-  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? x.s.slice(0, 4) : 'pre-' + T0}–${x.e ? x.e.slice(0, 4) : 'today'}` })),
-  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${String(e.a).slice(0, 4)}` })),
+  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? x.s.split('-')[0] : 'pre-' + T0S}–${x.e ? x.e.split('-')[0] : 'today'}` })),
+  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${String(e.a).split('-')[0]}` })),
 ];
 function search() {
   const s = q.value.trim().toLowerCase(); if (!s) { res.innerHTML = ''; hits = []; return; }
@@ -837,7 +838,7 @@ function navTicks() {
   const px = t => (t - NA) / (NB - NA) * w;
   let h = BANDS.map(b => `<div class="bd" style="left:${px(b.a)}px;width:${Math.max(1, px(b.b) - px(b.a))}px" title="${esc(b.n)}"></div>`).join('');
   const step = [10, 25, 50, 100, 200, 250, 500, 1000].find(s => s / (NB - NA) * w >= 46) || 1000;
-  for (let y = Math.ceil(NA / step) * step; y <= NB; y += step) h += `<div class="tk" style="left:${px(y)}px">${y}</div>`;
+  for (let y = Math.max(step, Math.ceil(NA / step) * step); y <= NB; y += step) h += `<div class="tk" style="left:${px(y)}px">${y}</div>`;
   ntrk.insertAdjacentHTML('afterbegin', h);
 }
 function layoutNav() {
