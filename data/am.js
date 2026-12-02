@@ -5,7 +5,7 @@ DATA.am=[
 ['itza','Itza Kingdom',null,'1697-03-13',{t:['spain'],aka:'Itza, Nojpetén, Tayasal, Maya',note:'The last independent Maya kingdom; its island capital fell to the Spanish.'}],
 ['muisca','Muisca Confederation',null,'1540',{t:['spain'],aka:'Muisca, Chibcha, Bogotá',note:'Conquered by Spain 1537–40.'}],
 ['inca','Inca Empire',null,'1533-11-15',{t:['spain'],q:'Q28573',aka:'Tawantinsuyu, Cusco, Atahualpa',note:'Pizarro executed Atahualpa and took Cusco in 1533.'}],
-['neoinca','Neo-Inca State','1537','1572-09-24',{f:['inca'],t:['spain'],aka:'Vilcabamba, Manco Inca, Túpac Amaru',note:'Manco Inca’s state in the mountains of Vilcabamba; it fell when Túpac Amaru was captured.'}],
+['neoinca','Neo-Inca State','1537','1572-09-24',{f:['spain'],t:['spain'],aka:'Vilcabamba, Manco Inca, Túpac Amaru',note:'Manco Inca, crowned as a Spanish puppet, rebelled in 1536 and set up his state in the mountains of Vilcabamba; it fell when Túpac Amaru was captured.'}],
 ['usa','United States','1776-07-04',null,{f:['uk'],aka:'USA, America, US, Thirteen Colonies, American Revolution',note:'Declared independence in 1776; Britain recognized it in the Treaty of Paris (1783).',q:'Q30'}],
 ['csa','Confederate States of America','1861-02-08','1865-05',{f:['usa'],t:['usa'],lim:1,q:'Q81931',aka:'Confederacy, CSA, American Civil War'}],
 ['canada','Canada','1867-07-01',null,{f:['uk'],note:'A self-governing dominion from Confederation; fully independent in law with the Statute of Westminster (1931).',q:'Q16'}],

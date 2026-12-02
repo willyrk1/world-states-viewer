@@ -661,7 +661,8 @@ function goEvent(id) { const e = EVA[id]; const cs = [...new Set(e.ids.map(i => 
 // ---------- selection & details panel ----------
 const panel = document.getElementById('panel');
 const dot = x => `<i style="background:${colorOf(x)}"></i>`;
-const chip = x => `<button data-s="${esc(x.id)}">${dot(x)}${esc(x.name)}</button>`;
+// t: the year the link happened, to name the state as it was called then (the Dutch Republic, not the Batavian Republic, in 1662)
+const chip = (x, t) => `<button data-s="${esc(x.id)}">${dot(x)}${esc(t == null ? x.name : nameAt(x, t))}</button>`;
 const span = x => `${x.pre ? (x.s ? fmtD(x.s) : 'Before ' + T0) : fmtD(x.s)} – ${x.e ? fmtD(x.e) : 'today'}`;
 function select(s, nav) {
   sel = s; hiE = new Set();
@@ -695,15 +696,15 @@ function renderEntity(x) {
  <p class="meta"><span class="sw" style="background:${colorOf(x)}"></span>${esc(REGIONS.find(r => r.id === x.reg).name)} · ${esc(span(x))}</p>
  ${x.note ? `<p>${esc(x.note)}</p>` : ''}
  ${x.seg.length > 1 ? `<h3>Names</h3><ol class="ev">${x.seg.map((g, j) => `<li style="cursor:default"><span class="d">${j ? esc(fmtD(x.nm[j][0])) : esc(before)}</span><span>${esc(g.n)}</span></li>`).join('')}</ol>` : ''}
- <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(chip).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0 : 'No predecessor state in this dataset'}</p>`}
- <h3>Led to</h3>${to.length ? `<div class="lnk">${to.map(chip).join('')}</div>` : `<p class="meta">${x.b == null ? 'Still exists' : 'Dissolved'}</p>`}
+ <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(y => chip(y, x.a)).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0 : 'No predecessor state in this dataset'}</p>`}
+ <h3>Led to</h3>${to.length ? `<div class="lnk">${to.map(y => chip(y, x.t.includes(y.id) ? end(x) : y.a)).join('')}</div>` : `<p class="meta">${x.b == null ? 'Still exists' : 'Dissolved'}</p>`}
  <h3>Events</h3>${evs.length ? `<ol class="ev">${evs.map(evRow).join('')}</ol>` : `<p class="meta">No named events yet.</p>`}`;
 }
 function renderEvent(e) {
   const xs = e.ids.map(i => ENT[i]);
   panel.innerHTML = `<div class="top"><button data-home>← All events</button><button data-goe="${esc(e.id)}">Zoom to</button></div>
  <h2>${esc(e.n)}</h2><p class="meta">${esc(fmtD(e.a))}${e.b ? ' – ' + esc(fmtD(e.b)) : ''}${e.aka ? ' · also: ' + esc(e.aka) : ''}</p>
- ${e.d ? `<p>${esc(e.d)}</p>` : ''}<h3>States involved</h3><div class="lnk">${xs.map(chip).join('')}</div>`;
+ ${e.d ? `<p>${esc(e.d)}</p>` : ''}<h3>States involved</h3><div class="lnk">${xs.map(y => chip(y, e.ta)).join('')}</div>`;
 }
 panel.addEventListener('click', ev => {
   const b = ev.target.closest('[data-s],[data-e],[data-home],[data-go],[data-goe]'); if (!b) return;
