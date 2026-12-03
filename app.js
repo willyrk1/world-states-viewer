@@ -889,7 +889,6 @@ function up(e) {
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('pointerleave', () => { if (hov) { hov = null; req(); } tip.style.display = 'none'; });
 const $ = id => document.getElementById(id);
-$('zx+').onclick = () => zoomX(1.6, W / 2); $('zx-').onclick = () => zoomX(1 / 1.6, W / 2);
 $('zy+').onclick = () => zoomY(1.3, AX + (H - AX) / 2); $('zy-').onclick = () => zoomY(1 / 1.3, AX + (H - AX) / 2);
 $('fit').onclick = () => animTo({ ppy: minP(), x0: T0 - 3, rh: CFG.rowHeight, sy: 0 });
 $('ptog').onclick = () => panel.classList.toggle('min');
@@ -898,13 +897,14 @@ foldBtn.setAttribute('aria-pressed', String(fold));
 foldBtn.onclick = () => { fold = !fold; foldBtn.setAttribute('aria-pressed', String(fold)); try { localStorage.setItem('wst-fold', fold ? '1' : '0'); } catch {} req(); };
 // Years navigator: a line for all the years the chart can show, with the span on screen highlighted. Drag either
 // end of the highlight to change the first or last year shown, drag the highlight to slide both, click the line to
-// centre the view there. The box itself can be dragged by its top bar, resized by its corner and hidden.
+// centre the view there. It starts docked in the header; undocked it floats over the chart, where it can be dragged by
+// its top bar and resized by its corner, and its button docks it again.
 const nav = $('nav'), nbar = nav.querySelector('.bar'), ntrk = nav.querySelector('.trk'), nhl = nav.querySelector('.hl'), nrz = nav.querySelector('.rz');
-const nhd = [...nav.querySelectorAll('.hd')], nlbl = $('navlbl'), navtog = $('navtog');
+const nhd = [...nav.querySelectorAll('.hd')], nlbl = $('navlbl'), navdk = $('navdk'), navdock = $('navdock');
 const NA = T0 - 3, NB = NOW + 2;           // the same limits clamp() puts on the view
 const nSpan = () => W / v.ppy, nMin = () => W / maxP();
-// starts in the bottom-left corner; position is a fraction of the free room, so it keeps its corner on resize
-let nst = { fx: 0, fy: 1, w: null, hidden: false };
+// undocked, it starts in the bottom-left corner; position is a fraction of the free room, so it keeps its corner on resize
+let nst = { docked: true, fx: 0, fy: 1, w: null };
 try { Object.assign(nst, JSON.parse(localStorage.getItem('wst-nav')) || {}); } catch {}
 const nSave = () => { try { localStorage.setItem('wst-nav', JSON.stringify(nst)); } catch {} };
 const fmtY = (t, span) => {
@@ -914,7 +914,6 @@ const fmtY = (t, span) => {
   return `${MON[m]} ${tLbl(y)}`;
 };
 function updNav() {
-  if (nav.hidden) return;
   const w = ntrk.clientWidth, a = v.x0, s = nSpan(), k = w / (NB - NA);
   nhl.style.left = (a - NA) * k + 'px'; nhl.style.width = Math.max(2, s * k) + 'px';
   nlbl.textContent = `${fmtY(a, s)} – ${fmtY(a + s, s)}`;
@@ -930,16 +929,21 @@ function navTicks() {
   ntrk.insertAdjacentHTML('afterbegin', h);
 }
 function layoutNav() {
-  if (nav.hidden) return;
+  if (nst.docked) { navTicks(); updNav(); return; }
   const sw = stage.clientWidth, sh = stage.clientHeight;
   nav.style.width = Math.max(180, Math.min(nst.w ?? Math.min(340, sw - 110), sw - 8)) + 'px'; // default leaves room for the phone Details button
   const fw = Math.max(0, sw - nav.offsetWidth - 8), fh = Math.max(0, sh - AX - nav.offsetHeight - 8);
   nav.style.left = 4 + nst.fx * fw + 'px'; nav.style.top = AX + 4 + nst.fy * fh + 'px';
   navTicks(); updNav();
 }
-function setNav(show) {
-  nav.hidden = !show; nst.hidden = !show; navtog.setAttribute('aria-pressed', String(show)); nSave();
-  if (show) layoutNav();
+function setDock(d) {
+  nst.docked = d; nSave();
+  (d ? navdock : stage).appendChild(nav); nav.classList.toggle('dk', d);
+  if (d) nav.style.left = nav.style.top = nav.style.width = '';
+  navdk.textContent = d ? 'Undock' : 'Dock';
+  navdk.title = d ? 'Float the navigator over the chart' : 'Put the navigator back in the header';
+  nbar.title = d ? '' : 'Drag to move';
+  layoutNav();
 }
 // show years a..b (the caller keeps them inside NA..NB and at least nMin() apart)
 function setSpan(a, b) { anim = null; v.ppy = W / (b - a); clamp(); v.x0 = a; clamp(); req(); }
@@ -974,7 +978,7 @@ nhd.forEach((h, i) => h.addEventListener('keydown', e => {
 // moving and resizing the box
 let nm = null;
 nbar.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest('button')) return;
+  if (e.button > 0 || nst.docked || e.target.closest('button')) return;
   e.preventDefault(); nm = { kind: 'move', x: e.clientX, y: e.clientY, l: nav.offsetLeft, t: nav.offsetTop }; nbar.setPointerCapture(e.pointerId);
 });
 nrz.addEventListener('pointerdown', e => {
@@ -997,9 +1001,8 @@ function nmMove(e) {
 }
 const nmEnd = () => { if (nm) { nm = null; nSave(); } };
 for (const el of [nbar, nrz]) { el.addEventListener('pointermove', nmMove); el.addEventListener('pointerup', nmEnd); el.addEventListener('pointercancel', nmEnd); }
-$('navx').onclick = () => setNav(false);
-navtog.onclick = () => setNav(nav.hidden);
-new ResizeObserver(layoutNav).observe(stage);
+navdk.onclick = () => setDock(!nst.docked);
+new ResizeObserver(layoutNav).observe(stage); new ResizeObserver(() => { if (nst.docked) layoutNav(); }).observe(navdock);
 document.addEventListener('keydown', e => {
   if (e.target === q) return;
   if (e.key === '+' || e.key === '=') zoomX(1.4, W / 2); else if (e.key === '-') zoomX(1 / 1.4, W / 2);
@@ -1025,7 +1028,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 // ---------- boot ----------
 if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
 theme(); recolor(); resize(); v.ppy = minP(); v.x0 = T0 - 3; clamp();
-setNav(!nst.hidden);
+setDock(nst.docked !== false);
 function fromHash() {
   const h = decodeURIComponent(location.hash.slice(1)), sid = h.slice(2).replace(/-/g, '_');
   if (h.startsWith('s-') && ENT[sid]) select({ type: 's', id: sid }, true);

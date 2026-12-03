@@ -2,7 +2,7 @@
 
 An interactive timeline of every sovereign state since 3100 BC, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce or the Unification of Italy.
 
-The years navigator (bottom left of the chart) shows all the years with the span on screen highlighted: drag either end of the highlight to change the first or last year shown, drag the highlight to slide both, or click the line to centre there. Drag its top bar to move it, its corner to resize it, and hide it with × or the Navigator button; its place, size and visibility are remembered in the browser.
+The years navigator in the header shows all the years with the span on screen highlighted: drag either end of the highlight to change the first or last year shown, drag the highlight to slide both, or click the line to centre there. It replaces the old Years +/− buttons (the + and − keys and Ctrl/⌘+scroll still zoom the years). Undock floats it over the chart (bottom left at first), where its top bar moves it and its corner resizes it; Dock puts it back. Whether it is docked, and where it floats, are remembered in the browser.
 
 Rows fit the years shown: a row with nothing in those years closes up, so panning to AD 300 does not leave a screen of empty rows. Rows open and close as you pan or zoom; the selected state's row (or an event's) stays open. The Fit rows button turns this off to keep every row in place; the choice is remembered in the browser.
 
