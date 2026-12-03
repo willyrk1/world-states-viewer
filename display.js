@@ -3,7 +3,7 @@
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: 1,
+  startYear: -1000, // 1000 BC; BC years are negative (no year 0)
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -183,5 +183,9 @@ const DISPLAY = {
     gokturk2: { newRow: true },
     // and, among the later rows, Tunisia off the Husainid row (the Two Sicilies and restored Parma got newRow above).
     tunisia: { newRow: true },
+    // From the 1000 BC extension (score 41 -> 39): Judah off the row of the United Kingdom of Israel, so Israel's
+    // 720 BC curve into Assyria crosses no row; Japan pinned first in East Asia, above the Korean kingdoms.
+    judah: { newRow: true },
+    japan: { order: -6 },
   },
 };

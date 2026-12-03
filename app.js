@@ -10,8 +10,14 @@ if (QS.has('try')) {
   try { for (const [id, o] of Object.entries(JSON.parse(QS.get('try')))) CFG.states[id] = { ...CFG.states[id], ...o }; }
   catch (err) { console.warn('?try is not valid JSON:', err.message); }
 }
-const T0 = CFG.startYear;
-const T0S = T0 <= 1 ? 'AD 1' : String(T0); // how the start year is written in text
+// Years: dates are written with historians' years, a leading '-' for BC ('-753-04-21' = 21 April 753 BC; there is no
+// year 0). On the chart's number line 1 BC is 0, 2 BC is -1 and so on, so the scale has no gap.
+const astro = y => y < 0 ? y + 1 : y;                      // historians' year -> number line
+const yrLbl = y => y < 0 ? `${-y} BC` : y < 100 ? 'AD ' + y : String(y); // historians' year -> text
+const tLbl = t => { const y = Math.floor(t + 1e-6); return yrLbl(y <= 0 ? y - 1 : y); }; // number line -> text
+const parseD = s => { s = String(s); const bc = s[0] === '-'; const [y, m = 1, d = 1] = (bc ? s.slice(1) : s).split('-').map(Number); return [bc ? -y : y, m, d]; };
+const T0 = astro(CFG.startYear);
+const T0S = CFG.startYear <= 1 && CFG.startYear > 0 ? 'AD 1' : yrLbl(CFG.startYear); // how the start year is written in text
 const now = new Date();
 const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
 const AX = CFG.axisHeight, HH = CFG.headerHeight, HB = HH + (CFG.headerGap || 0); // HB: header band plus the gap below it
@@ -19,11 +25,11 @@ const AX = CFG.axisHeight, HH = CFG.headerHeight, HB = HH + (CFG.headerGap || 0)
 // ---------- helpers ----------
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // 'YYYY[-MM[-DD]]' -> fractional year
-const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
+const D = s => { if (!s) return null; const [y, m, d] = parseD(s); return astro(y) + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
 const fmtD = s => {
   if (!s) return '';
-  const p = String(s).split('-').map(Number), y = p[0] < 100 ? 'AD ' + p[0] : p[0]; // 'AD 9', not a bare 9 that reads like a day
-  return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${y}` : p.length === 2 ? `${MON[p[1] - 1]} ${y}` : String(y);
+  const n = String(s).replace(/^-/, '').split('-').length, p = parseD(s), y = yrLbl(p[0]); // 'AD 9', not a bare 9 that reads like a day
+  return n === 3 ? `${p[2]} ${MON[p[1] - 1]} ${y}` : n === 2 ? `${MON[p[1] - 1]} ${y}` : String(y);
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const OV = id => CFG.states[id] || {};   // per-state display overrides
@@ -674,15 +680,22 @@ function draw() {
   for (const t of ticks(step, ta, tb)) {
     const x = X(t); ctx.fillRect(Math.round(x), AX - 6, 1, 6);
     let s;
-    if (step >= 1) s = String(Math.round(t));
-    else { const m = Math.round((t - Math.floor(t + 1e-6)) * 12) % 12; s = m === 0 ? String(Math.round(t)) : MON[m]; }
+    if (step >= 1) s = tLbl(t);
+    else { const m = Math.round((t - Math.floor(t + 1e-6)) * 12) % 12; s = m === 0 ? tLbl(t) : MON[m]; }
     const w = ctx.measureText(s).width; if (x - w / 2 > -2 && x + w / 2 < W + 2) ctx.fillText(s, x - w / 2, 19);
   }
 }
 function tickStep() { for (const s of [1 / 12, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]) if (s * v.ppy >= (s < 1 ? 46 : 58)) return s; return 500; }
+// round years on both sides of AD 1: AD s, 2s, ... and s BC, 2s BC, ... (as number-line positions)
+function yearTicks(s, a, b) {
+  const out = [];
+  for (let k = Math.max(1, Math.ceil((1 - b) / s)); 1 - k * s >= a; k++) out.unshift(1 - k * s);
+  for (let t = Math.max(s, Math.ceil(a / s) * s); t <= b; t += s) out.push(t);
+  return out;
+}
 function ticks(s, a, b) {
   const out = [];
-  if (s >= 1) { for (let t = Math.max(s, Math.ceil(a / s) * s); t <= b; t += s) out.push(t); } // no year 0
+  if (s >= 1) yearTicks(s, a, b).forEach(t => out.push(t));
   else { const sm = Math.round(s * 12); for (let m = Math.ceil(a * 12 / sm) * sm; m / 12 <= b; m += sm) out.push(m / 12); }
   return out;
 }
@@ -752,10 +765,12 @@ function select(s, nav) {
 function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (_) {} }
 function evRow(e) { return `<li data-e="${esc(e.id)}"><span class="d">${esc(fmtD(e.a))}</span><span${e.kind === 'rename' ? ' class="auto"' : ''}>${esc(e.n)}</span></li>`; }
 function renderHome() {
-  const byDec = {};
-  for (const e of [...EV].sort((p, q) => p.ta - q.ta)) (byDec[Math.floor(e.ta / 10) * 10] ??= []).push(e);
+  // grouped by decade: 1–9 BC, AD 1–9, 10s, ...; 750s BC = 759–750 BC
+  const decLbl = t => { const y = Math.floor(t + 1e-6); if (y <= 0) { const b = Math.floor((1 - y) / 10) * 10; return b ? b + 's BC' : '1–9 BC'; } const d = Math.floor(y / 10) * 10; return d ? d + 's' : 'AD 1–9'; };
+  const byDec = new Map();
+  for (const e of [...EV].sort((p, q) => p.ta - q.ta)) { const k = decLbl(e.ta); byDec.has(k) || byDec.set(k, []); byDec.get(k).push(e); }
   panel.innerHTML = `<h2>Key events</h2><p class="meta">Pick an event to jump the chart to it, or click any line.</p>` +
-    Object.entries(byDec).map(([d, l]) => `<div class="dec">${d === '0' ? 'AD 1–9' : d + 's'}</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
+    [...byDec].map(([d, l]) => `<div class="dec">${d}</div><ol class="ev">${l.map(evRow).join('')}</ol>`).join('') +
     `<p class="note">Sovereign states and a few de facto ones, dated to the day where known. Compiled by hand and checked against Wikidata. Wartime occupations with governments in exile are shown as continuous unless the state was annexed or dissolved.</p>`;
 }
 function renderEntity(x) {
@@ -792,8 +807,8 @@ panel.addEventListener('click', ev => {
 const q = document.getElementById('q'), res = document.getElementById('res');
 let hits = [], hi = 0;
 const IDX = [
-  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? x.s.split('-')[0] : 'pre-' + T0S}–${x.e ? x.e.split('-')[0] : 'today'}` })),
-  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${String(e.a).split('-')[0]}` })),
+  ...L.map(x => ({ o: x, type: 's', txt: [x.name, ...x.seg.map(g => g.n), x.aka].join(' | ').toLowerCase(), lbl: x.name, k: `State · ${x.s ? yrLbl(parseD(x.s)[0]) : 'pre-' + T0S}–${x.e ? yrLbl(parseD(x.e)[0]) : 'today'}` })),
+  ...EVALL.map(e => ({ o: e, type: 'e', txt: [e.n, e.aka || ''].join(' | ').toLowerCase(), lbl: e.n, k: `${e.kind === 'rename' ? 'Rename' : 'Event'} · ${yrLbl(parseD(e.a)[0])}` })),
 ];
 function search() {
   const s = q.value.trim().toLowerCase(); if (!s) { res.innerHTML = ''; hits = []; return; }
@@ -894,9 +909,9 @@ try { Object.assign(nst, JSON.parse(localStorage.getItem('wst-nav')) || {}); } c
 const nSave = () => { try { localStorage.setItem('wst-nav', JSON.stringify(nst)); } catch {} };
 const fmtY = (t, span) => {
   t = Math.min(NOW, Math.max(T0, t));
-  if (span >= 8) return String(Math.min(now.getFullYear(), Math.round(t)));
+  if (span >= 8) return tLbl(Math.min(now.getFullYear(), Math.round(t)));
   const y = Math.floor(t), m = Math.min(11, Math.floor((t - y) * 12));
-  return `${MON[m]} ${y}`;
+  return `${MON[m]} ${tLbl(y)}`;
 };
 function updNav() {
   if (nav.hidden) return;
@@ -911,7 +926,7 @@ function navTicks() {
   const px = t => (t - NA) / (NB - NA) * w;
   let h = BANDS.map(b => `<div class="bd" style="left:${px(b.a)}px;width:${Math.max(1, px(b.b) - px(b.a))}px" title="${esc(b.n)}"></div>`).join('');
   const step = [10, 25, 50, 100, 200, 250, 500, 1000].find(s => s / (NB - NA) * w >= 46) || 1000;
-  for (let y = Math.max(step, Math.ceil(NA / step) * step); y <= NB; y += step) h += `<div class="tk" style="left:${px(y)}px">${y}</div>`;
+  for (const y of yearTicks(step, NA, NB)) h += `<div class="tk" style="left:${px(y)}px">${tLbl(y).replace(/^AD /, '')}</div>`;
   ntrk.insertAdjacentHTML('afterbegin', h);
 }
 function layoutNav() {

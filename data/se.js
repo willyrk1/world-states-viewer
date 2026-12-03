@@ -1,5 +1,6 @@
 // se: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.se=[
+['aulac','Âu Lạc','-257','-179',{t:['nanyue'],aka:'Au Lac, Văn Lang, An Dương Vương, Cổ Loa',note:'Kingdom of the Red River delta, founded by tradition by An Dương Vương; conquered by Nanyue. Both dates are traditional.'}],
 ['funan','Funan','100','550',{q:'Q867782',t:['chenla'],aka:'Funan, Oc Eo, Mekong delta',note:'Trading kingdom of the Mekong delta; absorbed by its former vassal Chenla. Both dates are approximate.'}],
 ['chenla','Chenla','550','802',{q:'Q1057118',aka:'Zhenla, Bhavavarman, Isanapura',note:'Khmer kingdom that took over Funan; Jayavarman II proclaimed himself universal monarch in 802 and founded the Khmer Empire of Angkor (on this row).'}],
 ['tarumanagara','Tarumanagara','358','669',{q:'Q2247225',aka:'Taruma, West Java, Purnawarman',note:'Early Hindu kingdom of West Java. Both dates are approximate.'}],

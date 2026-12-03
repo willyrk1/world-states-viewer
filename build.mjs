@@ -17,8 +17,9 @@ const ctx = vm.createContext({});
 for (const [f, src] of sources) vm.runInContext(src, ctx, { filename: f });
 const { REGIONS, DATA, EVENTS, DISPLAY } = vm.runInContext('({REGIONS, DATA, EVENTS, DISPLAY})', ctx);
 const errors = [], warnings = [];
-const DATE = /^\d{1,4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
-const num = s => { const [y, m = 1, d = 1] = s.split('-').map(Number); return y + (m - 1) / 12 + (d - 1) / 365; };
+const DATE = /^-?\d{1,4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
+// '-753-04-21' = 21 April 753 BC; 1 BC sits at 0 on the number line (no year 0)
+const num = s => { const bc = s[0] === '-'; const [y, m = 1, d = 1] = (bc ? s.slice(1) : s).split('-').map(Number); return (bc ? 1 - y : y) + (m - 1) / 12 + (d - 1) / 365; };
 const ids = new Map();
 for (const reg of REGIONS) {
   if (!DATA[reg.id]) errors.push(`region '${reg.id}' has no data file`);
@@ -30,7 +31,7 @@ for (const reg of REGIONS) {
     ids.set(id, { reg: reg.id, name, s, e, o });
     for (const [k, v] of [['start', s], ['end', e]]) if (v != null && !DATE.test(v)) errors.push(`${at}: bad ${k} date '${v}'`);
     if (s && e && num(e) < num(s)) errors.push(`${at}: ends before it starts`);
-    if (e && Number(e.split('-')[0]) < DISPLAY.startYear) warnings.push(`${at}: ends before the chart starts (${DISPLAY.startYear})`);
+    if (e && num(e) < num(String(DISPLAY.startYear))) warnings.push(`${at}: ends before the chart starts (${DISPLAY.startYear})`);
     const known = new Set(['f', 't', 'r', 'n', 'lim', 'q', 'note', 'aka']);
     for (const k of Object.keys(o)) if (!known.has(k)) warnings.push(`${at}: unknown option '${k}'`);
     if (o.q && !/^Q\d+$/.test(o.q)) errors.push(`${at}: q must look like 'Q123'`);

@@ -1,5 +1,6 @@
 // af: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.af=[
+['dmt','Dʿmt','-980','-400',{q:'Q139315',aka:'D’mt, Damot, Yeha',note:'Kingdom of Eritrea and northern Ethiopia, centred on Yeha. Both dates are approximate.'}],
 ['kush','Kingdom of Kush',null,'350',{q:'Q241790',t:['aksum'],aka:'Meroë, Meroe, Kush, Nubia, Kandake',note:'The kingdom of Meroë on the Nile; it declined in the 300s, and King Ezana of Aksum campaigned there about 350.'}],
 ['aksum','Kingdom of Aksum','100','960',{q:'Q139377',aka:'Axum, Aksumite Empire, Ezana, Kaleb',note:'Trading kingdom of Eritrea and northern Ethiopia, Christian from King Ezana (about 330); it conquered Himyar in 525. It declined after the Arab conquests and fell about 960, by tradition to Queen Gudit; the Zagwe kings followed (on this row). Both dates are approximate.'}],
 ['nobatia','Nobatia','400','700',{q:'Q568523',t:['makuria'],aka:'Nobadia, Faras, Nubia',note:'The northernmost Nubian kingdom, Christian from 543; merged into Makuria about 700.'}],

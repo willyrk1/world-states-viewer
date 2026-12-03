@@ -1,7 +1,7 @@
 // am: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.am=[
-['teotihuacan','Teotihuacan',null,'550',{q:'Q172613',aka:'Teotihuacán, Valley of Mexico',note:'The largest city of the Americas in its time, with influence reaching the Maya lowlands; its centre was burned about 550.'}],
-['montealban','Monte Albán',null,'750',{aka:'Zapotecs, Zapotec civilization, Oaxaca',note:'Capital of the Zapotec state in the Valley of Oaxaca; abandoned by about 750.'}],
+['teotihuacan','Teotihuacan','-100','550',{q:'Q172613',aka:'Teotihuacán, Valley of Mexico',note:'Its start as a state is approximate. The largest city of the Americas in its time, with influence reaching the Maya lowlands; its centre was burned about 550.'}],
+['montealban','Monte Albán','-500','750',{aka:'Zapotecs, Zapotec civilization, Oaxaca',note:'Founded about 500 BC. Capital of the Zapotec state in the Valley of Oaxaca; abandoned by about 750.'}],
 ['tikal','Tikal','90','869',{aka:'Mutul, Yax Ehb Xook, Jasaw Chan Kawiil, Maya',note:'Maya city-state, founded as a dynasty about AD 90; its long rivalry with Calakmul dominated the Classic period. Its last dated monument is from 869.'}],
 ['calakmul','Kaan kingdom','500','900',{aka:'Calakmul, Snake kingdom, Dzibanche, Kaanul, Maya',note:'The Snake kingdom ruled from Dzibanche and, from 635, Calakmul; it defeated Tikal in 562 and lost to it in 695. Both dates are approximate.'}],
 ['copan','Copán','426','822',{aka:'Copan, Xukpi, Yax Kuk Mo, Uaxaclajuun Ubaah Kʼawiil, Maya',note:'Southernmost of the great Maya city-states, founded by Kʼinich Yax Kʼukʼ Moʼ; its last ruler took the throne in 822.'}],
