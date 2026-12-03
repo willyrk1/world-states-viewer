@@ -925,7 +925,10 @@ function navTicks() {
   const px = t => (t - NA) / (NB - NA) * w;
   let h = BANDS.map(b => `<div class="bd" style="left:${px(b.a)}px;width:${Math.max(1, px(b.b) - px(b.a))}px" title="${esc(b.n)}"></div>`).join('');
   const step = [10, 25, 50, 100, 200, 250, 500, 1000].find(s => s / (NB - NA) * w >= 46) || 1000;
-  for (const y of yearTicks(step, NA, NB)) h += `<div class="tk" style="left:${px(y)}px">${tLbl(y).replace(/^AD /, '')}</div>`;
+  // 1 AD gets its own label where BC turns to AD; regular labels too close to it make way
+  const ad1 = NA < 1 && NB > 1;
+  for (const y of yearTicks(step, NA, NB)) if (!ad1 || Math.abs(px(y) - px(1)) >= 34) h += `<div class="tk" style="left:${px(y)}px">${tLbl(y).replace(/^AD /, '')}</div>`;
+  if (ad1) h += `<div class="tk" style="left:${px(1)}px">1 AD</div>`;
   ntrk.insertAdjacentHTML('afterbegin', h);
 }
 function layoutNav() {
