@@ -1269,6 +1269,12 @@ const DISPLAY = {
     // 720 BC curve into Assyria crosses no row; Japan pinned first in East Asia, above the Korean kingdoms.
     judah: { newRow: true },
     japan: { order: -6 },
+    // The breakaway empires right under Rome's row, so their short split-and-return curves stay short (score unchanged):
+    // the Gallic and Britannic Empires first in Europe, ahead of the Western Roman Empire's group; the Palmyrene Empire
+    // first under the Roman lane in the Middle East (before: rather than order:, which re-sorts the groups above it).
+    gallic: { order: -6 },
+    britannic: { order: -5 },
+    palmyra: { before: 'carthage' },
   },
 };
 </script>
