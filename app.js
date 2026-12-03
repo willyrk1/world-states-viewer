@@ -301,13 +301,15 @@ for (const reg of REGIONS) {
 }
 
 // ---------- connectors & boxes ----------
-// Links into a local parent box go via the box; other long ones become "from X" / "→ X" tags.
+// Links into a local parent box go via the box; other long ones become "from X" / "→ X" tags. A tag between two
+// rows of one region turns back into a curve when fitting the rows brings them within farRows (see isLong).
 for (const x of L) { x.farFrom = []; x.farTo = []; }
 for (const o of ORDER) if (o.k === 'p') { o.mem = []; o.mg = []; }
 const markLong = c => {
   const A = ENT[c.from], B = ENT[c.to], ia = CH[A.ck].it, ib = CH[B.ck].it, force = forcedLinks(c);
   c.long = force === 'tag' ? true : force === 'curve' ? false : ia.reg !== ib.reg || Math.abs(ia.rb - ib.rb) > CFG.farRows;
-  if (c.long) { if (c.kind === 'split') B.farFrom.push(c.from); else A.farTo.push(c.to); }
+  if (c.long && !force && ia.reg === ib.reg) { c.ia = ia; c.ib = ib; } // a tag only for the distance: may become a curve
+  if (c.long) { if (c.kind === 'split') B.farFrom.push(c); else A.farTo.push(c); }
 };
 for (const c of CON) {
   const near = c.kind === 'split' ? ENT[c.to] : ENT[c.from], farId = c.kind === 'split' ? c.from : c.to;
@@ -388,6 +390,8 @@ if (DEBUG) {
   };
 }
 const tagNames = (ids, t) => [...new Set(ids.map(i => nameAt(ENT[i], t)))].join(', ');
+// whether a link is drawn as a tag now: its rows' distance counts only the rows open in the years shown
+const isLong = c => c.long && (!c.ia || Math.abs(c.ia.ru - c.ib.ru) > CFG.farRows);
 
 // ---------- events ----------
 const EV = EVENTS.map(e => ({ ...e, ids: e.ids.filter(i => ENT[i]), ta: D(e.a), tb: D(e.b || e.a), kind: 'event' }));
@@ -405,8 +409,64 @@ const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = doc
 let W = 800, H = 600, dpr = 1;
 // x0 = year at the left edge, ppy = pixels per year, sy = vertical scroll, rh = row height
 const v = { x0: T0 - 2, ppy: 6, sy: 0, rh: CFG.rowHeight };
-const top = it => it.hb * HB + it.rb * v.rh;
-const total = () => nH * HB + nR * v.rh;
+// ---------- fitting rows to the years shown ----------
+// With "Fit rows" on, a row (or lane) with nothing to draw in the years on screen shrinks away, so the rows that
+// are in view close up; panning or zooming the years opens and closes rows, eased. it.f is a row's height as a
+// fraction of v.rh, it.ru the height of the rows above it in those units. Headers keep their full height. Rows and
+// lanes are numbered in ORDER order (rb), so FOLDABLE[rb] is the row with that rb and RU/RE[rb] its top and bottom.
+let fold = true; try { fold = localStorage.getItem('wst-fold') !== '0'; } catch {}
+const FOLDABLE = ORDER.filter(o => o.k === 'r' || o.k === 'l');
+const RU = new Float64Array(nR + 1), RE = new Float64Array(nR + 1); let RUT = nR;
+for (const it of FOLDABLE) it.iv = it.k === 'l' ? (it.b >= it.a ? [[it.a, it.b]] : []) : it.c.ents.map(x => [x.pre ? T0 - 1.6 : x.a, end(x)]);
+// rows to keep open whatever the years: the selected state's, or the selected event's
+function keepRows() {
+  const s = new Set();
+  if (sel && sel.type === 's') s.add(CH[ENT[sel.id].ck].it);
+  else if (sel && sel.type === 'e') EVA[sel.id].ids.forEach(i => s.add(CH[ENT[i].ck].it));
+  return s;
+}
+// target height of each row (by rb) for a view starting at year x0 with ppy pixels per year
+function foldTargets(x0, ppy) {
+  if (!fold) return FOLDABLE.map(() => 1);
+  const m = 40 / ppy, ta = x0 - m, tb = x0 + W / ppy + m, keep = keepRows();
+  return FOLDABLE.map(it => keep.has(it) || it.iv.some(([a, b]) => a <= tb && b >= ta) ? 1 : 0);
+}
+function placeRows(fs) {
+  let u = 0;
+  for (const it of ORDER) {
+    if (it.k === 'h') it.ru = u;
+    else if (it.k === 'r' || it.k === 'l') { it.f = fs[it.rb]; it.ru = u; RU[it.rb] = u; u += it.f; RE[it.rb] = u; }
+  }
+  RUT = u;
+}
+placeRows(FOLDABLE.map(() => 1));
+const top = it => it.hb * HB + it.ru * v.rh;
+const total = () => nH * HB + RUT * v.rh;
+const hOf = it => it.k === 'h' ? HB : v.rh * it.f;
+const RMOTION = matchMedia('(prefers-reduced-motion: reduce)');
+let foldT = 0;
+// called at the start of each frame: ease the rows toward their targets, keeping a row near the top third of the
+// screen where it is, so the rows don't drift up and down while the years are panned
+function stepFold() {
+  const now = performance.now(), dt = foldT ? Math.min(34, now - foldT) : 16; foldT = now;
+  if (anim) return; // animTo moves the heights along with the view
+  const tg = foldTargets(v.x0, v.ppy), k = RMOTION.matches ? 1 : 1 - Math.exp(-dt / 70);
+  let moving = false, changed = false;
+  const fs = FOLDABLE.map((it, i) => {
+    let f = it.f + (tg[i] - it.f) * k;
+    if (Math.abs(tg[i] - f) < 0.004) f = tg[i]; else moving = true;
+    if (f !== it.f) changed = true;
+    return f;
+  });
+  if (!changed) { foldT = 0; return; }
+  const mid = v.sy + (H - AX) / 3; let an = null, best = Infinity;
+  for (const it of ORDER) if (it.k === 'h' || ((it.k === 'r' || it.k === 'l') && tg[it.rb] === 1 && it.f > 0.5)) { const d = Math.abs(top(it) - mid); if (d < best) { best = d; an = it; } }
+  const off = an ? top(an) - v.sy : 0;
+  placeRows(fs);
+  if (an) v.sy = top(an) - off;
+  clamp();
+  if (moving) req(); else foldT = 0;
+}
 const X = t => (t - v.x0) * v.ppy, T = px => px / v.ppy + v.x0;
 const minP = () => W / (NOW + 2 - (T0 - 3)), maxP = () => W / 0.25;
 function clamp() {
@@ -416,7 +476,7 @@ function clamp() {
   v.rh = Math.min(44, Math.max(5, v.rh));
   v.sy = Math.min(Math.max(0, total() - (H - AX) + 30), Math.max(0, v.sy));
 }
-const lineY = it => AX + top(it) - v.sy + (v.rh >= 13 ? v.rh * 0.72 : v.rh / 2);
+const lineY = it => AX + top(it) - v.sy + hOf(it) * (v.rh >= 13 ? 0.72 : 0.5);
 let sel = null, hov = null, hiE = new Set(), dirty = false;
 const req = () => { if (!dirty) { dirty = true; requestAnimationFrame(draw); } };
 
@@ -426,13 +486,13 @@ function boxGeo(it) {
   ctx.font = font;
   const nm = nameAt(P, it.k === 'q' ? it.b : (it.a + it.b) / 2) + ' ↑', bw = ctx.measureText(nm).width + 16, bh = Math.max(10, Math.min(v.rh + 4, 24));
   let cy, bx, ax;
-  if (it.k === 'q') { cy = AX - v.sy + it.hb * HB + (it.rmin + it.rmax + 1) / 2 * v.rh; bx = X(it.b) + CFG.boxGap; ax = bx; }
-  else { cy = AX - v.sy + it.hb * HB + (it.r0 + it.r1) / 2 * v.rh; bx = X(it.a) - CFG.boxGap - bw; if (bx < 4) bx = 4; ax = bx + bw; }
+  if (it.k === 'q') { cy = AX - v.sy + it.hb * HB + (RU[it.rmin] + RE[it.rmax]) / 2 * v.rh; bx = X(it.b) + CFG.boxGap; ax = bx; }
+  else { cy = AX - v.sy + it.hb * HB + (RU[it.r0] + RE[it.r1 - 1]) / 2 * v.rh; bx = X(it.a) - CFG.boxGap - bw; if (bx < 4) bx = 4; ax = bx + bw; }
   it.bx = bx; it.bw = bw; it.cy = cy; it.bh = bh;
   return { nm, bw, bh, cy, bx, ax, font };
 }
 function draw() {
-  dirty = false; updNav();
+  dirty = false; stepFold(); updNav();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
   const ta = T(0), tb = T(W), lab = v.rh >= 13, th = Math.max(1.6, Math.min(7, v.rh * 0.22)), fs = Math.max(11, Math.min(14, v.rh * 0.58));
   const step = tickStep();
@@ -447,8 +507,8 @@ function draw() {
   if (sel && sel.type === 'e') { const e = EVA[sel.id], x1 = X(e.ta), x2 = Math.max(X(e.tb), x1 + 2); ctx.fillStyle = pal.hl; ctx.fillRect(x1 - 1, AX, x2 - x1 + 2, H - AX); }
   // visible rows
   const vis = [];
-  for (const it of ORDER) { if (it.k !== 'r') continue; const y = AX + top(it) - v.sy; if (y > H || y + v.rh < AX) continue; vis.push(it); }
-  if (sel && sel.type === 's') { const it = CH[ENT[sel.id].ck].it, y = AX + top(it) - v.sy; ctx.fillStyle = col[it.reg] + '22'; ctx.fillRect(0, y, W, v.rh); }
+  for (const it of ORDER) { if (it.k !== 'r' || it.f < 0.01) continue; const y = AX + top(it) - v.sy; if (y > H || y + hOf(it) < AX) continue; vis.push(it); }
+  if (sel && sel.type === 's') { const it = CH[ENT[sel.id].ck].it, y = AX + top(it) - v.sy; ctx.fillStyle = col[it.reg] + '22'; ctx.fillRect(0, y, W, hOf(it)); }
   const dim = sel ? 0.28 : 1;
   // connectors. Links between neighbouring rows are drawn on top, after the labels (pass 1): otherwise the
   // white outline of a label starting at the same date ("Vietnam" in 1976) erases them.
@@ -460,7 +520,7 @@ function draw() {
     if (Math.max(ya, yb) < AX || Math.min(ya, yb) > H) continue;
     const on = sel && (sel.type === 's' ? (c.from === sel.id || c.to === sel.id) : (hiE.has(c.from) && hiE.has(c.to)));
     const hv = hov && (c.from === hov.id || c.to === hov.id);
-    if (c.long && !on && !hv) continue;
+    if (isLong(c) && !on && !hv) continue;
     // Between neighbouring rows an S-curve hides behind the two lines and the end dot, so draw a wider
     // straight diagonal there instead (South Vietnam into Vietnam).
     const short = Math.abs(yb - ya) <= v.rh * 1.5;
@@ -521,12 +581,14 @@ function draw() {
         ctx.lineWidth = 3; ctx.strokeStyle = pal.bg; ctx.strokeText(s, lx, by); ctx.fillText(s, lx, by);
         let used = lx + ctx.measureText(s).width;
         ctx.font = `400 ${fs}px ${FONT}`; ctx.fillStyle = pal.muted;
-        if (g === x.seg[0] && x.farFrom.length && s === g.n) {
-          const tg = 'from ' + tagNames(x.farFrom, x.a), w = ctx.measureText(tg).width;
+        const ff = g === x.seg[0] && s === g.n ? x.farFrom.filter(isLong).map(c => c.from) : [];
+        const ft = g === x.seg[x.seg.length - 1] && x.b != null ? x.farTo.filter(isLong).map(c => c.to) : [];
+        if (ff.length) {
+          const tg = 'from ' + tagNames(ff, x.a), w = ctx.measureText(tg).width;
           if (used + 8 + w <= rx) { ctx.strokeText(tg, used + 8, by); ctx.fillText(tg, used + 8, by); used += 8 + w; }
         }
-        if (g === x.seg[x.seg.length - 1] && x.farTo.length && x.b != null) {
-          const tg = '→ ' + tagNames(x.farTo, x.b), w = ctx.measureText(tg).width, tx = X(x.b) - 8 - w;
+        if (ft.length) {
+          const tg = '→ ' + tagNames(ft, x.b), w = ctx.measureText(tg).width, tx = X(x.b) - 8 - w;
           if (tx > used + 10 && tx < W) { ctx.strokeText(tg, tx, by); ctx.fillText(tg, tx, by); }
         }
       }
@@ -569,6 +631,8 @@ function draw() {
   ctx.globalAlpha = 1;
   // parent boxes
   for (const it of BOXES) {
+    // a box whose rows have all closed up (its links are off screen) points at nothing: leave it out
+    if ((it.k === 'q' ? RE[it.rmax] - RU[it.rmin] : RE[it.r1 - 1] - RU[it.r0]) < 0.5) { it.bx = null; continue; }
     const g = boxGeo(it), P = ENT[it.of], C = colorOf(P);
     const on = (sel && hiE.has(it.of) && it.mem.some(m => hiE.has(m))) || (hov && (hov.id === it.of || it.mem.includes(hov.id)));
     if (on) {
@@ -627,7 +691,7 @@ function resize() { const r = stage.getBoundingClientRect(); W = r.width; H = r.
 new ResizeObserver(resize).observe(stage);
 
 // ---------- hit testing ----------
-function rowAt(py) { const c = py - AX + v.sy; for (const it of ORDER) { if (it.k === 'p') continue; const t = top(it), h = it.k === 'h' ? HB : v.rh; if (c >= t && c < t + h) return it; } return null; }
+function rowAt(py) { const c = py - AX + v.sy; for (const it of ORDER) { if (it.k === 'p') continue; const t = top(it), h = hOf(it); if (c >= t && c < t + h) return it; } return null; }
 function entAt(px, py) {
   if (py < AX) return null;
   for (const b of BOXES) if (b.bx != null && px >= b.bx && px <= b.bx + b.bw && Math.abs(py - b.cy) <= b.bh / 2) return ENT[b.of];
@@ -642,9 +706,12 @@ let anim = null;
 function animTo(to) {
   const from = { ...v }, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 480;
   anim = to;
+  // rows open and close along with the move, ending exactly at the layout to.sy was worked out for
+  const f0 = FOLDABLE.map(it => it.f), f1 = foldTargets(to.x0, to.ppy);
   const st = n => {
     if (anim !== to) return;
     const p = Math.min(1, (n - t0) / dur), e = p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
+    placeRows(f0.map((f, i) => f + (f1[i] - f) * e));
     v.ppy = Math.exp(Math.log(from.ppy) + (Math.log(to.ppy) - Math.log(from.ppy)) * e); v.x0 = from.x0 + (to.x0 - from.x0) * e; v.rh = from.rh + (to.rh - from.rh) * e; v.sy = from.sy + (to.sy - from.sy) * e;
     clamp(); req(); if (p < 1) requestAnimationFrame(st); else anim = null;
   };
@@ -653,8 +720,11 @@ function animTo(to) {
 function viewFor(ta, tb, chains, minSpan) {
   const span = Math.max((tb - ta) * 1.5, minSpan), ppy = Math.min(maxP(), Math.max(minP(), W / span)), x0 = (ta + tb) / 2 - W / ppy / 2;
   const its = chains.map(c => c.it), vh = H - AX - 40;
-  const ext = r => { const tops = its.map(it => it.hb * HB + it.rb * r); return [Math.min(...tops), Math.max(...tops) + r]; };
-  const hbs = its.map(i => i.hb), rbs = its.map(i => i.rb), fit = (vh - (Math.max(...hbs) - Math.min(...hbs)) * HB) / (Math.max(...rbs) - Math.min(...rbs) + 1);
+  // row positions as they will be once the rows have fitted to the new years
+  const fs = foldTargets(x0, ppy), ru = rb => { let u = 0; for (let j = 0; j < rb; j++) u += fs[j]; return u; };
+  const rus = its.map(it => ru(it.rb));
+  const ext = r => { const tops = its.map((it, i) => it.hb * HB + rus[i] * r); return [Math.min(...tops), Math.max(...tops) + r]; };
+  const hbs = its.map(i => i.hb), fit = (vh - (Math.max(...hbs) - Math.min(...hbs)) * HB) / (Math.max(...rus) - Math.min(...rus) + 1);
   const rh = Math.max(5, Math.min(44, Math.max(v.rh, 15), fit)); const [a, b] = ext(rh);
   return { ppy, x0, rh, sy: (a + b) / 2 - (H - AX) / 2 };
 }
@@ -747,8 +817,8 @@ q.addEventListener('blur', () => setTimeout(() => res.innerHTML = '', 150));
 // ---------- interaction ----------
 function zoomX(f, px) { const t = T(px); v.ppy *= f; clamp(); v.x0 = t - px / v.ppy; clamp(); req(); }
 function zoomY(f, py) {
-  const c = py - AX + v.sy, it = rowAt(py) || ORDER[ORDER.length - 1], t0 = top(it), frac = (c - t0) / (it.k === 'h' ? HB : v.rh);
-  v.rh *= f; clamp(); v.sy = top(it) + frac * (it.k === 'h' ? HB : v.rh) - (py - AX); clamp(); req();
+  const c = py - AX + v.sy, it = rowAt(py) || ORDER.find(o => o.k === 'h'), t0 = top(it), frac = (c - t0) / hOf(it);
+  v.rh *= f; clamp(); v.sy = top(it) + frac * hOf(it) - (py - AX); clamp(); req();
 }
 stage.addEventListener('wheel', e => {
   e.preventDefault(); anim = null;
@@ -776,8 +846,8 @@ cv.addEventListener('pointermove', e => {
     if (pinch.dx > 40) { v.ppy = pinch.v.ppy * Math.abs(a.x - b.x) / pinch.dx; clamp(); }
     v.x0 = t - cx / v.ppy;
     if (pinch.dy > 40) {
-      const py0 = pinch.cy - r.top, it = rowAt(py0) || ORDER[0], fr = (py0 - AX + v.sy - top(it)) / (it.k === 'h' ? HB : v.rh);
-      v.rh = pinch.v.rh * Math.abs(a.y - b.y) / pinch.dy; clamp(); v.sy = top(it) + fr * (it.k === 'h' ? HB : v.rh) - (cy - AX);
+      const py0 = pinch.cy - r.top, it = rowAt(py0) || ORDER[0], fr = (py0 - AX + v.sy - top(it)) / hOf(it);
+      v.rh = pinch.v.rh * Math.abs(a.y - b.y) / pinch.dy; clamp(); v.sy = top(it) + fr * hOf(it) - (cy - AX);
     } else v.sy = pinch.v.sy - (cy - (pinch.cy - r.top));
     clamp(); req(); return;
   }
@@ -808,6 +878,9 @@ $('zx+').onclick = () => zoomX(1.6, W / 2); $('zx-').onclick = () => zoomX(1 / 1
 $('zy+').onclick = () => zoomY(1.3, AX + (H - AX) / 2); $('zy-').onclick = () => zoomY(1 / 1.3, AX + (H - AX) / 2);
 $('fit').onclick = () => animTo({ ppy: minP(), x0: T0 - 3, rh: CFG.rowHeight, sy: 0 });
 $('ptog').onclick = () => panel.classList.toggle('min');
+const foldBtn = $('fold');
+foldBtn.setAttribute('aria-pressed', String(fold));
+foldBtn.onclick = () => { fold = !fold; foldBtn.setAttribute('aria-pressed', String(fold)); try { localStorage.setItem('wst-fold', fold ? '1' : '0'); } catch {} req(); };
 // Years navigator: a line for all the years the chart can show, with the span on screen highlighted. Drag either
 // end of the highlight to change the first or last year shown, drag the highlight to slide both, click the line to
 // centre the view there. The box itself can be dragged by its top bar, resized by its corner and hidden.
@@ -926,7 +999,10 @@ htog.onclick = () => setHead(!$('app').classList.contains('nohead'));
 chips.prepend(htog);
 let hid0 = false; try { hid0 = localStorage.getItem('wst-nohead') === '1'; } catch {}
 setHead(hid0);
-chips.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const it = ORDER.find(o => o.k === 'h' && o.reg === b.dataset.r); animTo({ ...v, sy: top(it) }); });
+chips.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const it = ORDER.find(o => o.k === 'h' && o.reg === b.dataset.r);
+  // the header's place once the rows have fitted, even if they are still opening or closing
+  const fs = foldTargets(v.x0, v.ppy); let u = 0; for (let j = 0; j < it.rb; j++) u += fs[j];
+  animTo({ ...v, sy: it.hb * HB + u * v.rh }); });
 function recolor() { theme(); chips.querySelectorAll('[data-r] i').forEach(i => i.style.background = col[i.parentNode.dataset.r]); req(); }
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
