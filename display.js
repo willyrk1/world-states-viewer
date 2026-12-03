@@ -3,7 +3,7 @@
 const DISPLAY = {
   // Left edge of the chart. A state whose start is null existed before this year
   // and is drawn with a dotted lead-in.
-  startYear: -1000, // 1000 BC; BC years are negative (no year 0)
+  startYear: -5000, // 5000 BC; BC years are negative (no year 0)
 
   // ---- Sizes (px) ----
   axisHeight: 30,      // year axis at the top
@@ -193,5 +193,11 @@ const DISPLAY = {
     gallic: { order: -6 },
     britannic: { order: -5 },
     palmyra: { before: 'carthage' },
+    // From the 5000 BC extension (score 47 -> 40): Babylonia and the United Kingdom of Israel pinned near the top of
+    // their groups, so the Mesopotamian and Israelite curves into Assyria cross fewer rows; Jin pinned last, so its
+    // successors Han, Zhao and Wei sit next to Qin, which absorbed them.
+    babylon1: { order: -5 },
+    israelunited: { order: -3 },
+    jinstate: { order: 9 },
   },
 };

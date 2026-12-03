@@ -1,7 +1,8 @@
 // af: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.af=[
+['kerma','Kingdom of Kerma','-2500','-1500',{t:['egypt0'],aka:'Kerma, Kush, Nubia',note:'The first kingdom of Kush, centred on Kerma in Upper Nubia; Thutmose I of Egypt conquered it. Both dates are approximate. The later Kingdom of Kush follows (on this row).'}],
 ['dmt','Dʿmt','-980','-400',{q:'Q139315',aka:'D’mt, Damot, Yeha',note:'Kingdom of Eritrea and northern Ethiopia, centred on Yeha. Both dates are approximate.'}],
-['kush','Kingdom of Kush',null,'350',{q:'Q241790',t:['aksum'],aka:'Meroë, Meroe, Kush, Nubia, Kandake',note:'The kingdom of Meroë on the Nile; it declined in the 300s, and King Ezana of Aksum campaigned there about 350.'}],
+['kush','Kingdom of Kush','-1070','350',{r:'kerma',q:'Q241790',t:['aksum'],aka:'Meroë, Meroe, Kush, Nubia, Kandake',note:'Kush became independent again as Egyptian rule in Nubia ended, about 1070 BC (approximate); its kings ruled Egypt from about 744 to 656 BC. Later the kingdom of Meroë on the Nile; it declined in the 300s, and King Ezana of Aksum campaigned there about 350.'}],
 ['aksum','Kingdom of Aksum','100','960',{q:'Q139377',aka:'Axum, Aksumite Empire, Ezana, Kaleb',note:'Trading kingdom of Eritrea and northern Ethiopia, Christian from King Ezana (about 330); it conquered Himyar in 525. It declined after the Arab conquests and fell about 960, by tradition to Queen Gudit; the Zagwe kings followed (on this row). Both dates are approximate.'}],
 ['nobatia','Nobatia','400','700',{q:'Q568523',t:['makuria'],aka:'Nobadia, Faras, Nubia',note:'The northernmost Nubian kingdom, Christian from 543; merged into Makuria about 700.'}],
 ['makuria','Makuria','540','1365',{q:'Q829356',aka:'Dongola, Nubia, Dotawo',note:'Christian Nubian kingdom of Old Dongola, which held off the Arab invasions in 642 and 652. Weakened by Mamluk interventions, it collapsed when Dongola was abandoned in 1365. Its start is approximate.'}],

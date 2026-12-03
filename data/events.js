@@ -1,5 +1,16 @@
 // Named events: id, n name, aka, a start, b end (optional), ids involved, d description
 const EVENTS=[
+{id:'unification-of-egypt',n:'Unification of Egypt',aka:'Narmer, Menes, Narmer Palette, First Dynasty',a:'-3100',ids:['egypt0'],d:'Upper and Lower Egypt were united under one king, traditionally Narmer or Menes. The date is approximate.'},
+{id:'great-pyramid',n:'Great Pyramid of Giza',aka:'Khufu, Cheops, Giza, Fourth Dynasty',a:'-2580',b:'-2560',ids:['egypt0'],d:'Khufu’s pyramid at Giza, the largest of the pyramids. The dates are approximate.'},
+{id:'sargon-conquers-sumer',n:'Sargon conquers Sumer',aka:'Sargon of Akkad, Lugal-zage-si, Akkadian Empire',a:'-2334',ids:['akkad','uruk','ur','lagash','umma','kish'],d:'Sargon of Akkad defeated Lugal-zage-si of Uruk and united the Sumerian cities in the first empire.'},
+{id:'fall-of-ur',n:'Fall of Ur',aka:'Ibbi-Sin, Lament for Ur, Elamites',a:'-2004',ids:['ur3','elam','isin'],d:'The Elamites sacked Ur and carried off its last king, Ibbi-Sin.'},
+{id:'hammurabi',n:'Hammurabi unites Mesopotamia',aka:'Code of Hammurabi, Rim-Sin, Zimri-Lim',a:'-1763',b:'-1755',ids:['babylon1','larsa','mari'],d:'Hammurabi of Babylon conquered Larsa and Mari and issued his law code.'},
+{id:'sack-of-babylon-1595',n:'Hittite sack of Babylon',aka:'Mursili I, Kassites',a:'-1595',ids:['hittite','babylon1','yamhad'],d:'Mursili I took Aleppo and sacked Babylon, ending the dynasty of Hammurabi; the Kassites took over.'},
+{id:'expulsion-of-hyksos',n:'Expulsion of the Hyksos',aka:'Ahmose I, Avaris, New Kingdom',a:'-1550',ids:['egypt0','hyksos'],d:'Ahmose I of Thebes took Avaris and reunited Egypt, founding the New Kingdom.'},
+{id:'conquest-of-kerma',n:'Egyptian conquest of Kerma',aka:'Thutmose I, Nubia, Kush',a:'-1500',ids:['egypt0','kerma'],d:'Thutmose I destroyed the Kingdom of Kerma; Egypt ruled Nubia for four centuries.'},
+{id:'battle-of-kadesh',n:'Battle of Kadesh',aka:'Ramesses II, Muwatalli II, Egyptian–Hittite peace treaty',a:'-1274',ids:['egypt0','hittite'],d:'Ramesses II and the Hittite king Muwatalli II fought to a draw in Syria; their successors signed the first known peace treaty in 1259 BC.'},
+{id:'bronze-age-collapse',n:'Late Bronze Age collapse',aka:'Sea Peoples, Medinet Habu, Ramesses III',a:'-1200',b:'-1150',ids:['hittite','ugarit','mycenae','egypt0'],d:'The Hittite Empire, the Mycenaean palaces and Ugarit fell, and the Sea Peoples attacked Egypt. The dates are approximate.'},
+{id:'battle-of-muye',n:'Battle of Muye',aka:'King Wu of Zhou, King Zhou of Shang, Mandate of Heaven',a:'-1046',ids:['shang','zhou'],d:'King Wu of Zhou defeated the last Shang king, who killed himself; the Zhou claimed the Mandate of Heaven.'},
 {id:'fall-of-western-zhou',n:'Fall of the Western Zhou',aka:'King You, Quanrong, Spring and Autumn period',a:'-771',ids:['zhou','qin'],d:'Invaders sacked the Zhou capital and killed King You; the court moved east to Luoyang, and Qin was made a feudal state.'},
 {id:'founding-of-rome',n:'Founding of Rome',aka:'Romulus and Remus, Ab urbe condita',a:'-753-04-21',ids:['byzantine'],d:'The traditional date on which Romulus founded the city of Rome.'},
 {id:'fall-of-samaria',n:'Fall of Samaria',aka:'Lost Tribes, Sargon II, Shalmaneser V',a:'-722',b:'-720',ids:['assyria','israel0'],d:'The Assyrians took Samaria and deported much of the northern kingdom’s population.'},

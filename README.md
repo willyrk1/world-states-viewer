@@ -1,6 +1,6 @@
 # World States Timeline
 
-An interactive timeline of every sovereign state since 1000 BC, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce or the Unification of Italy.
+An interactive timeline of every sovereign state since 5000 BC, showing how states formed, split, merged and were renamed. Years run left to right; you can zoom the years and rows independently, search states and events, and jump straight to an event such as the Velvet Divorce or the Unification of Italy.
 
 The years navigator (bottom left of the chart) shows all the years with the span on screen highlighted: drag either end of the highlight to change the first or last year shown, drag the highlight to slide both, or click the line to centre there. Drag its top bar to move it, its corner to resize it, and hide it with × or the Navigator button; its place, size and visibility are remembered in the browser.
 

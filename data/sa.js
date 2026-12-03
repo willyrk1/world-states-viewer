@@ -1,5 +1,6 @@
 // sa: [id, name, start, end, opts]. See data/regions.js for the format.
 DATA.sa=[
+['kuru','Kuru Kingdom','-1200','-500',{aka:'Kuru, Vedic period, Hastinapura, Mahabharata',note:'Vedic kingdom of the upper Ganges, where the Vedic hymns were collected; later remembered in the Mahabharata. Both dates are approximate.'}],
 ['magadha','Magadha','-544','-322',{q:'Q234009',n:[['-544','Magadha (Haryanka)'],['-413','Magadha (Shishunaga)'],['-345','Nanda Empire']],aka:'Magadha, Rajagriha, Pataliputra, Bimbisara, Ajatashatru, Nanda, Mahapadma',note:'Kingdom of the Ganges plain in the time of the Buddha; under the Nandas it ruled most of northern India. Chandragupta Maurya overthrew the last Nanda king (the Maurya Empire, on this row). Its dates are approximate.'}],
 ['maurya','Maurya Empire','-322','-185',{q:'Q62943',r:'magadha',aka:'Mauryas, Chandragupta Maurya, Ashoka, Pataliputra',note:'Chandragupta’s empire covered nearly all of the subcontinent; Ashoka turned to Buddhism after conquering Kalinga. The general Pushyamitra Shunga killed the last Maurya.'}],
 ['shunga','Shunga Empire','-185','-73',{q:'Q651377',r:'maurya',aka:'Shungas, Pushyamitra',note:'Ruled the Ganges plain after the Mauryas; overthrown by its minister Vasudeva Kanva.'}],
