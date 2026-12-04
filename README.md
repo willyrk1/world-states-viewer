@@ -4,6 +4,8 @@ An interactive timeline of every sovereign state since 3100 BC, showing how stat
 
 The years navigator in the header shows all the years with the span on screen highlighted: drag either end of the highlight to change the first or last year shown, drag the highlight to slide both, or click the line to centre there. It replaces the old Years +/− buttons (the + and − keys and Ctrl/⌘+scroll still zoom the years). Undock floats it over the chart (bottom left at first), where its top bar moves it and its corner resizes it; Dock puts it back. Whether it is docked, and where it floats, are remembered in the browser.
 
+The first visit shows a four-step tour (reading the chart, moving around, the years navigator, search); the ? button in the header or the ? key shows it again. It is skipped when the link opens a state or event, and once seen it is remembered in the browser (`wst-tour`).
+
 Rows fit the years shown: a row with nothing in those years closes up, so panning to AD 300 does not leave a screen of empty rows. Rows open and close as you pan or zoom; the selected state's row (or an event's) stays open. The Fit rows button turns this off to keep every row in place; the choice is remembered in the browser.
 
 Live version (v14, from 3100 BC): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.

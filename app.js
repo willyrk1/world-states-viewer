@@ -407,7 +407,7 @@ for (const x of L) x.seg.forEach((g, i) => { if (i > 0) REN.push({ id: 'r-' + x.
 const EVALL = [...EV, ...REN];
 const EVA = Object.fromEntries(EVALL.map(e => [e.id, e]));
 const BANDS = CFG.bands.map(b => ({ a: D(b.from), b: D(b.to), n: b.label }));
-document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0S}: splits, mergers and renames. Dashed lines have limited recognition.`;
+document.getElementById('sub').textContent = `${L.length} sovereign states and ${EV.length} key events since ${T0S}`;
 if (DEBUG) document.getElementById('sub').textContent += ` · Debug: ${CROSS.length} crossings, score ${TIMELINE_DEBUG.score} (red rings; small = next to a line end); TIMELINE_DEBUG in the console`;
 
 // ---------- view ----------
@@ -1009,10 +1009,10 @@ new ResizeObserver(layoutNav).observe(stage); new ResizeObserver(() => { if (nst
 document.addEventListener('keydown', e => {
   if (e.target === q) return;
   if (e.key === '+' || e.key === '=') zoomX(1.4, W / 2); else if (e.key === '-') zoomX(1 / 1.4, W / 2);
-  else if (e.key === '/') { e.preventDefault(); q.focus(); } else if (e.key === 'Escape') select(null);
+  else if (e.key === '/') { e.preventDefault(); q.focus(); } else if (e.key === '?') tour.open(0); else if (e.key === 'Escape') select(null);
 });
 const chips = $('chips');
-chips.innerHTML = REGIONS.map(r => `<button data-r="${r.id}"><i style="background:${CFG.colors.light[r.id]}"></i>${esc(r.name)}</button>`).join('') + `<span class="help">Drag to pan · scroll moves rows · Ctrl/⌘+scroll or pinch zooms years · Alt+scroll zooms rows</span>`;
+chips.innerHTML = REGIONS.map(r => `<button data-r="${r.id}"><i style="background:${CFG.colors.light[r.id]}"></i>${esc(r.name)}</button>`).join('');
 // Phones: a button at the start of the chips row hides the header (title, search, zoom) to give the chart room.
 const htog = document.createElement('button'); htog.id = 'htog';
 const setHead = hide => { $('app').classList.toggle('nohead', hide); htog.textContent = hide ? '▾' : '▴'; htog.setAttribute('aria-label', hide ? 'Show header' : 'Hide header'); htog.setAttribute('aria-expanded', String(!hide)); try { localStorage.setItem('wst-nohead', hide ? '1' : ''); } catch {} };
@@ -1028,6 +1028,69 @@ function recolor() { theme(); chips.querySelectorAll('[data-r] i').forEach(i => 
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 
+// ---------- tour ----------
+// Four short steps shown on the first visit (not when the link opens a state or event), and again from the ? button
+// or the ? key. Each step rings what it is about and puts a card beside it; on phones the card sits at the bottom.
+const tour = (() => {
+  const touch = matchMedia('(pointer: coarse)').matches, narrow = matchMedia('(max-width:820px)');
+  const steps = [
+    { el: () => stage, h: 'Every state since ' + T0S, p: [
+      'Each line is a sovereign state, coloured by region, from the year it became independent to the year it ended. Lines join it to the states it split from or merged into, and a dashed line has limited recognition.',
+      (touch ? 'Tap' : 'Click') + ' a line to see its history, names and links in the details panel.'] },
+    { el: () => stage, h: 'Moving around', p: touch
+      ? ['Drag to pan. Pinch sideways to zoom the years, or up and down to zoom the rows.', 'Show all zooms back out to everything.']
+      : ['Drag to pan, and scroll to move up and down the rows.', 'Ctrl/⌘+scroll zooms the years and Alt+scroll zooms the rows (the Rows − + buttons do too). Show all zooms back out to everything.'] },
+    { el: () => $('nav'), h: 'The years navigator', p: [
+      'The line covers every year; the highlight is the part on screen. Drag either end of the highlight to change the first or last year shown, drag the highlight to slide it, or ' + (touch ? 'tap' : 'click') + ' the line to jump there.',
+      'Undock floats it over the chart.'] },
+    { el: () => $('q').parentNode, h: 'Search states and events', p: [
+      'Type a state or an event, like the Velvet Divorce or the Unification of Italy, to jump straight to it. The region buttons below jump to each part of the world.',
+      'The ? button shows this tour again.'] },
+  ];
+  let i = -1, ring = null, card = null, back = null;
+  function place() {
+    if (i < 0) return;
+    const r = steps[i].el().getBoundingClientRect(), vw = innerWidth, vh = innerHeight, pad = 4;
+    Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + 2 * pad + 'px', height: r.height + 2 * pad + 'px' });
+    if (narrow.matches) { card.style.left = card.style.top = ''; return; }
+    const cw = card.offsetWidth, ch = card.offsetHeight, gap = 12;
+    let x, y;
+    if (r.height > vh / 2) { x = r.left + (r.width - cw) / 2; y = r.top + Math.min(80, (r.height - ch) / 2); }   // the chart: card inside it, near the top
+    else { x = r.left + (r.width - cw) / 2; y = r.bottom + pad + gap; if (y + ch > vh - 8) y = r.top - pad - gap - ch; }
+    card.style.left = Math.max(8, Math.min(vw - cw - 8, x)) + 'px'; card.style.top = Math.max(8, Math.min(vh - ch - 8, y)) + 'px';
+  }
+  function show(n) {
+    i = n; const st = steps[i], last = i === steps.length - 1;
+    card.innerHTML = `<h2 id="ttl">${esc(st.h)}</h2>${st.p.map(t => `<p>${esc(t)}</p>`).join('')}<div class="tf"><span class="tn">${i + 1} of ${steps.length}</span>`
+      + (last ? '' : '<button class="tskip">Skip</button>') + (i ? '<button class="tback">Back</button>' : '') + `<button class="tnext">${last ? 'Done' : 'Next'}</button></div>`;
+    place(); card.querySelector('.tnext').focus();
+  }
+  function close() {
+    if (i < 0) return; i = -1; ring.remove(); card.remove(); removeEventListener('resize', place); document.removeEventListener('keydown', key, true);
+    if (back && back.isConnected) back.focus();
+  }
+  function key(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); }
+    else if (e.key === 'ArrowRight' && i < steps.length - 1) { e.stopPropagation(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' && i > 0) { e.stopPropagation(); show(i - 1); }
+  }
+  function open(n = 0) {
+    try { localStorage.setItem('wst-tour', '1'); } catch {}
+    if (narrow.matches && $('app').classList.contains('nohead')) setHead(false);   // steps 3 and 4 are in the header
+    if (i >= 0) { show(n); return; }
+    back = document.activeElement;
+    ring = document.createElement('div'); ring.id = 'tring';
+    card = document.createElement('div'); card.id = 'tcard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'ttl');
+    card.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('tnext')) i === steps.length - 1 ? close() : show(i + 1);
+      else if (b.classList.contains('tback')) show(i - 1); else if (b.classList.contains('tskip')) close(); });
+    document.body.append(ring, card); addEventListener('resize', place); document.addEventListener('keydown', key, true);
+    show(n);
+  }
+  $('tourbtn').onclick = () => open(0);
+  return { open, auto() { let seen = false; try { seen = localStorage.getItem('wst-tour') === '1'; } catch {} if (!seen && !location.hash.slice(1) && !DEBUG) setTimeout(() => open(0), 600); } };
+})();
+
 // ---------- boot ----------
 if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
 theme(); recolor(); resize(); v.ppy = minP(); v.x0 = T0 - 3; clamp();
@@ -1039,5 +1102,6 @@ function fromHash() {
   else select(null);
 }
 fromHash(); window.addEventListener('hashchange', fromHash);
+tour.auto();
 if (document.fonts) document.fonts.ready.then(req);
 }
