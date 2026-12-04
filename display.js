@@ -73,6 +73,9 @@ const DISPLAY = {
     // Keep the German states together: the Italian rows and Liechtenstein go above the Holy Roman Empire,
     // and Prussia (with what came from it) right below it.
     // (Listed in this order on purpose: each move applies to the rows as the earlier ones left them.)
+    // The HRE is top-level: since the chart starts in 3100 BC it would nest under Francia (843), and these moves would
+    // then move all of Francia's group, leaving Prussia ~60 rows away. Costs the 843 curve (a "from Francia" tag); score 40 -> 45.2.
+    hre: { under: false },
     italy: { before: 'hre' },
     twosicilies: { under: false, before: 'hre', newRow: true }, // under: false since Naples (1734) came from Austria
     papal: { before: 'hre' },

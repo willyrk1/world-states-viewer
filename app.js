@@ -392,6 +392,12 @@ if (DEBUG) {
     newRowCandidates: L.filter(e => e.rowPrev && e.a - end(e.rowPrev) > 3 && !OV(e.id).newRow).map(e => e.id),
     // rowOrder(reg): the region's rows top to bottom (state keys; lanes and boxes as '[...]')
     rowOrder: reg => ORDER.filter(o => o.reg === reg && o.k !== 'h').map(o => o.k === 'r' ? o.c.key : `[${o.k}]`),
+    // rowTree(reg): the same, indented by nesting, with each lane's outside power: shows what a before/after drags along
+    rowTree: reg => ORDER.filter(o => o.reg === reg && o.k !== 'h').map(o => {
+      if (o.k !== 'r') return `[${o.k}${o.of ? ' ' + o.of : ''}]`;
+      let d = 0; for (let p = o.c.par; p && d < 50; p = CH[p].par) d++;
+      return '  '.repeat(d) + o.c.key;
+    }).join('\n'),
     states: CFG.states, measure, greedy,
   };
 }

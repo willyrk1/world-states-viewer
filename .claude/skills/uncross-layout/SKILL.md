@@ -20,6 +20,9 @@ no-crossing rule plus an optimiser; overrides are for what it cannot see or for 
    - `newRowCandidates`: states that continue a row after a 3+ year gap
    - `rowOrder(reg)`: the rows of a region top to bottom, e.g. `TIMELINE_DEBUG.rowOrder('eu')` (lanes and boxes show as `[l]`, `[b]`); use it
      to see what a `before`/`after` will move, and which rows are nested (a state with `f` or `t` links nests under that state)
+   - `rowTree(reg)`: the same rows indented by nesting, lanes as `[l <outside power>]`. Check it before trusting a
+     `before`/`after`: it moves the whole top-level group holding the target, and states added by the BC extensions
+     put old targets deep inside big groups (the HRE under Francia; León, Castile/Spain and Rhodes under the Byzantine row)
    - `measure(over)` → score with extra overrides, e.g. `await TIMELINE_DEBUG.measure({ georgia1: { newRow: true } })`
    - `greedy(ids, make, base)` → tries `make(id)` for each id (default `{ [id]: { newRow: true } }`), keeps what lowers
      the count, two passes. Returns `{ start, best, kept, over }`.
