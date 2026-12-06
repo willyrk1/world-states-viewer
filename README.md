@@ -10,6 +10,10 @@ Rows fit the years shown: a row with nothing in those years closes up, so pannin
 
 Live version (v15, from 3100 BC): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.
 
+## Places view (prototype)
+
+`geo.html` asks the question the other way round: who ruled the land of each of today's countries? It is a prototype for 16 countries of the Balkans and the Habsburg lands since 1800. Each row is a present-day country, coloured by who held most of that land at the time. Where neighbouring rows share a ruler they join into one block, so Yugoslavia is one block across seven rows that splits into today's seven states. A row splits into lanes while a second ruler held more than about a quarter of the land, and vassal, autonomous and puppet states are hatched in their overlord's colour. The shares are rough estimates, and wartime occupations are shown as the occupier. The data is in `geo/data.js`, the viewer in `geo/app.js` and `geo/head.html`. `node build.mjs` checks the data and writes `geo.html` too; the preview serves it at http://localhost:8137/geo.html. It is not linked from the main page yet.
+
 ## Working on it
 
 Needs only Node (18+). No packages to install.

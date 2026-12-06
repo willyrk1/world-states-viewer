@@ -95,9 +95,37 @@ for (const e of errors) console.error('error:', e);
 console.log(`${ids.size} states, ${EVENTS.length} events: ${errors.length} errors, ${warnings.length} warnings`);
 if (errors.length) process.exit(1);
 
+// ---- places view (geo/): check ----
+const gctx = vm.createContext({});
+vm.runInContext(read('geo/data.js') + '\nthis.GEO = GEO;', gctx, { filename: 'geo/data.js' });
+const { GEO } = gctx;
+const gerr = [];
+for (const [id, h] of Object.entries(GEO.holders)) {
+  for (const [d] of h.n || []) if (d != null && !DATE.test(d)) gerr.push(`holder ${id}: bad name date '${d}'`);
+  for (const [a, b, o] of h.v || []) { if (!GEO.holders[o]) gerr.push(`holder ${id}: unknown overlord '${o}'`); for (const d of [a, b]) if (d != null && !DATE.test(d)) gerr.push(`holder ${id}: bad vassal date '${d}'`); }
+  const st = typeof h.st === 'string' ? [[null, h.st]] : h.st || [];
+  for (const [, s] of st) if (!ids.has(s)) gerr.push(`holder ${id}: st '${s}' is not a state id`);
+}
+for (const p of GEO.places) {
+  let last = -Infinity;
+  p.t.forEach(([d, hs], i) => {
+    if (i > 0 && (d == null || !DATE.test(d))) gerr.push(`${p.id}: entry ${i} needs a date`);
+    if (d && DATE.test(d)) { if (num(d) <= last) gerr.push(`${p.id}: entries out of order at ${d}`); last = num(d); }
+    const list = typeof hs === 'string' ? [[hs, 1]] : hs;
+    for (const [h, w] of list) { if (!GEO.holders[h]) gerr.push(`${p.id} ${d}: unknown holder '${h}'`); if (!(w > 0)) gerr.push(`${p.id} ${d}: share must be > 0`); }
+    if (list.length > 1 && Math.abs(list.reduce((s, [, w]) => s + w, 0) - 1) > .02) gerr.push(`${p.id} ${d}: shares add up to ${list.reduce((s, [, w]) => s + w, 0).toFixed(2)}, not 1`);
+  });
+}
+for (const e of gerr) console.error('error (geo):', e);
+console.log(`places view: ${GEO.places.length} places, ${Object.keys(GEO.holders).length} rulers: ${gerr.length} errors`);
+if (gerr.length) process.exit(1);
+
 // ---- build ----
 if (!process.argv.includes('--check')) {
   const scripts = [...sources, ['app.js', read('app.js')]].map(([f, src]) => `<script>\n// ---- ${f} ----\n${src.trim()}\n</script>`).join('\n');
   writeFileSync(path.join(here, 'index.html'), `${read('head.html')}${scripts}\n</body>\n</html>\n`);
   console.log('wrote index.html');
+  const gscripts = ['geo/data.js', 'geo/app.js'].map(f => `<script>\n// ---- ${f} ----\n${read(f).trim()}\n</script>`).join('\n');
+  writeFileSync(path.join(here, 'geo.html'), `${read('geo/head.html')}${gscripts}\n</body>\n</html>\n`);
+  console.log('wrote geo.html');
 }
