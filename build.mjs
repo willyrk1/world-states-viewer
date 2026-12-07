@@ -125,7 +125,7 @@ if (!process.argv.includes('--check')) {
   const scripts = [...sources, ['app.js', read('app.js')]].map(([f, src]) => `<script>\n// ---- ${f} ----\n${src.trim()}\n</script>`).join('\n');
   writeFileSync(path.join(here, 'index.html'), `${read('head.html')}${scripts}\n</body>\n</html>\n`);
   console.log('wrote index.html');
-  const gscripts = ['geo/data.js', 'geo/app.js'].map(f => `<script>\n// ---- ${f} ----\n${read(f).trim()}\n</script>`).join('\n');
+  const gscripts = ['geo/data.js', 'geo/layout.js', 'geo/app.js'].map(f => `<script>\n// ---- ${f} ----\n${read(f).trim()}\n</script>`).join('\n');
   writeFileSync(path.join(here, 'geo.html'), `${read('geo/head.html')}${gscripts}\n</body>\n</html>\n`);
   console.log('wrote geo.html');
 }
