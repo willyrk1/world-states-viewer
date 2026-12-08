@@ -1,0 +1,91 @@
+---
+name: geo-layout
+description: Reorder rows and lanes in the places view (geo.html, geo/data.js) so each ruler stays in one block. Use when a ruler's land shows as several pieces (the USSR or the Ottoman Empire split in two), when adding countries to the places view, or when asked to move rows there or check whether an order helps. Scores the order with geo/score.mjs, searches for a better one, and applies it by hand.
+---
+
+# Keeping rulers whole in the places view
+
+In the places view each row is one of today's countries, and touching pieces with the same ruler join into one block.
+Whether a ruler stays whole depends only on the **row order** (the order of `GEO.places` in `geo/data.js`) and the
+**lane order** inside split segments (the order of `[[id, share], ...]`, top to bottom). There are no display overrides:
+everything is in the data file. This is separate from the states view's layout (`display.js`; see `uncross-layout`).
+
+## 1. Measure
+
+```
+node geo/score.mjs
+```
+
+It prints `score N (M split-off stacks)` and the split-off stacks, costliest first, e.g.
+`37  hab: 1878–1916 in Bosnia and Herzegovina`.
+- The score works **moment by moment**: wherever a ruler shows as two or more separate stacks of rows at the same
+  time, every stack but the tallest costs its height in rows for as long as it lasts (row-years). Name and status
+  changes don't split a ruler (Austrian Empire → Austria-Hungary is one), but a different ruler id does.
+- A ruler that is gone and comes back (Yugoslavia before and after its WWII occupation) costs nothing.
+- A thin late bridge doesn't help: Bosnia's Habsburg block touching the main one only through Montenegro's 1916–18
+  occupation still costs the 38 years before. (An earlier version scored connected pieces and missed this.)
+- A big number is a real split (half the USSR); stacks under half a row-year aren't listed, and 1–5 is a sliver
+  (a three-week handover) not worth chasing.
+
+`geo.html?debug` (preview `timeline`, port 8137) shows the same score in the top-left corner and logs the pieces to the
+console. The page and the script share `geo/layout.js`, so they always agree.
+
+## 2. Search
+
+```
+node geo/score.mjs --search 20000 --seed 3  # 45 rows: about 13 minutes; run seeds 1–3 in parallel, in the background
+node geo/score.mjs --order romania,austria,czechia,...   # score one row order (unlisted rows follow, in data order)
+node geo/score.mjs --order ... --lanes      # keep that row order, try every lane order of each split segment
+```
+
+`--search` anneals over row moves and lane swaps (it takes worse moves now and then early on, to climb out of a local
+best), with a small tie-break for staying close to the current order, then drops lane swaps that don't help. It prints
+the best score, the `row order:` line and the `lane changes:`. Run two or three seeds: they usually agree within a
+few points, and where they disagree the rows in question are a free choice.
+
+The good workflow: `--search` for the shape, tidy its order by hand, then `--order <tidied> --lanes` for the lanes.
+
+Treat its answer as a proposal, not something to paste in:
+- **Placement matters more than lane order.** A lane can only touch the row above (top lane) or below (bottom lane). A
+  country whose minority ruler is the same as both neighbours' (Romania's Habsburg lane in the middle of the Habsburg
+  rows) can't connect both ways: move the row to the edge of that group instead (Romania went to the top, with its
+  Habsburg lane at the bottom, touching Austria).
+- **The search accepts moves that change nothing**, so its order can wander: Baltic states in a scrambled order, a
+  lane order that flips from one period to the next. Tidy it by hand (geographic order where the score is equal, the
+  same lane on the same side across a row's periods), then check with `--order` or a plain run that the score held.
+- **Compare a few hand variants with `--order`** when the user cares about geography; report what each costs.
+- **Some splits are a real trade-off, not a bad order.** In the Balkans, Bosnia's Habsburg years (1878–1918) need
+  Bosnia right under Croatia, while Montenegro (part Ottoman until 1878) has to sit at the edge of the Ottoman rows, and
+  the edge next to the Habsburg rows is the same spot. Bosnia under Croatia costs about 37 more than leaving its
+  Habsburg years detached; the user chose to keep them detached (2026-12). Cyprus is the same: next to Turkey its
+  British years split off, next to Malta and the UK its Ottoman years do (about 80 either way). When the user asks for
+  the costlier order, do it and say what it costs.
+- Rows that share nothing with their neighbours (Switzerland, Portugal, Spain) are free: put them where geography
+  reads best and check the score barely moves (Switzerland between Spain and Italy costs 2).
+- **Tall rows** (`h: n` on a place: Germany 6, Italy 5, Ukraine 3) have many lanes and cut through whatever block
+  passes them: Ukraine between Estonia and Russia split the Russian Empire in two (1112 against 703 under Poland). Put
+  a tall row at the edge of the blocks its lanes belong to, with the majority ruler's lane next to its own block. Lanes
+  of more than 5 get pairwise swaps only in `--lanes`; keep tall rows' lanes in geographic order unless the gain is big
+  (Italy's best order saves 15 but scrambles north and south, so it was left out).
+- Neighbour links the score can't see still matter for reading: interwar Poland's block reaching into Belarus needs
+  Poland directly above Belarus with Belarus's Polish lane on top.
+
+## 3. Apply
+
+There is no `--write`: edit `geo/data.js` by hand.
+- **Row order:** move whole place objects (`{ id: 'x', name: ..., t: [...] },`) within `places: [...]`. A short
+  Node script that splits the array on `/(?=^    \{ id: ')/m`, reorders by id and joins it back is the safe way;
+  check the count of places didn't change.
+- **Lane order:** reorder the `[['id', share], ...]` list of that one entry; shares stay with their ruler. Keep a
+  row's lanes on the same side across its periods unless the score says otherwise.
+- New split segments follow the rule in the header of `geo/data.js`: split only while a second ruler held more than
+  about a quarter of the land; shares should add up to 1 (`build.mjs` checks within 0.02).
+
+## 4. Verify and commit
+
+1. `node geo/score.mjs`: the score you expected, and no new big stacks.
+2. `node build.mjs`: `places view: ... 0 errors`, writes `geo.html`.
+3. Open `http://localhost:8137/geo.html?debug` and look: one label per ruler you meant to join, lanes in readable
+   order, labels still fitting. If the pane lost its tab, `preview_start` with name `timeline` again.
+4. Commit locally with the score before and after and what moved (e.g. "score 305 → 215: Serbia above Montenegro
+   and Bosnia"). Scores from before the moment-by-moment score aren't comparable. Pushing is a separate step the user asks for (`publish-release`).

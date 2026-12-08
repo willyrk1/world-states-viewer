@@ -25,11 +25,11 @@ function theme() {
 
 // ---------- model, columns & blocks (geo/layout.js) ----------
 const L = geoLayout(GEO, NOW);
-const { H, P, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L;
-// ?debug: show the fragmentation score (see geo/score.mjs) and list each ruler's extra pieces in the console
+const { H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L;
+// ?debug: show the fragmentation score (see geo/score.mjs) and list the split-off stacks in the console
 const DEBUG = new URLSearchParams(location.search).has('debug');
-if (DEBUG) for (const [id, list] of Object.entries(L.perHolder)) if (list.some(pc => pc.split))
-  console.log(id, list.filter(pc => pc.split).map(pc => `${Math.round(pc.area)} row-years, ${Math.floor(pc.a)}–${Math.floor(pc.b)}, ${[...pc.rows].map(r => P[r].name).join(', ')}`));
+if (DEBUG) for (const sp of L.SPLITS) if (sp.cost >= .5)
+  console.log(`${Math.round(sp.cost)} row-years: ${sp.h.id} ${Math.floor(sp.a)}–${Math.floor(sp.b)} in ${sp.rows.map(r => P[r].name).join(', ')}`);
 
 // ---------- view ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
@@ -45,7 +45,7 @@ function clamp() {
   v.ppy = Math.min(Math.max(v.ppy, minP()), 400);
   const span = chartW() / v.ppy;
   v.x0 = Math.min(Math.max(v.x0, T0 - 2), NOW + 2 - span);
-  v.sy = Math.min(Math.max(v.sy, 0), Math.max(0, P.length * v.rh + 24 - (HT - AX)));
+  v.sy = Math.min(Math.max(v.sy, 0), Math.max(0, PH * v.rh + 24 - (HT - AX)));
 }
 function resize() {
   const r = stage.getBoundingClientRect(), dpr = devicePixelRatio || 1;
@@ -59,7 +59,7 @@ function resize() {
 const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
 function zoomX(f, cx = LW + chartW() / 2) { const t = tOf(cx); v.ppy *= f; clamp(); v.x0 = t - (cx - LW) / v.ppy; clamp(); req(); }
 function zoomY(f) { const r = (v.sy + (HT - AX) / 2) / v.rh; v.rh = Math.min(Math.max(v.rh * f, 12), 72); v.sy = r * v.rh - (HT - AX) / 2; clamp(); req(); }
-function fitAll() { v.rh = Math.min(Math.max((HT - AX - 24) / P.length, 18), 44); v.sy = 0; v.ppy = minP(); v.x0 = T0 - 2; clamp(); req(); }
+function fitAll() { v.rh = Math.min(Math.max((HT - AX - 24) / PH, 18), 44); v.sy = 0; v.ppy = minP(); v.x0 = T0 - 2; clamp(); req(); }
 
 // ---------- drawing ----------
 function hatchOf(o) {
@@ -89,7 +89,7 @@ function draw() {
   ctx.globalAlpha = 1;
   // faint row lines, so rows can be followed through a merged block
   ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
-  for (let i = 1; i < P.length; i++) { const y = Math.round(yOf(i)) + .5; ctx.moveTo(LW, y); ctx.lineTo(W, y); }
+  for (let i = 1; i < P.length; i++) { const y = Math.round(yOf(P[i].y)) + .5; ctx.moveTo(LW, y); ctx.lineTo(W, y); }
   ctx.stroke();
   // borders between different rulers (a gap in the background colour); a thin line where only the name or status changes
   const thick = new Path2D(), thin = new Path2D();
@@ -143,7 +143,7 @@ function draw() {
   }
   ctx.globalAlpha = 1;
   // selected place: outline its row; hovered cell
-  if (sel?.type === 'p') { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(LW - 1, yOf(sel.i) + 1, W - LW + 2, v.rh - 2); }
+  if (sel?.type === 'p') { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(LW - 1, yOf(P[sel.i].y) + 1, W - LW + 2, P[sel.i].h * v.rh - 2); }
   if (hov) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.strokeRect(xOf(hov.g.a) + .75, yOf(hov.y0) + .75, xOf(hov.g.b) - xOf(hov.g.a) - 1.5, (hov.y1 - hov.y0) * v.rh - 1.5); }
   ctx.restore();
   // row labels
@@ -151,8 +151,8 @@ function draw() {
   ctx.fillStyle = pal.bg; ctx.fillRect(0, AX, LW, HT - AX);
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   for (const p of P) {
-    const y = yOf(p.i);
-    if (y > HT || y + v.rh < AX) continue;
+    const y = yOf(p.y) + (p.h - 1) * v.rh / 2;
+    if (y > HT || y + p.h * v.rh < AX) continue;
     const on = sel?.type === 'p' && sel.i === p.i;
     ctx.font = `${on ? 800 : 600} ${Math.min(13, Math.max(10, v.rh * .5))}px ${FONT}`;
     ctx.fillStyle = on ? pal.ink : pal.muted; ctx.fillText(p.name, LW - 12, y + v.rh / 2 + 1);
@@ -168,23 +168,29 @@ function draw() {
     ctx.fillText(String(y), x, AX / 2 + 1);
     ctx.fillRect(x - .5, AX - 6, 1, 6);
   }
-  if (DEBUG) { ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#c0392b'; ctx.fillText(`score ${L.score} · ${L.splits} split-off pieces`, 8, AX / 2 + 1); }
+  if (DEBUG) { ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#c0392b'; ctx.fillText(`score ${L.score} · ${L.splits} split-off stacks`, 8, AX / 2 + 1); }
 }
 
 // ---------- hit testing ----------
+const placeAt = r => P.find(p => r >= p.y && r < p.y + p.h);
 function hit(mx, my) {
   if (mx < LW || my < AX) return null;
-  const r = (my - AX + v.sy) / v.rh, i = Math.floor(r);
-  const p = P[i]; if (!p) return null;
+  const r = (my - AX + v.sy) / v.rh, p = placeAt(r);
+  if (!p) return null;
   const t = tOf(mx); if (t < T0 || t > NOW) return null;
   const g = segAt(p, t);
-  let y = i;
-  for (const [k, [hid, w]] of g.hs.entries()) { if (r < y + w || k === g.hs.length - 1) return { p, g, h: H[hid], w, y0: y, y1: y + w, t }; y += w; }
+  let y = p.y;
+  for (const [k, [hid, w]] of g.hs.entries()) { const lh = g.lh[k]; if (r < y + lh || k === g.hs.length - 1) return { p, g, h: H[hid], w, y0: y, y1: y + lh, t }; y += lh; }
   return null;
 }
 const pct = w => `${Math.round(w * 100)}%`;
 const span = g => `${g.s ? fmtD(g.s) : T0} – ${g.e ? fmtD(g.e) : 'today'}`;
 const label = (h, t) => { const o = ofAt(h, t); return esc(nameAt(h, t)) + (o ? ` <span class="note">(under ${esc(nameAt(H[o], t))})</span>` : ''); };
+// every name (and overlord) a ruler had during a period, in order: 'Holy Roman Empire states → Confederation of the Rhine → ...'
+const labelSpan = (h, g) => {
+  const ts = [g.a, ...h.nm.map(x => x[0]), ...h.vr.flatMap(x => [x[0], x[1]])].filter(t => t >= g.a && t < g.b - 1e-6).sort((p, q) => p - q);
+  return ts.map(t => label(h, t)).filter((x, i, a) => i === 0 || x !== a[i - 1]).join(' → ');
+};
 
 // ---------- panel ----------
 const sw = h => `<i class="sw" style="background:${h.fill};box-shadow:inset 0 0 0 1px ${h.strong}"></i>`;
@@ -206,7 +212,7 @@ ${ex(`background:linear-gradient(90deg,${H.hab.fill} 0 48%,${pal.muted} 48% 52%,
 function showPlace(p, at) {
   const cur = at ? segAt(p, at) : null;
   panel.innerHTML = `<div class="top"><button data-x="intro">← Key</button></div><h2>${esc(p.name)}</h2><p class="meta">Who ruled the land of today’s ${esc(p.name)}</p>
-<ol class="per">${p.seg.map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-t="${tmid(g)}">${sw(H[hid])}${label(H[hid], tmid(g))}${g.hs.length > 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
+<ol class="per">${p.seg.map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-t="${tmid(g)}">${sw(H[hid])}${labelSpan(H[hid], g)}${g.hs.length > 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
 }
 function showHolder(h, at) {
   const held = [];
@@ -233,7 +239,7 @@ panel.addEventListener('click', e => {
   else if (b.dataset.p) { const i = +b.dataset.p, t = +b.dataset.t; select({ type: 'p', i, t }); reveal(i, t); }
 });
 function reveal(i, t) {
-  const y = yOf(i); if (y < AX || y + v.rh > HT) { v.sy = i * v.rh - (HT - AX) / 2; }
+  const p = P[i], y = yOf(p.y); if (y < AX || y + p.h * v.rh > HT) { v.sy = (p.y + p.h / 2) * v.rh - (HT - AX) / 2; }
   const x = xOf(t); if (x < LW || x > W) v.x0 = t - chartW() / v.ppy / 2;
   clamp(); req();
 }
@@ -266,7 +272,7 @@ const endDrag = e => {
   const moved = drag.moved; drag = null; stage.classList.remove('drag');
   if (moved || e.type === 'pointercancel') return;
   const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  if (mx < LW && my > AX) { const i = Math.floor((my - AX + v.sy) / v.rh); if (P[i]) return select({ type: 'p', i, t: null }); }
+  if (mx < LW && my > AX) { const p = placeAt((my - AX + v.sy) / v.rh); if (p) return select({ type: 'p', i: p.i, t: null }); }
   const h = hit(mx, my);
   if (!h) return select(null);
   select({ type: 'p', i: h.p.i, t: h.t });
