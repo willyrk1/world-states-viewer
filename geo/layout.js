@@ -51,26 +51,25 @@ function geoLayout(GEO, NOW, open = new Set()) {
     return out;
   }
 
-  // Expandable places: one with h > 1 is stored in detail and collapsed to one row by collapse() (dx). One without h
-  // but with lanes somewhere (Romania, Cyprus) is drawn the same in both views, only taller when expanded: one row per
-  // lane at its busiest, each lane at least AUTOLANE rows, so every lane gets a label at the zoom the page opens with
-  // (18px rows; a label needs 13px).
-  // A place is 1 row tall unless it sets h. In a taller place each lane gets at least MINLANE rows and the rest of the
-  // height by share, so small states (Saxony in Germany) stay visible; lh holds the lane heights, hs the shares.
-  const MINLANE = .4, AUTOLANE = .72;
+  // Expandable places: one with h > 1 (dx) is stored in detail and collapsed to one row by collapse(); one without h but
+  // with lanes somewhere (Romania, Cyprus) is drawn the same in both views. Expanded, a place is at least one row per
+  // lane at its busiest (h raises that), and each lane gets at least MINLANE rows and the rest of the height by share,
+  // so every lane, even Mecklenburg in Germany, gets a label at the zoom the page opens with (18px rows; a label needs
+  // 13px). lh holds the lane heights, hs the shares.
+  const MINLANE = .72;
   let PH = 0;
   P.forEach((p, i) => {
     if (p.hx == null) {
       const lanes = Math.max(...p.t.map(e => typeof e[1] === 'string' ? 1 : e[1].length));
-      p.dx = p.h > 1; p.hx = p.h || lanes;
+      p.dx = p.h > 1; p.hx = lanes > 1 ? Math.max(p.h || 1, lanes) : 1;
     }
     p.x = p.hx > 1;
     const ex = !p.x || open === 'all' || open.has(p.id);
     p.open = p.x && ex; p.i = i; p.h = ex ? p.hx : 1; p.y = PH; PH += p.h;
     p.seg = (ex || !p.dx ? p.t : p.c || collapse(p.t)).map(([d, hs, note], k) => {
       const list = typeof hs === 'string' ? [[hs, 1]] : hs.map(([h, w]) => [h, w]), tot = list.reduce((s, [, w]) => s + w, 0);
-      const ml = p.dx ? MINLANE : AUTOLANE, sh = list.map(([h, w]) => [h, w / tot]), free = p.h - sh.length * ml;
-      const lh = p.h === 1 || free < 0 ? sh.map(([, w]) => w * p.h) : sh.map(([, w]) => ml + w * free);
+      const sh = list.map(([h, w]) => [h, w / tot]), free = p.h - sh.length * MINLANE;
+      const lh = p.h === 1 || free < 0 ? sh.map(([, w]) => w * p.h) : sh.map(([, w]) => MINLANE + w * free);
       return { a: d ? Math.max(D(d), T0) : T0, s: d, hs: sh, lh, note: note || '', k };
     });
     p.seg.forEach((g, k) => { g.b = k < p.seg.length - 1 ? p.seg[k + 1].a : NOW; g.e = p.seg[k + 1]?.s ?? null; });

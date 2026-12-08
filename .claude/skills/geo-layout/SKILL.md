@@ -66,7 +66,7 @@ Treat its answer as a proposal, not something to paste in:
   one switch shows all of them in detail (`geo.html?detail`; the user chose all at once over one row at a time,
   2026-12). The same switch makes every other row with lanes taller, one row per lane (no `h` needed;
   its one-row view is its data as it is). The score judges the brief view; `--open all` scores the detailed one
-  (1206 against 404: taller rows make every split-off stack cost more rows, so it is only comparable with itself). Still glance at the
+  (1383 against 404: taller rows make every split-off stack cost more rows, so it is only comparable with itself). Still glance at the
   expanded view when placing them: Ukraine between Estonia and Russia scores 371 collapsed, but expanded its Habsburg
   lane cuts the Russian Empire in two, so it sits under Poland (404), where both views work.
   The collapsed row is derived (`collapse()` in `geo/layout.js`); check what it came out as before trusting a score:

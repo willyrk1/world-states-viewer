@@ -4,7 +4,7 @@
 //   hue (0-360), s (saturation %, default 55), v: [[from|null, to|null, overlordId], ...] (vassal, autonomous or puppet
 //   in those years: drawn hatched in the overlord's colour), st: main-page state id, or [[date|null, id], ...], note }
 // GEO.places: rows top to bottom. { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
-//   a taller place gives every lane at least 0.4 rows and the rest by share, so it can show small states as lanes) where holder is an id, or
+//   expanded, a place is at least one row per lane and every lane gets at least 0.72 rows and the rest by share, so small states get labels) where holder is an id, or
 //   [[id, share], ...] for a land split between rulers (lanes top to bottom; shares are rough fractions of today's area).
 // A place with h > 1 can be expanded and collapsed; collapsed, it is one row worked out from this detail (see collapse() in
 //   geo/layout.js): rulers are replaced by their group (holder grp), and lanes under 15% fold into a neighbouring lane, or
