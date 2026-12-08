@@ -1,7 +1,7 @@
 // Places view layout, shared by geo/app.js (drawing) and geo/score.mjs (scoring and searching row orders).
 // geoLayout(GEO, NOW, open) prepares the rulers and places, cuts time into columns, joins touching pieces into blocks and
 // components, and scores how badly rulers are broken up at each moment.
-// open: a Set of place ids to show expanded (or 'all'); every other place with h > 1 is collapsed to one row.
+// open: a Set of place ids to show expanded (or 'all'); every other expandable place is shown in one row.
 function geoLayout(GEO, NOW, open = new Set()) {
   const T0 = GEO.startYear, EPS = 1e-6;
   const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
@@ -51,15 +51,22 @@ function geoLayout(GEO, NOW, open = new Set()) {
     return out;
   }
 
+  // Expandable places: one with h > 1 is stored in detail and collapsed to one row by collapse() (dx). One without h
+  // but with lanes somewhere (Romania, Cyprus) is drawn the same in both views, only taller when expanded: half a row
+  // more per lane beyond the first, at its busiest, so every lane is readable.
   // A place is 1 row tall unless it sets h. In a taller place each lane gets at least MINLANE rows and the rest of the
   // height by share, so small states (Saxony in Germany) stay visible; lh holds the lane heights, hs the shares.
   const MINLANE = .4;
   let PH = 0;
   P.forEach((p, i) => {
-    p.hx ??= p.h || 1; p.x = p.hx > 1;
+    if (p.hx == null) {
+      const lanes = Math.max(...p.t.map(e => typeof e[1] === 'string' ? 1 : e[1].length));
+      p.dx = p.h > 1; p.hx = p.h || 1 + (lanes - 1) / 2;
+    }
+    p.x = p.hx > 1;
     const ex = !p.x || open === 'all' || open.has(p.id);
     p.open = p.x && ex; p.i = i; p.h = ex ? p.hx : 1; p.y = PH; PH += p.h;
-    p.seg = (ex ? p.t : p.c || collapse(p.t)).map(([d, hs, note], k) => {
+    p.seg = (ex || !p.dx ? p.t : p.c || collapse(p.t)).map(([d, hs, note], k) => {
       const list = typeof hs === 'string' ? [[hs, 1]] : hs.map(([h, w]) => [h, w]), tot = list.reduce((s, [, w]) => s + w, 0);
       const sh = list.map(([h, w]) => [h, w / tot]), free = p.h - sh.length * MINLANE;
       const lh = p.h === 1 || free < 0 ? sh.map(([, w]) => w * p.h) : sh.map(([, w]) => MINLANE + w * free);

@@ -229,7 +229,7 @@ ${ex(`background:linear-gradient(${o.fill} 0 50%,${pal.bg} 50% 54%,${s.fill} 54%
 ${ex(`background:repeating-linear-gradient(135deg,${s.fill} 0 4px,${o.strong} 4px 6px)`, 'Hatched: a vassal, autonomous or puppet state, striped in its overlord’s colour')}
 ${ex(`background:linear-gradient(90deg,${H.hab.fill} 0 48%,${pal.muted} 48% 52%,${H.hab.fill} 52%)`, 'Dashed line: same state, new name or status')}
 </div>
-<p class="note">${P.filter(p => p.x).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} are shown in brief, one row each; <b>In detail</b> makes them taller, with their smaller states as lanes of their own.</p>
+<p class="note"><b>In detail</b> makes every row with more than one ruler taller, so its lanes are easier to read; ${P.filter(p => p.dx).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} also show their smaller states as lanes of their own.</p>
 <p class="note">Click a block for that country’s history. Drag to pan; Ctrl + scroll or + and − zoom the years.</p>
 <p class="note">A prototype: ${P.length} countries since ${T0}. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
 }
