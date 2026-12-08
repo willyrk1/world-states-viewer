@@ -7,6 +7,8 @@
 // GEO.places: rows top to bottom. { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
 //   expanded, a place is at least one row per lane and every lane gets at least 0.72 rows and the rest by share, so small states get labels) where holder is an id, or
 //   [[id, share], ...] for a land split between rulers (lanes top to bottom; shares are rough fractions of today's area).
+// When rulers change but the land stays split the same way, keep the lanes and change only the ruler (Germany in 1866
+//   lists Prussia once for each state it absorbed): neighbouring lanes with the same ruler draw as one, and nothing shifts.
 // A place with h > 1 can be expanded and collapsed; collapsed, it is one row worked out from this detail (see collapse() in
 //   geo/layout.js): rulers are replaced by their group (holder grp), and lanes under 15% fold into a neighbouring lane, or
 //   into the lane named as their third value: [id, share, into]. A place's c: [...] gives its collapsed timeline outright.
@@ -355,8 +357,8 @@ const GEO = {
       [null, [['fr', .07], ['han', .07], ['gst', .44], ['bav', .12], ['sax', .1], ['de', .2]], 'France held the left bank of the Rhine from 1797. Prussia held Brandenburg, Magdeburg and lands in Westphalia; in 1802–03 the church lands were shared out among the bigger states.'],
       ['1807-08-18', [['fr', .1], ['berg', .05], ['wph', .15], ['gst', .19], ['wue', .055], ['bad', .042], ['bav', .19], ['sax', .1], ['de', .12]], 'After Tilsit Prussia kept only the lands east of the Elbe; Napoleon made the Kingdom of Westphalia, and in 1810 annexed the north-west coast to France.'],
       ['1813-10-19', [['dk', .038], ['han', .11], ['mec', .045], ['gst', .085], ['hes', .06], ['bad', .042], ['wue', .055], ['bav', .21], ['sax', .042], ['de', .31]], 'After Leipzig; the Congress of Vienna (1815) gave Prussia the Rhineland, Westphalia, northern Saxony and Swedish Pomerania, and Bavaria the Palatinate. The Danish king held Holstein and Schleswig.'],
-      ['1864-10-30', [['han', .11], ['mec', .045], ['gst', .085], ['hes', .06], ['bad', .042], ['wue', .055], ['bav', .21], ['sax', .042], ['de', .348]], 'Denmark gave up Schleswig and Holstein, which Prussia and Austria ran jointly.'],
-      ['1866-08-23', [['bad', .042], ['wue', .055], ['bav', .21], ['de', .693]], 'Prussia won the Austro-Prussian War, annexed Hanover, Hesse-Kassel, Nassau, Frankfurt and Schleswig-Holstein, and led the North German Confederation with Saxony, Mecklenburg and the other northern states.'],
+      ['1864-10-30', [['de', .038], ['han', .11], ['mec', .045], ['gst', .085], ['hes', .06], ['bad', .042], ['wue', .055], ['bav', .21], ['sax', .042], ['de', .31]], 'Denmark gave up Schleswig and Holstein, which Prussia and Austria ran jointly (shown as Prussia, which annexed them in 1866).'],
+      ['1866-08-23', [['de', .038], ['de', .11], ['de', .045], ['de', .085], ['de', .06], ['bad', .042], ['wue', .055], ['bav', .21], ['de', .042], ['de', .31]], 'Prussia won the Austro-Prussian War, annexed Hanover, Hesse-Kassel, Nassau, Frankfurt and Schleswig-Holstein, and led the North German Confederation with Saxony, Mecklenburg and the other northern states.'],
       ['1871-01-18', 'de', 'The German Empire. The Saar was under the League of Nations from 1920 to 1935.'],
       ['1945-05-08', [['uk', .27], ['fr', .12], ['us', .31], ['ru', .3]], 'Unconditional surrender; four zones of occupation, and Berlin divided among the four powers.'],
       ['1949-05-23', [['frg', .7], ['ru', .3]], 'West Germany founded from the three western zones.'],

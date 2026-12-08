@@ -24,7 +24,7 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // ---------- collapsing ----------
   // A place with h > 1 is stored in detail (Germany's states as lanes) and shown that way only when expanded. Collapsed,
   // it is one row, worked out from the detail: each lane's ruler is replaced by its group (h.grp: Bavaria and Saxony by
-  // "German states"), lanes with the same ruler merge, and while a lane holds less than CMIN of the land it merges into a
+  // "German states"), touching lanes with the same ruler merge, and while a lane holds less than CMIN of the land it merges into a
   // neighbouring lane: the lane it names as its third value ([id, share, into]) if any, else the one that is its overlord or its vassal (or shares its overlord) if any, else the bigger one.
   // Periods that come out the same merge too, with their notes joined. A place's own c (a full timeline) overrides this.
   const CMIN = .15;
@@ -34,7 +34,7 @@ function geoLayout(GEO, NOW, open = new Set()) {
     for (const [d, hs, note] of t) {
       const at = d ? D(d) : T0, m = [];
       for (const [id, w, into] of typeof hs === 'string' ? [[hs, 1]] : hs) {
-        const g = H[id].grp || id, e = m.find(x => x[0] === g);
+        const g = H[id].grp || id, e = m[m.length - 1]?.[0] === g ? m[m.length - 1] : null; // merge touching lanes only
         if (e) e[1] += w; else m.push([g, w, into && (H[into].grp || into)]);
       }
       while (m.length > 1) {
