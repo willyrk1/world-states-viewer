@@ -86,6 +86,12 @@ There is no `--write`: edit `geo/data.js` by hand.
   row's lanes on the same side across its periods unless the score says otherwise.
 - New split segments follow the rule in the header of `geo/data.js`: split only while a second ruler held more than
   about a quarter of the land; shares should add up to 1 (`build.mjs` checks within 0.02).
+- **Steady lanes in detailed rows.** Each lane gets a minimum height, so whenever a period has a different number of
+  lanes than the one before, every boundary in the row moves; the user found this jarring (Germany 1807, 1813, 1864;
+  Italy 1859–70). Across a run of periods keep the same lanes in the same order and only recolour one (Westphalia
+  takes Hanover's lane) or move one shared boundary (Lombardy from Austria to Sardinia). A ruler can fill several
+  neighbouring lanes (Prussia in 1866 lists itself once per state it absorbed); they draw as one block. Germany
+  1800–1871 and Italy 1814–1870 are the examples.
 
 ## 4. Verify and commit
 
