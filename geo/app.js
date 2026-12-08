@@ -133,7 +133,7 @@ function draw() {
     let done = false;
     for (const { b, x0, x1, y0, y1 } of cand.slice(0, 6)) {
       const w = x1 - x0 - 8, h = y1 - y0, wt = b.y1 - b.y0 > 1.5 ? 800 : 600;
-      const texts = [...new Set([b.name, b.short, b.h.short].filter(Boolean))];
+      const texts = [...new Set([b.name, b.short, b.tiny].filter(Boolean))];
       for (let fs = Math.min(15, Math.max(11, h * .45)); fs >= 10.5 && !done; fs -= 1.5) {
         ctx.font = `${wt} ${fs}px ${FONT}`;
         const txt = texts.find(s => ctx.measureText(s).width <= w);

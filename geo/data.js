@@ -1,6 +1,7 @@
 // Places view (prototype): who ruled the land of each of today's countries, Europe, Turkey and the Caucasus since 1800.
 //
-// GEO.holders: id -> { name, n: [[date|null, name, short?], ...] (names over time), short (label when the name doesn't fit),
+// GEO.holders: id -> { name, n: [[date|null, name, short?, tiny?], ...] (names over time, with shorter labels for when
+//   the name doesn't fit), short (the short label for names that give none, so it must suit all of them),
 //   hue (0-360), s (saturation %, default 55), v: [[from|null, to|null, overlordId], ...] (vassal, autonomous or puppet
 //   in those years: drawn hatched in the overlord's colour), st: main-page state id, or [[date|null, id], ...], note }
 // GEO.places: rows top to bottom. { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
@@ -21,7 +22,7 @@ const GEO = {
     fr: { name: 'France', n: [[null, 'French Republic', 'France'], ['1804-05-18', 'French Empire', 'France'], ['1814-04-06', 'Kingdom of France', 'France'], ['1848-02-24', 'French Republic', 'France'], ['1852-12-02', 'French Empire', 'France'], ['1870-09-04', 'French Republic', 'France']], short: 'France', hue: 225, st: 'france' },
     vfr: { name: 'Vichy France', short: 'Vichy', hue: 225, s: 25, v: [['1940-07-10', '1944-08-20', 'de']], st: 'france', note: 'Pétain’s regime in the unoccupied south, collaborating with Germany.' },
     de: { name: 'Germany', n: [[null, 'Kingdom of Prussia', 'Prussia'], ['1867-07-01', 'North German Confederation', 'Prussia'], ['1871-01-18', 'German Empire', 'Germany'], ['1918-11-09', 'Germany'], ['1933-01-30', 'Nazi Germany', 'Germany']], short: 'Germany', hue: 0, s: 0, st: [[null, 'prussia'], ['1867-07-01', 'germany']] },
-    it: { name: 'Italy', n: [[null, 'Kingdom of Sardinia'], ['1861-03-17', 'Kingdom of Italy', 'Italy'], ['1946-06-02', 'Italy']], short: 'Italy', hue: 330, s: 45, st: 'italy' },
+    it: { name: 'Italy', n: [[null, 'Kingdom of Sardinia', 'Sardinia'], ['1861-03-17', 'Kingdom of Italy', 'Italy'], ['1946-06-02', 'Italy']], short: 'Italy', hue: 330, s: 45, st: 'italy' },
     ru: { name: 'Russia', n: [[null, 'Russian Empire', 'Russia'], ['1917-09-14', 'Russian Republic', 'Russia'], ['1917-11-07', 'Soviet Russia', 'Soviets'], ['1922-12-30', 'Soviet Union', 'USSR'], ['1991-12-26', 'Russia']], hue: 8, s: 40, st: 'russia', note: 'One row on the states view: the Russian Empire, Soviet Russia and the Soviet Union.' },
     at: { name: 'Austria', n: [[null, 'German-Austria'], ['1919-10-21', 'Austria']], hue: 30, s: 65, st: [[null, 'austria1'], ['1945', 'austria2']] },
     cs: { name: 'Czechoslovakia', hue: 265, s: 40, st: [[null, 'cs1'], ['1945', 'cs2']] },
@@ -71,7 +72,7 @@ const GEO = {
     wph: { name: 'Kingdom of Westphalia', short: 'Westphalia', hue: 260, s: 35, v: [['1807-08-18', '1813-10-26', 'fr']], st: 'westphalia', note: 'Made by Napoleon for his brother Jérôme out of Hesse-Kassel, Brunswick, part of Hanover and Prussia’s lands west of the Elbe.', grp: 'ger' },
     berg: { name: 'Grand Duchy of Berg', short: 'Berg', hue: 300, s: 35, v: [['1806-03-15', '1813-11', 'fr']], st: 'berg', grp: 'ger' },
     us: { name: 'United States', short: 'US', hue: 230, s: 55, st: 'usa' },
-    frg: { name: 'Germany', n: [[null, 'West Germany'], ['1990-10-03', 'Germany']], short: 'Germany', hue: 220, s: 20, st: 'frg' },
+    frg: { name: 'Germany', n: [[null, 'West Germany', 'W. Germany'], ['1990-10-03', 'Germany']], short: 'Germany', hue: 220, s: 20, st: 'frg' },
     gdr: { name: 'East Germany', short: 'GDR', hue: 0, s: 30, st: 'gdr' },
     nl: { name: 'Netherlands', n: [[null, 'Sovereign Principality of the United Netherlands', 'Netherlands'], ['1815-03-16', 'United Kingdom of the Netherlands', 'Netherlands'], ['1839-04-19', 'Netherlands']], short: 'Netherlands', hue: 25, s: 90, st: 'netherlands' },
     bat: { name: 'Batavian Republic', n: [[null, 'Batavian Republic', 'Batavia'], ['1806-06-05', 'Kingdom of Holland', 'Holland']], hue: 25, s: 45, v: [[null, '1810-07-09', 'fr']], st: 'batavian', note: 'A French client state; Napoleon made his brother Louis king in 1806.' },
@@ -84,7 +85,7 @@ const GEO = {
     nap: { name: 'Kingdom of Naples (Napoleonic)', n: [[null, 'Kingdom of Naples (Joseph Bonaparte)', 'Naples'], ['1808-08-01', 'Kingdom of Naples (Murat)', 'Naples']], short: 'Naples', hue: 75, s: 25, v: [[null, null, 'fr']], note: 'Napoleon gave the mainland to his brother Joseph, then to his marshal Joachim Murat.' },
     pap: { name: 'Papal States', short: 'Papal', hue: 50, s: 75, st: 'papal', grp: 'ita' },
     tus: { name: 'Tuscany', n: [[null, 'Grand Duchy of Tuscany'], ['1801-03-21', 'Kingdom of Etruria', 'Etruria'], ['1814-04-01', 'Grand Duchy of Tuscany']], short: 'Tuscany', hue: 15, s: 55, v: [['1801-03-21', '1807-12-10', 'fr']], st: [[null, 'etruria'], ['1814', 'tuscany']], grp: 'ita' },
-    cis: { name: 'Cisalpine Republic', n: [[null, 'Cisalpine Republic', 'Cisalpine'], ['1802-01-26', 'Italian Republic'], ['1805-03-17', 'Kingdom of Italy (Napoleonic)', 'Kingdom of Italy']], short: 'Cisalpine', hue: 280, s: 35, v: [[null, null, 'fr']], st: 'cisalpine', note: 'Napoleon’s client state in the north, with himself as king from 1805.' },
+    cis: { name: 'Cisalpine Republic', n: [[null, 'Cisalpine Republic', 'Cisalpine'], ['1802-01-26', 'Italian Republic', 'Italian Rep.'], ['1805-03-17', 'Kingdom of Italy (Napoleonic)', 'Kingdom of Italy', 'K. of Italy']], short: 'Cisalpine', hue: 280, s: 35, v: [[null, null, 'fr']], st: 'cisalpine', note: 'Napoleon’s client state in the north, with himself as king from 1805.' },
     rsi: { name: 'Italian Social Republic', short: 'RSI', hue: 330, s: 25, v: [['1943-09-23', '1945-04-25', 'de']], note: 'Mussolini’s puppet state in the German-occupied north and centre.' },
     es: { name: 'Spain', n: [[null, 'Kingdom of Spain', 'Spain'], ['1873-02-11', 'First Spanish Republic', 'Spain'], ['1874-12-29', 'Kingdom of Spain', 'Spain'], ['1931-04-14', 'Second Spanish Republic', 'Spain'], ['1939-04-01', 'Spanish State', 'Spain'], ['1975-11-22', 'Kingdom of Spain', 'Spain']], short: 'Spain', hue: 15, s: 75, st: 'spain' },
     esj: { name: 'Kingdom of Spain (Joseph Bonaparte)', short: 'Joseph’s Spain', hue: 15, s: 35, v: [['1808-06-06', '1813-06-21', 'fr']], note: 'Napoleon’s brother Joseph, held up by French armies.' },

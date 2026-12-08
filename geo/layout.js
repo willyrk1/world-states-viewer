@@ -7,11 +7,13 @@ function geoLayout(GEO, NOW, open = new Set()) {
   const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
 
   // ---------- model ----------
-  // H: holder id -> holder, with nm = [[t, name, short]], vr = [[a, b, overlord]]. P: places, each with seg = [{a, b, hs: [[id, w]], note, s}].
+  // H: holder id -> holder, with nm = [[t, name, short, tiny]], vr = [[a, b, overlord]]. P: places, each with seg = [{a, b, hs: [[id, w]], note, s}].
   const H = GEO.holders, P = GEO.places;
   for (const [id, h] of Object.entries(H)) {
     h.id = id;
-    h.nm = (h.n || [[null, h.name]]).map(([d, n, sh]) => [d ? D(d) : -Infinity, n, sh]);
+    // short labels: a name's own short (and tiny) forms; the ruler's short only for names without one, so Napoleon's
+    // Kingdom of Italy never falls back to "Cisalpine"
+    h.nm = (h.n || [[null, h.name]]).map(([d, n, sh, ti]) => [d ? D(d) : -Infinity, n, sh ?? h.short, ti]);
     h.vr = (h.v || []).map(([a, b, o]) => [a ? D(a) : -Infinity, b ? D(b) : Infinity, o]);
     h.stl = typeof h.st === 'string' ? [[-Infinity, h.st]] : (h.st || []).map(([d, s]) => [d ? D(d) : -Infinity, s]);
   }
@@ -95,7 +97,7 @@ function geoLayout(GEO, NOW, open = new Set()) {
         const h = H[hid], of = ofAt(h, tm), key = `${hid}|${nameAt(h, tm)}|${of || ''}`;
         const last = runs[runs.length - 1];
         if (last && last.key === key && Math.abs(last.y1 - y) < EPS) last.y1 = y + w;
-        else runs.push({ y0: y, y1: y + w, h, of, key, name: nameAt(h, tm), short: pick(h.nm, tm)[2] });
+        else runs.push({ y0: y, y1: y + w, h, of, key, name: nameAt(h, tm), short: pick(h.nm, tm)[2], tiny: pick(h.nm, tm)[3] });
         y += w;
       }
     }
@@ -112,7 +114,7 @@ function geoLayout(GEO, NOW, open = new Set()) {
         if (q) { r.blk = q.blk; BLK[q.blk].b = c.b; }
         else {
           r.blk = BLK.length; byKey.par.push(BLK.length);
-          BLK.push({ a: c.a, b: c.b, y0: r.y0, y1: r.y1, h: r.h, of: r.of, key: r.key, name: r.name, short: r.short });
+          BLK.push({ a: c.a, b: c.b, y0: r.y0, y1: r.y1, h: r.h, of: r.of, key: r.key, name: r.name, short: r.short, tiny: r.tiny });
         }
         for (const s of prev) if (s.key === r.key && s.y0 < r.y1 - EPS && r.y0 < s.y1 - EPS) byKey.join(s.blk, r.blk);
       }
