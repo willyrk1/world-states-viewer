@@ -393,13 +393,15 @@ const GEO = {
       ['1800-06-14', [['it', .08], ['fr', .11], ['cis', .14], ['hab', .13], ['tus', .076], ['pap', .1], ['sic', .35]], 'After Marengo France held Piedmont and Liguria, and its client Cisalpine Republic Lombardy, Emilia and the Romagna; Austria kept Venetia and Trentino.'],
       ['1806-02-15', [['it', .08], ['fr', .11], ['cis', .27], ['tus', .076], ['pap', .1], ['nap', .265], ['sic', .085]], 'Austria lost Venetia to Napoleon’s Kingdom of Italy; Joseph Bonaparte took Naples, and the Bourbons held on in Sicily under British protection.'],
       ['1809-06-10', [['it', .08], ['fr', .26], ['cis', .3], ['nap', .265], ['sic', .085]], 'France annexed Tuscany (1808) and Rome and Umbria (1809); the Kingdom of Italy took the Marche and, in 1810, Trentino.'],
-      ['1814-04-20', [['it', .193], ['hab', .21], ['its', .045], ['tus', .076], ['pap', .137], ['nap', .265], ['sic', .085]], 'Napoleon fell: Austria took Lombardy–Venetia, Sardinia got Genoa, the Pope and the dukes came back. Murat kept Naples for another year.'],
-      ['1815-05-20', [['it', .193], ['hab', .21], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .35]], 'Murat was beaten at Tolentino; the Bourbons returned to Naples.'],
-      ['1859-11-10', [['it', .273], ['hab', .13], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .35]], 'Sardinia won Lombardy in the Second Italian War of Independence; Tuscany and the duchies had already risen against their rulers.'],
-      ['1860-03-22', [['it', .43], ['hab', .13, 'it'], ['pap', .1, 'it'], ['sic', .35]], 'Tuscany, Parma, Modena and the Romagna voted to join Sardinia.'],
-      ['1860-11-04', [['it', .83], ['hab', .13], ['pap', .04, 'it']], 'Garibaldi took Sicily and Naples, Sardinia the Marche and Umbria; the Kingdom of Italy was proclaimed in March 1861.'],
-      ['1866-10-12', [['it', .905], ['hab', .055], ['pap', .04]], 'Venetia ceded after the Third War of Independence; Austria kept Trentino, South Tyrol and Trieste.'],
-      ['1870-09-20', [['it', .945], ['hab', .055]], 'Italian troops took Rome.'],
+      // 1814–1870: the same seven lanes throughout (Austria; Sardinia; Parma, Modena, Lucca; Tuscany; the Papal States;
+      // Naples; Sicily), so a change moves one boundary or recolours one lane and nothing else shifts
+      ['1814-04-20', [['hab', .21], ['it', .193], ['its', .045], ['tus', .076], ['pap', .137], ['nap', .265], ['sic', .085]], 'Napoleon fell: Austria took Lombardy–Venetia, Sardinia got Genoa, the Pope and the dukes came back. Murat kept Naples for another year.'],
+      ['1815-05-20', [['hab', .21], ['it', .193], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .265], ['sic', .085]], 'Murat was beaten at Tolentino; the Bourbons returned to Naples.'],
+      ['1859-11-10', [['hab', .13], ['it', .273], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .265], ['sic', .085]], 'Sardinia won Lombardy in the Second Italian War of Independence; Tuscany and the duchies had already risen against their rulers.'],
+      ['1860-03-22', [['hab', .13], ['it', .273], ['it', .045], ['it', .113], ['pap', .1, 'it'], ['sic', .265], ['sic', .085]], 'Tuscany, Parma, Modena and the Romagna voted to join Sardinia.'],
+      ['1860-11-04', [['hab', .13], ['it', .273], ['it', .045], ['it', .173], ['pap', .04, 'it'], ['it', .265], ['it', .085]], 'Garibaldi took Sicily and Naples, Sardinia the Marche and Umbria; the Kingdom of Italy was proclaimed in March 1861.'],
+      ['1866-10-12', [['hab', .055], ['it', .348], ['it', .045], ['it', .173], ['pap', .04, 'it'], ['it', .265], ['it', .085]], 'Venetia ceded after the Third War of Independence; Austria kept Trentino, South Tyrol and Trieste.'],
+      ['1870-09-20', [['hab', .055], ['it', .348], ['it', .045], ['it', .173], ['it', .04], ['it', .265], ['it', .085]], 'Italian troops took Rome.'],
       ['1918-11-04', 'it', 'Trentino, South Tyrol and Trieste won in the First World War.'],
       ['1943-09-23', [['de', .1], ['rsi', .5], ['it', .4]], 'After Italy’s armistice Germany occupied the north and centre under Mussolini’s puppet republic and ran the Alpine and Adriatic borderlands itself; the Allies and the royal government held the south, moving north with the front.'],
       ['1945-04-25', 'it', 'Liberation; a republic from 1946.'],
@@ -602,6 +604,8 @@ function geoLayout(GEO, NOW, open = new Set()) {
         if (e) e[1] += w; else m.push([g, w, into && (H[into].grp || into)]);
       }
       while (m.length > 1) {
+        for (let j = m.length - 1; j > 0; j--) if (m[j][0] === m[j - 1][0]) { m[j - 1][1] += m[j][1]; m.splice(j, 1); } // a fold can leave two touching lanes of one ruler
+        if (m.length < 2) break;
         let k = 0; m.forEach((x, j) => { if (x[1] < m[k][1]) k = j; });
         if (m[k][1] >= CMIN) break;
         const nb = [k - 1, k + 1].filter(j => j >= 0 && j < m.length);

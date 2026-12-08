@@ -38,6 +38,8 @@ function geoLayout(GEO, NOW, open = new Set()) {
         if (e) e[1] += w; else m.push([g, w, into && (H[into].grp || into)]);
       }
       while (m.length > 1) {
+        for (let j = m.length - 1; j > 0; j--) if (m[j][0] === m[j - 1][0]) { m[j - 1][1] += m[j][1]; m.splice(j, 1); } // a fold can leave two touching lanes of one ruler
+        if (m.length < 2) break;
         let k = 0; m.forEach((x, j) => { if (x[1] < m[k][1]) k = j; });
         if (m[k][1] >= CMIN) break;
         const nb = [k - 1, k + 1].filter(j => j >= 0 && j < m.length);
