@@ -35,9 +35,10 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,2.6vw,32px);line-height:1.05;le
 #res .k{color:var(--muted);font-size:13px;white-space:nowrap}
 .ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .grp{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
-button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:9px;min-height:38px;min-width:38px;padding:0 10px;cursor:pointer}
-button:hover{border-color:var(--muted)}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+button,a.btn{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:9px;min-height:38px;min-width:38px;padding:0 10px;cursor:pointer}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--muted)}
+button:focus-visible,a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 button:active{transform:translateY(1px)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line);align-items:center}
 .chips button{flex:none;min-height:32px;font-size:13px;display:flex;align-items:center;gap:6px;border-radius:16px}
@@ -126,6 +127,7 @@ ol.ev .auto{color:var(--muted)}
   <div class="grp"><span>Rows</span><button id="zy-" aria-label="Shrink rows">−</button><button id="zy+" aria-label="Grow rows">+</button></div>
   <button id="fit">Show all</button>
   <button id="fold" aria-pressed="true" title="Close up rows with nothing in the years shown">Fit rows</button>
+  <a class="btn" href="geo.html" title="Who ruled this land? Rows are today’s countries, coloured by who ruled them since 1800">Places view</a>
   <button id="tourbtn" aria-label="How it works" title="How it works (?)">?</button>
  </div>
 </header>
