@@ -103,6 +103,7 @@ const gerr = [];
 for (const [id, h] of Object.entries(GEO.holders)) {
   for (const [d] of h.n || []) if (d != null && !DATE.test(d)) gerr.push(`holder ${id}: bad name date '${d}'`);
   for (const [a, b, o] of h.v || []) { if (!GEO.holders[o]) gerr.push(`holder ${id}: unknown overlord '${o}'`); for (const d of [a, b]) if (d != null && !DATE.test(d)) gerr.push(`holder ${id}: bad vassal date '${d}'`); }
+  if (h.grp && !GEO.holders[h.grp]) gerr.push(`holder ${id}: unknown group '${h.grp}'`);
   const st = typeof h.st === 'string' ? [[null, h.st]] : h.st || [];
   for (const [, s] of st) if (!ids.has(s)) gerr.push(`holder ${id}: st '${s}' is not a state id`);
 }
@@ -112,7 +113,10 @@ for (const p of GEO.places) {
     if (i > 0 && (d == null || !DATE.test(d))) gerr.push(`${p.id}: entry ${i} needs a date`);
     if (d && DATE.test(d)) { if (num(d) <= last) gerr.push(`${p.id}: entries out of order at ${d}`); last = num(d); }
     const list = typeof hs === 'string' ? [[hs, 1]] : hs;
-    for (const [h, w] of list) { if (!GEO.holders[h]) gerr.push(`${p.id} ${d}: unknown holder '${h}'`); if (!(w > 0)) gerr.push(`${p.id} ${d}: share must be > 0`); }
+    for (const [h, w, into] of list) {
+      if (!GEO.holders[h]) gerr.push(`${p.id} ${d}: unknown holder '${h}'`); if (!(w > 0)) gerr.push(`${p.id} ${d}: share must be > 0`);
+      if (into && !list.some(([x]) => x === into)) gerr.push(`${p.id} ${d}: '${h}' folds into '${into}', which is not in that entry`);
+    }
     if (list.length > 1 && Math.abs(list.reduce((s, [, w]) => s + w, 0) - 1) > .02) gerr.push(`${p.id} ${d}: shares add up to ${list.reduce((s, [, w]) => s + w, 0).toFixed(2)}, not 1`);
   });
 }

@@ -1,7 +1,8 @@
 // Places view layout, shared by geo/app.js (drawing) and geo/score.mjs (scoring and searching row orders).
-// geoLayout(GEO, NOW) prepares the rulers and places, cuts time into columns, joins touching pieces into blocks and
+// geoLayout(GEO, NOW, open) prepares the rulers and places, cuts time into columns, joins touching pieces into blocks and
 // components, and scores how badly rulers are broken up at each moment.
-function geoLayout(GEO, NOW) {
+// open: a Set of place ids to show expanded (or 'all'); every other place with h > 1 is collapsed to one row.
+function geoLayout(GEO, NOW, open = new Set()) {
   const T0 = GEO.startYear, EPS = 1e-6;
   const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
 
@@ -18,14 +19,48 @@ function geoLayout(GEO, NOW) {
   const nameAt = (h, t) => pick(h.nm, t)[1];
   const ofAt = (h, t) => { for (const [a, b, o] of h.vr) if (t >= a - EPS && t < b - EPS) return o; return null; };
   const stAt = (h, t) => h.stl.length ? pick(h.stl, t)[1] : null;
+  // ---------- collapsing ----------
+  // A place with h > 1 is stored in detail (Germany's states as lanes) and shown that way only when expanded. Collapsed,
+  // it is one row, worked out from the detail: each lane's ruler is replaced by its group (h.grp: Bavaria and Saxony by
+  // "German states"), lanes with the same ruler merge, and while a lane holds less than CMIN of the land it merges into a
+  // neighbouring lane: the lane it names as its third value ([id, share, into]) if any, else the one that is its overlord or its vassal (or shares its overlord) if any, else the bigger one.
+  // Periods that come out the same merge too, with their notes joined. A place's own c (a full timeline) overrides this.
+  const CMIN = .15;
+  const related = (a, b, t) => { const oa = ofAt(H[a], t), ob = ofAt(H[b], t); return oa === b || ob === a || (oa && oa === ob); };
+  function collapse(t) {
+    const out = [];
+    for (const [d, hs, note] of t) {
+      const at = d ? D(d) : T0, m = [];
+      for (const [id, w, into] of typeof hs === 'string' ? [[hs, 1]] : hs) {
+        const g = H[id].grp || id, e = m.find(x => x[0] === g);
+        if (e) e[1] += w; else m.push([g, w, into && (H[into].grp || into)]);
+      }
+      while (m.length > 1) {
+        let k = 0; m.forEach((x, j) => { if (x[1] < m[k][1]) k = j; });
+        if (m[k][1] >= CMIN) break;
+        const nb = [k - 1, k + 1].filter(j => j >= 0 && j < m.length);
+        const to = m.findIndex(x => x[0] === m[k][2]) >= 0 ? m.findIndex(x => x[0] === m[k][2]) : nb.find(j => related(m[k][0], m[j][0], at)) ?? nb.reduce((p, q) => (m[q][1] > m[p][1] ? q : p));
+        m[to][1] += m[k][1]; m.splice(k, 1);
+      }
+      m.forEach(x => x.length = 2);
+      const hs1 = m.length === 1 ? m[0][0] : m, last = out[out.length - 1];
+      const same = last && (typeof hs1 === 'string' ? last[1] === hs1 : typeof last[1] !== 'string' && last[1].length === m.length && last[1].every(([id, w], j) => id === m[j][0] && Math.abs(w - m[j][1]) < .02));
+      if (same) { if (note) last[2] = last[2] ? last[2] + ' ' + note : note; }
+      else out.push([d, hs1, note || '']);
+    }
+    return out;
+  }
+
   // A place is 1 row tall unless it sets h. In a taller place each lane gets at least MINLANE rows and the rest of the
   // height by share, so small states (Saxony in Germany) stay visible; lh holds the lane heights, hs the shares.
   const MINLANE = .4;
   let PH = 0;
   P.forEach((p, i) => {
-    p.i = i; p.h = p.h || 1; p.y = PH; PH += p.h;
-    p.seg = p.t.map(([d, hs, note], k) => {
-      const list = typeof hs === 'string' ? [[hs, 1]] : hs, tot = list.reduce((s, [, w]) => s + w, 0);
+    p.hx ??= p.h || 1; p.x = p.hx > 1;
+    const ex = !p.x || open === 'all' || open.has(p.id);
+    p.open = p.x && ex; p.i = i; p.h = ex ? p.hx : 1; p.y = PH; PH += p.h;
+    p.seg = (ex ? p.t : p.c || collapse(p.t)).map(([d, hs, note], k) => {
+      const list = typeof hs === 'string' ? [[hs, 1]] : hs.map(([h, w]) => [h, w]), tot = list.reduce((s, [, w]) => s + w, 0);
       const sh = list.map(([h, w]) => [h, w / tot]), free = p.h - sh.length * MINLANE;
       const lh = p.h === 1 || free < 0 ? sh.map(([, w]) => w * p.h) : sh.map(([, w]) => MINLANE + w * free);
       return { a: d ? Math.max(D(d), T0) : T0, s: d, hs: sh, lh, note: note || '', k };
@@ -88,7 +123,7 @@ function geoLayout(GEO, NOW) {
   // ruler that is gone and comes back (Yugoslavia before and after WWII) costs nothing. Name and status changes don't
   // split a ruler. SPLITS lists the split-off stacks, joined across columns where they continue, costliest first.
   let score = 0;
-  const open = {}, SPLITS = [];
+  const openSp = {}, SPLITS = [];
   COLS.forEach(c => {
     const stacks = {};
     for (const r of c.runs) {
@@ -102,12 +137,12 @@ function geoLayout(GEO, NOW) {
       for (const st of g.slice(1)) {
         const cost = (st.y1 - st.y0) * (c.b - c.a), k = `${id}|${st.y0.toFixed(4)}|${st.y1.toFixed(4)}`;
         score += cost; seen.add(k);
-        const sp = open[k];
+        const sp = openSp[k];
         if (sp && Math.abs(sp.b - c.a) < EPS) { sp.b = c.b; sp.cost += cost; }
-        else SPLITS.push(open[k] = { h: H[id], a: c.a, b: c.b, y0: st.y0, y1: st.y1, cost });
+        else SPLITS.push(openSp[k] = { h: H[id], a: c.a, b: c.b, y0: st.y0, y1: st.y1, cost });
       }
     }
-    for (const k of Object.keys(open)) if (!seen.has(k)) delete open[k];
+    for (const k of Object.keys(openSp)) if (!seen.has(k)) delete openSp[k];
   });
   for (const sp of SPLITS) sp.rows = P.filter(p => p.y < sp.y1 - EPS && p.y + p.h > sp.y0 + EPS).map(p => p.i);
   SPLITS.sort((p, q) => q.cost - p.cost);

@@ -6,6 +6,9 @@
 // GEO.places: rows top to bottom. { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
 //   a taller place gives every lane at least 0.4 rows and the rest by share, so it can show small states as lanes) where holder is an id, or
 //   [[id, share], ...] for a land split between rulers (lanes top to bottom; shares are rough fractions of today's area).
+// A place with h > 1 can be expanded and collapsed; collapsed, it is one row worked out from this detail (see collapse() in
+//   geo/layout.js): rulers are replaced by their group (holder grp), and lanes under 15% fold into a neighbouring lane, or
+//   into the lane named as their third value: [id, share, into]. A place's c: [...] gives its collapsed timeline outright.
 //
 // The rule: a row shows whoever held most of today's territory; it splits into lanes while a second ruler held more than
 // about a quarter of it. Wartime occupations are shown as the occupier. Shares are rough estimates, not measurements.
@@ -56,16 +59,17 @@ const GEO = {
     lv: { name: 'Latvia', hue: 355, s: 40, st: [[null, 'latvia1'], ['1991', 'latvia2']] },
     ee: { name: 'Estonia', hue: 205, s: 55, st: [[null, 'estonia1'], ['1991', 'estonia2']] },
     // western and northern Europe
-    gst: { name: 'Other German states', n: [[null, 'Other states of the Holy Roman Empire', 'Other HRE states'], ['1806-07-12', 'Other Rhine Confederation states', 'Rhine Conf.'], ['1813-10-19', 'Other German states', 'Other states']], short: 'Other states', hue: 30, s: 25, v: [['1806-07-12', '1813-10-19', 'fr']], st: [[null, 'hre']], note: 'Hundreds of small states under the Holy Roman Empire until 1806, then in Napoleon’s Confederation of the Rhine, then the German Confederation (1815–66): Oldenburg, Brunswick, the Thuringian duchies, Anhalt, Lippe, the free cities and others.' },
-    bav: { name: 'Bavaria', n: [[null, 'Electorate of Bavaria'], ['1806-01-01', 'Kingdom of Bavaria']], short: 'Bavaria', hue: 200, s: 70, v: [['1806-07-12', '1813-10-08', 'fr']], st: 'bavaria' },
-    sax: { name: 'Saxony', n: [[null, 'Electorate of Saxony'], ['1806-12-20', 'Kingdom of Saxony']], short: 'Saxony', hue: 120, s: 45, v: [['1806-12-11', '1813-10-19', 'fr']], st: 'saxony', note: 'Lost the northern half of its land to Prussia in 1815.' },
-    wue: { name: 'Württemberg', n: [[null, 'Duchy of Württemberg'], ['1803-04-27', 'Electorate of Württemberg'], ['1806-01-01', 'Kingdom of Württemberg']], short: 'Württemberg', hue: 350, s: 45, v: [['1806-07-12', '1813-11-02', 'fr']], st: 'wurttemberg' },
-    bad: { name: 'Baden', n: [[null, 'Margraviate of Baden'], ['1803-04-27', 'Electorate of Baden'], ['1806-07-12', 'Grand Duchy of Baden']], short: 'Baden', hue: 45, s: 80, v: [['1806-07-12', '1813-11-20', 'fr']], st: 'baden' },
-    han: { name: 'Hanover', n: [[null, 'Electorate of Hanover'], ['1814-10-12', 'Kingdom of Hanover']], short: 'Hanover', hue: 55, s: 45, st: 'hanover', note: 'Its electors, then kings, were the kings of Great Britain until 1837.' },
-    hes: { name: 'Hesse and Nassau', short: 'Hesse', hue: 280, s: 40, st: [[null, 'hesse']], note: 'Hesse-Kassel, Hesse-Darmstadt and Nassau.' },
-    mec: { name: 'Mecklenburg', short: 'Mecklenb.', hue: 170, s: 45, st: 'mecklenburg', note: 'Mecklenburg-Schwerin and Mecklenburg-Strelitz.' },
-    wph: { name: 'Kingdom of Westphalia', short: 'Westphalia', hue: 260, s: 35, v: [['1807-08-18', '1813-10-26', 'fr']], st: 'westphalia', note: 'Made by Napoleon for his brother Jérôme out of Hesse-Kassel, Brunswick, part of Hanover and Prussia’s lands west of the Elbe.' },
-    berg: { name: 'Grand Duchy of Berg', short: 'Berg', hue: 300, s: 35, v: [['1806-03-15', '1813-11', 'fr']], st: 'berg' },
+    ger: { name: 'German states', n: [[null, 'States of the Holy Roman Empire', 'HRE states'], ['1806-07-12', 'Confederation of the Rhine', 'Rhine Conf.'], ['1813-10-19', 'German states'], ['1815-06-09', 'German Confederation states', 'German Conf.'], ['1866-08-23', 'South German states', 'South German']], short: 'German states', hue: 30, s: 35, v: [['1806-07-12', '1813-10-19', 'fr']], st: [[null, 'hre']], note: 'Germany collapsed to one row: the many German states besides Prussia (and Austria) together. Expand Germany to see them one by one.' },
+    gst: { name: 'Other German states', n: [[null, 'Other states of the Holy Roman Empire', 'Other HRE states'], ['1806-07-12', 'Other Rhine Confederation states', 'Rhine Conf.'], ['1813-10-19', 'Other German states', 'Other states']], short: 'Other states', hue: 30, s: 25, v: [['1806-07-12', '1813-10-19', 'fr']], st: [[null, 'hre']], note: 'Hundreds of small states under the Holy Roman Empire until 1806, then in Napoleon’s Confederation of the Rhine, then the German Confederation (1815–66): Oldenburg, Brunswick, the Thuringian duchies, Anhalt, Lippe, the free cities and others.', grp: 'ger' },
+    bav: { name: 'Bavaria', n: [[null, 'Electorate of Bavaria'], ['1806-01-01', 'Kingdom of Bavaria']], short: 'Bavaria', hue: 200, s: 70, v: [['1806-07-12', '1813-10-08', 'fr']], st: 'bavaria', grp: 'ger' },
+    sax: { name: 'Saxony', n: [[null, 'Electorate of Saxony'], ['1806-12-20', 'Kingdom of Saxony']], short: 'Saxony', hue: 120, s: 45, v: [['1806-12-11', '1813-10-19', 'fr']], st: 'saxony', note: 'Lost the northern half of its land to Prussia in 1815.', grp: 'ger' },
+    wue: { name: 'Württemberg', n: [[null, 'Duchy of Württemberg'], ['1803-04-27', 'Electorate of Württemberg'], ['1806-01-01', 'Kingdom of Württemberg']], short: 'Württemberg', hue: 350, s: 45, v: [['1806-07-12', '1813-11-02', 'fr']], st: 'wurttemberg', grp: 'ger' },
+    bad: { name: 'Baden', n: [[null, 'Margraviate of Baden'], ['1803-04-27', 'Electorate of Baden'], ['1806-07-12', 'Grand Duchy of Baden']], short: 'Baden', hue: 45, s: 80, v: [['1806-07-12', '1813-11-20', 'fr']], st: 'baden', grp: 'ger' },
+    han: { name: 'Hanover', n: [[null, 'Electorate of Hanover'], ['1814-10-12', 'Kingdom of Hanover']], short: 'Hanover', hue: 55, s: 45, st: 'hanover', note: 'Its electors, then kings, were the kings of Great Britain until 1837.', grp: 'ger' },
+    hes: { name: 'Hesse and Nassau', short: 'Hesse', hue: 280, s: 40, st: [[null, 'hesse']], note: 'Hesse-Kassel, Hesse-Darmstadt and Nassau.', grp: 'ger' },
+    mec: { name: 'Mecklenburg', short: 'Mecklenb.', hue: 170, s: 45, st: 'mecklenburg', note: 'Mecklenburg-Schwerin and Mecklenburg-Strelitz.', grp: 'ger' },
+    wph: { name: 'Kingdom of Westphalia', short: 'Westphalia', hue: 260, s: 35, v: [['1807-08-18', '1813-10-26', 'fr']], st: 'westphalia', note: 'Made by Napoleon for his brother Jérôme out of Hesse-Kassel, Brunswick, part of Hanover and Prussia’s lands west of the Elbe.', grp: 'ger' },
+    berg: { name: 'Grand Duchy of Berg', short: 'Berg', hue: 300, s: 35, v: [['1806-03-15', '1813-11', 'fr']], st: 'berg', grp: 'ger' },
     us: { name: 'United States', short: 'US', hue: 230, s: 55, st: 'usa' },
     frg: { name: 'Germany', n: [[null, 'West Germany'], ['1990-10-03', 'Germany']], short: 'Germany', hue: 220, s: 20, st: 'frg' },
     gdr: { name: 'East Germany', short: 'GDR', hue: 0, s: 30, st: 'gdr' },
@@ -74,11 +78,12 @@ const GEO = {
     be: { name: 'Belgium', hue: 50, s: 85, st: 'belgium' },
     lu: { name: 'Luxembourg', hue: 195, s: 60, st: 'luxembourg', note: 'In personal union with the Netherlands until 1890.' },
     ch: { name: 'Switzerland', n: [[null, 'Helvetic Republic'], ['1803-02-19', 'Swiss Confederation'], ['1848-09-12', 'Switzerland']], short: 'Switzerland', hue: 0, s: 75, v: [[null, '1813-12-29', 'fr']], st: 'switzerland', note: 'A French client state until 1813 (the Act of Mediation from 1803).' },
-    its: { name: 'Other Italian states', short: 'Other states', hue: 100, s: 25, st: [[null, 'parma0'], ['1814', 'parma']], note: 'The duchies of Parma and Modena, Lucca and (until 1797, then again in 1814–15) Genoa.' },
+    ita: { name: 'Italian states', short: 'Italian states', hue: 100, s: 30, note: 'Italy collapsed to one row: Tuscany, the Papal States, Parma, Modena and Lucca together. Expand Italy to see them one by one.' },
+    its: { name: 'Other Italian states', short: 'Other states', hue: 100, s: 25, st: [[null, 'parma0'], ['1814', 'parma']], note: 'The duchies of Parma and Modena, Lucca and (until 1797, then again in 1814–15) Genoa.', grp: 'ita' },
     sic: { name: 'Kingdom of Naples', n: [[null, 'Kingdom of Naples'], ['1806-02-15', 'Kingdom of Sicily', 'Sicily'], ['1816-12-08', 'Kingdom of the Two Sicilies', 'Two Sicilies']], short: 'Naples', hue: 75, s: 50, st: 'twosicilies', note: 'The Bourbon kingdom of the south; it held only Sicily, under British protection, from 1806 to 1815.' },
     nap: { name: 'Kingdom of Naples (Napoleonic)', n: [[null, 'Kingdom of Naples (Joseph Bonaparte)', 'Naples'], ['1808-08-01', 'Kingdom of Naples (Murat)', 'Naples']], short: 'Naples', hue: 75, s: 25, v: [[null, null, 'fr']], note: 'Napoleon gave the mainland to his brother Joseph, then to his marshal Joachim Murat.' },
-    pap: { name: 'Papal States', short: 'Papal', hue: 50, s: 75, st: 'papal' },
-    tus: { name: 'Tuscany', n: [[null, 'Grand Duchy of Tuscany'], ['1801-03-21', 'Kingdom of Etruria', 'Etruria'], ['1814-04-01', 'Grand Duchy of Tuscany']], short: 'Tuscany', hue: 15, s: 55, v: [['1801-03-21', '1807-12-10', 'fr']], st: [[null, 'etruria'], ['1814', 'tuscany']] },
+    pap: { name: 'Papal States', short: 'Papal', hue: 50, s: 75, st: 'papal', grp: 'ita' },
+    tus: { name: 'Tuscany', n: [[null, 'Grand Duchy of Tuscany'], ['1801-03-21', 'Kingdom of Etruria', 'Etruria'], ['1814-04-01', 'Grand Duchy of Tuscany']], short: 'Tuscany', hue: 15, s: 55, v: [['1801-03-21', '1807-12-10', 'fr']], st: [[null, 'etruria'], ['1814', 'tuscany']], grp: 'ita' },
     cis: { name: 'Cisalpine Republic', n: [[null, 'Cisalpine Republic', 'Cisalpine'], ['1802-01-26', 'Italian Republic'], ['1805-03-17', 'Kingdom of Italy (Napoleonic)', 'Kingdom of Italy']], short: 'Cisalpine', hue: 280, s: 35, v: [[null, null, 'fr']], st: 'cisalpine', note: 'Napoleon’s client state in the north, with himself as king from 1805.' },
     rsi: { name: 'Italian Social Republic', short: 'RSI', hue: 330, s: 25, v: [['1943-09-23', '1945-04-25', 'de']], note: 'Mussolini’s puppet state in the German-occupied north and centre.' },
     es: { name: 'Spain', n: [[null, 'Kingdom of Spain', 'Spain'], ['1873-02-11', 'First Spanish Republic', 'Spain'], ['1874-12-29', 'Kingdom of Spain', 'Spain'], ['1931-04-14', 'Second Spanish Republic', 'Spain'], ['1939-04-01', 'Spanish State', 'Spain'], ['1975-11-22', 'Kingdom of Spain', 'Spain']], short: 'Spain', hue: 15, s: 75, st: 'spain' },
@@ -307,8 +312,8 @@ const GEO = {
       ['1814-04-20', [['it', .193], ['hab', .21], ['its', .045], ['tus', .076], ['pap', .137], ['nap', .265], ['sic', .085]], 'Napoleon fell: Austria took Lombardy–Venetia, Sardinia got Genoa, the Pope and the dukes came back. Murat kept Naples for another year.'],
       ['1815-05-20', [['it', .193], ['hab', .21], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .35]], 'Murat was beaten at Tolentino; the Bourbons returned to Naples.'],
       ['1859-11-10', [['it', .273], ['hab', .13], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .35]], 'Sardinia won Lombardy in the Second Italian War of Independence; Tuscany and the duchies had already risen against their rulers.'],
-      ['1860-03-22', [['it', .43], ['hab', .13], ['pap', .1], ['sic', .35]], 'Tuscany, Parma, Modena and the Romagna voted to join Sardinia.'],
-      ['1860-11-04', [['it', .83], ['hab', .13], ['pap', .04]], 'Garibaldi took Sicily and Naples, Sardinia the Marche and Umbria; the Kingdom of Italy was proclaimed in March 1861.'],
+      ['1860-03-22', [['it', .43], ['hab', .13, 'it'], ['pap', .1, 'it'], ['sic', .35]], 'Tuscany, Parma, Modena and the Romagna voted to join Sardinia.'],
+      ['1860-11-04', [['it', .83], ['hab', .13], ['pap', .04, 'it']], 'Garibaldi took Sicily and Naples, Sardinia the Marche and Umbria; the Kingdom of Italy was proclaimed in March 1861.'],
       ['1866-10-12', [['it', .905], ['hab', .055], ['pap', .04]], 'Venetia ceded after the Third War of Independence; Austria kept Trentino, South Tyrol and Trieste.'],
       ['1870-09-20', [['it', .945], ['hab', .055]], 'Italian troops took Rome.'],
       ['1918-11-04', 'it', 'Trentino, South Tyrol and Trieste won in the First World War.'],

@@ -5,6 +5,7 @@
 //   node geo/score.mjs --seed 7        a different random start for --search
 //   node geo/score.mjs --order a,b,c   score the rows in this order (place ids; unlisted rows follow)
 //   node geo/score.mjs --lanes         keep the row order; try every lane order of each split segment, keep what helps
+//   node geo/score.mjs --open a,b|all  score with these places expanded (default: all collapsed, as the page opens)
 // Score: at each moment, a ruler shown as two or more separate stacks of rows costs the height of every stack but the
 // tallest, for as long as it lasts, in row-years (see geoLayout in geo/layout.js). Lower is better. The report leaves
 // out stacks costing under half a row-year.
@@ -23,7 +24,8 @@ const ORIG = GEO.places;
 
 // a candidate: row order (indices into ORIG) and, per split segment 'row:k', the order of its lanes
 const build = c => ({ ...GEO, places: c.order.map(i => ({ ...ORIG[i], t: ORIG[i].t.map((e, k) => c.lanes[`${i}:${k}`] ? [e[0], c.lanes[`${i}:${k}`], e[2]] : e) })) });
-const run = c => geoLayout(build(c), NOW);
+const OPEN = arg('--open') === 'all' ? 'all' : new Set(arg('--open')?.split(',') || []);
+const run = c => geoLayout(build(c), NOW, OPEN);
 // --order id,id,...: score another row order (ids not listed keep their place after the listed ones)
 const want = arg('--order')?.split(',').map(id => ORIG.findIndex(p => p.id === id.trim()));
 if (want?.includes(-1)) throw new Error('--order: unknown place id');

@@ -62,11 +62,14 @@ Treat its answer as a proposal, not something to paste in:
   the costlier order, do it and say what it costs.
 - Rows that share nothing with their neighbours (Switzerland, Portugal, Spain) are free: put them where geography
   reads best and check the score barely moves (Switzerland between Spain and Italy costs 2).
-- **Tall rows** (`h: n` on a place: Germany 6, Italy 5, Ukraine 3) have many lanes and cut through whatever block
-  passes them: Ukraine between Estonia and Russia split the Russian Empire in two (1112 against 703 under Poland). Put
-  a tall row at the edge of the blocks its lanes belong to, with the majority ruler's lane next to its own block. Lanes
-  of more than 5 get pairwise swaps only in `--lanes`; keep tall rows' lanes in geographic order unless the gain is big
-  (Italy's best order saves 15 but scrambles north and south, so it was left out).
+- **Expandable rows** (`h: n` on a place: Germany 6, Italy 5, Poland 3, Ukraine 3) open collapsed to one row, and
+  the score judges that view (`--open all` scores them expanded: 804 against 404, which is fine). Still glance at the
+  expanded view when placing them: Ukraine between Estonia and Russia scores 371 collapsed, but expanded its Habsburg
+  lane cuts the Russian Empire in two, so it sits under Poland (404), where both views work.
+  The collapsed row is derived (`collapse()` in `geo/layout.js`); check what it came out as before trusting a score:
+  print `p.seg` for the place from `geoLayout(GEO, NOW)`. Where it folds a lane somewhere silly (Venetia into the Two
+  Sicilies), name the target as the lane's third value, `['hab', .13, 'it']`. Lanes of more than 5 get pairwise swaps
+  only in `--lanes`; keep expanded lanes in geographic order unless the gain is big.
 - Neighbour links the score can't see still matter for reading: interwar Poland's block reaching into Belarus needs
   Poland directly above Belarus with Belarus's Polish lane on top.
 

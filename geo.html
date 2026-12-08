@@ -67,6 +67,7 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
   <div class="grp"><span>Years</span><button id="zx-" aria-label="Show more years">−</button><button id="zx+" aria-label="Show fewer years">+</button></div>
   <div class="grp"><span>Rows</span><button id="zy-" aria-label="Shrink rows">−</button><button id="zy+" aria-label="Grow rows">+</button></div>
   <button id="fit">Show all</button>
+  <button id="xall" title="Show every row marked ▸ in detail, with its smaller states as lanes">Expand all</button>
   <a class="btn" href="index.html" title="The states timeline: how states formed, split and merged">States view</a>
  </div>
 </header>
@@ -85,6 +86,9 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 // GEO.places: rows top to bottom. { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
 //   a taller place gives every lane at least 0.4 rows and the rest by share, so it can show small states as lanes) where holder is an id, or
 //   [[id, share], ...] for a land split between rulers (lanes top to bottom; shares are rough fractions of today's area).
+// A place with h > 1 can be expanded and collapsed; collapsed, it is one row worked out from this detail (see collapse() in
+//   geo/layout.js): rulers are replaced by their group (holder grp), and lanes under 15% fold into a neighbouring lane, or
+//   into the lane named as their third value: [id, share, into]. A place's c: [...] gives its collapsed timeline outright.
 //
 // The rule: a row shows whoever held most of today's territory; it splits into lanes while a second ruler held more than
 // about a quarter of it. Wartime occupations are shown as the occupier. Shares are rough estimates, not measurements.
@@ -135,16 +139,17 @@ const GEO = {
     lv: { name: 'Latvia', hue: 355, s: 40, st: [[null, 'latvia1'], ['1991', 'latvia2']] },
     ee: { name: 'Estonia', hue: 205, s: 55, st: [[null, 'estonia1'], ['1991', 'estonia2']] },
     // western and northern Europe
-    gst: { name: 'Other German states', n: [[null, 'Other states of the Holy Roman Empire', 'Other HRE states'], ['1806-07-12', 'Other Rhine Confederation states', 'Rhine Conf.'], ['1813-10-19', 'Other German states', 'Other states']], short: 'Other states', hue: 30, s: 25, v: [['1806-07-12', '1813-10-19', 'fr']], st: [[null, 'hre']], note: 'Hundreds of small states under the Holy Roman Empire until 1806, then in Napoleon’s Confederation of the Rhine, then the German Confederation (1815–66): Oldenburg, Brunswick, the Thuringian duchies, Anhalt, Lippe, the free cities and others.' },
-    bav: { name: 'Bavaria', n: [[null, 'Electorate of Bavaria'], ['1806-01-01', 'Kingdom of Bavaria']], short: 'Bavaria', hue: 200, s: 70, v: [['1806-07-12', '1813-10-08', 'fr']], st: 'bavaria' },
-    sax: { name: 'Saxony', n: [[null, 'Electorate of Saxony'], ['1806-12-20', 'Kingdom of Saxony']], short: 'Saxony', hue: 120, s: 45, v: [['1806-12-11', '1813-10-19', 'fr']], st: 'saxony', note: 'Lost the northern half of its land to Prussia in 1815.' },
-    wue: { name: 'Württemberg', n: [[null, 'Duchy of Württemberg'], ['1803-04-27', 'Electorate of Württemberg'], ['1806-01-01', 'Kingdom of Württemberg']], short: 'Württemberg', hue: 350, s: 45, v: [['1806-07-12', '1813-11-02', 'fr']], st: 'wurttemberg' },
-    bad: { name: 'Baden', n: [[null, 'Margraviate of Baden'], ['1803-04-27', 'Electorate of Baden'], ['1806-07-12', 'Grand Duchy of Baden']], short: 'Baden', hue: 45, s: 80, v: [['1806-07-12', '1813-11-20', 'fr']], st: 'baden' },
-    han: { name: 'Hanover', n: [[null, 'Electorate of Hanover'], ['1814-10-12', 'Kingdom of Hanover']], short: 'Hanover', hue: 55, s: 45, st: 'hanover', note: 'Its electors, then kings, were the kings of Great Britain until 1837.' },
-    hes: { name: 'Hesse and Nassau', short: 'Hesse', hue: 280, s: 40, st: [[null, 'hesse']], note: 'Hesse-Kassel, Hesse-Darmstadt and Nassau.' },
-    mec: { name: 'Mecklenburg', short: 'Mecklenb.', hue: 170, s: 45, st: 'mecklenburg', note: 'Mecklenburg-Schwerin and Mecklenburg-Strelitz.' },
-    wph: { name: 'Kingdom of Westphalia', short: 'Westphalia', hue: 260, s: 35, v: [['1807-08-18', '1813-10-26', 'fr']], st: 'westphalia', note: 'Made by Napoleon for his brother Jérôme out of Hesse-Kassel, Brunswick, part of Hanover and Prussia’s lands west of the Elbe.' },
-    berg: { name: 'Grand Duchy of Berg', short: 'Berg', hue: 300, s: 35, v: [['1806-03-15', '1813-11', 'fr']], st: 'berg' },
+    ger: { name: 'German states', n: [[null, 'States of the Holy Roman Empire', 'HRE states'], ['1806-07-12', 'Confederation of the Rhine', 'Rhine Conf.'], ['1813-10-19', 'German states'], ['1815-06-09', 'German Confederation states', 'German Conf.'], ['1866-08-23', 'South German states', 'South German']], short: 'German states', hue: 30, s: 35, v: [['1806-07-12', '1813-10-19', 'fr']], st: [[null, 'hre']], note: 'Germany collapsed to one row: the many German states besides Prussia (and Austria) together. Expand Germany to see them one by one.' },
+    gst: { name: 'Other German states', n: [[null, 'Other states of the Holy Roman Empire', 'Other HRE states'], ['1806-07-12', 'Other Rhine Confederation states', 'Rhine Conf.'], ['1813-10-19', 'Other German states', 'Other states']], short: 'Other states', hue: 30, s: 25, v: [['1806-07-12', '1813-10-19', 'fr']], st: [[null, 'hre']], note: 'Hundreds of small states under the Holy Roman Empire until 1806, then in Napoleon’s Confederation of the Rhine, then the German Confederation (1815–66): Oldenburg, Brunswick, the Thuringian duchies, Anhalt, Lippe, the free cities and others.', grp: 'ger' },
+    bav: { name: 'Bavaria', n: [[null, 'Electorate of Bavaria'], ['1806-01-01', 'Kingdom of Bavaria']], short: 'Bavaria', hue: 200, s: 70, v: [['1806-07-12', '1813-10-08', 'fr']], st: 'bavaria', grp: 'ger' },
+    sax: { name: 'Saxony', n: [[null, 'Electorate of Saxony'], ['1806-12-20', 'Kingdom of Saxony']], short: 'Saxony', hue: 120, s: 45, v: [['1806-12-11', '1813-10-19', 'fr']], st: 'saxony', note: 'Lost the northern half of its land to Prussia in 1815.', grp: 'ger' },
+    wue: { name: 'Württemberg', n: [[null, 'Duchy of Württemberg'], ['1803-04-27', 'Electorate of Württemberg'], ['1806-01-01', 'Kingdom of Württemberg']], short: 'Württemberg', hue: 350, s: 45, v: [['1806-07-12', '1813-11-02', 'fr']], st: 'wurttemberg', grp: 'ger' },
+    bad: { name: 'Baden', n: [[null, 'Margraviate of Baden'], ['1803-04-27', 'Electorate of Baden'], ['1806-07-12', 'Grand Duchy of Baden']], short: 'Baden', hue: 45, s: 80, v: [['1806-07-12', '1813-11-20', 'fr']], st: 'baden', grp: 'ger' },
+    han: { name: 'Hanover', n: [[null, 'Electorate of Hanover'], ['1814-10-12', 'Kingdom of Hanover']], short: 'Hanover', hue: 55, s: 45, st: 'hanover', note: 'Its electors, then kings, were the kings of Great Britain until 1837.', grp: 'ger' },
+    hes: { name: 'Hesse and Nassau', short: 'Hesse', hue: 280, s: 40, st: [[null, 'hesse']], note: 'Hesse-Kassel, Hesse-Darmstadt and Nassau.', grp: 'ger' },
+    mec: { name: 'Mecklenburg', short: 'Mecklenb.', hue: 170, s: 45, st: 'mecklenburg', note: 'Mecklenburg-Schwerin and Mecklenburg-Strelitz.', grp: 'ger' },
+    wph: { name: 'Kingdom of Westphalia', short: 'Westphalia', hue: 260, s: 35, v: [['1807-08-18', '1813-10-26', 'fr']], st: 'westphalia', note: 'Made by Napoleon for his brother Jérôme out of Hesse-Kassel, Brunswick, part of Hanover and Prussia’s lands west of the Elbe.', grp: 'ger' },
+    berg: { name: 'Grand Duchy of Berg', short: 'Berg', hue: 300, s: 35, v: [['1806-03-15', '1813-11', 'fr']], st: 'berg', grp: 'ger' },
     us: { name: 'United States', short: 'US', hue: 230, s: 55, st: 'usa' },
     frg: { name: 'Germany', n: [[null, 'West Germany'], ['1990-10-03', 'Germany']], short: 'Germany', hue: 220, s: 20, st: 'frg' },
     gdr: { name: 'East Germany', short: 'GDR', hue: 0, s: 30, st: 'gdr' },
@@ -153,11 +158,12 @@ const GEO = {
     be: { name: 'Belgium', hue: 50, s: 85, st: 'belgium' },
     lu: { name: 'Luxembourg', hue: 195, s: 60, st: 'luxembourg', note: 'In personal union with the Netherlands until 1890.' },
     ch: { name: 'Switzerland', n: [[null, 'Helvetic Republic'], ['1803-02-19', 'Swiss Confederation'], ['1848-09-12', 'Switzerland']], short: 'Switzerland', hue: 0, s: 75, v: [[null, '1813-12-29', 'fr']], st: 'switzerland', note: 'A French client state until 1813 (the Act of Mediation from 1803).' },
-    its: { name: 'Other Italian states', short: 'Other states', hue: 100, s: 25, st: [[null, 'parma0'], ['1814', 'parma']], note: 'The duchies of Parma and Modena, Lucca and (until 1797, then again in 1814–15) Genoa.' },
+    ita: { name: 'Italian states', short: 'Italian states', hue: 100, s: 30, note: 'Italy collapsed to one row: Tuscany, the Papal States, Parma, Modena and Lucca together. Expand Italy to see them one by one.' },
+    its: { name: 'Other Italian states', short: 'Other states', hue: 100, s: 25, st: [[null, 'parma0'], ['1814', 'parma']], note: 'The duchies of Parma and Modena, Lucca and (until 1797, then again in 1814–15) Genoa.', grp: 'ita' },
     sic: { name: 'Kingdom of Naples', n: [[null, 'Kingdom of Naples'], ['1806-02-15', 'Kingdom of Sicily', 'Sicily'], ['1816-12-08', 'Kingdom of the Two Sicilies', 'Two Sicilies']], short: 'Naples', hue: 75, s: 50, st: 'twosicilies', note: 'The Bourbon kingdom of the south; it held only Sicily, under British protection, from 1806 to 1815.' },
     nap: { name: 'Kingdom of Naples (Napoleonic)', n: [[null, 'Kingdom of Naples (Joseph Bonaparte)', 'Naples'], ['1808-08-01', 'Kingdom of Naples (Murat)', 'Naples']], short: 'Naples', hue: 75, s: 25, v: [[null, null, 'fr']], note: 'Napoleon gave the mainland to his brother Joseph, then to his marshal Joachim Murat.' },
-    pap: { name: 'Papal States', short: 'Papal', hue: 50, s: 75, st: 'papal' },
-    tus: { name: 'Tuscany', n: [[null, 'Grand Duchy of Tuscany'], ['1801-03-21', 'Kingdom of Etruria', 'Etruria'], ['1814-04-01', 'Grand Duchy of Tuscany']], short: 'Tuscany', hue: 15, s: 55, v: [['1801-03-21', '1807-12-10', 'fr']], st: [[null, 'etruria'], ['1814', 'tuscany']] },
+    pap: { name: 'Papal States', short: 'Papal', hue: 50, s: 75, st: 'papal', grp: 'ita' },
+    tus: { name: 'Tuscany', n: [[null, 'Grand Duchy of Tuscany'], ['1801-03-21', 'Kingdom of Etruria', 'Etruria'], ['1814-04-01', 'Grand Duchy of Tuscany']], short: 'Tuscany', hue: 15, s: 55, v: [['1801-03-21', '1807-12-10', 'fr']], st: [[null, 'etruria'], ['1814', 'tuscany']], grp: 'ita' },
     cis: { name: 'Cisalpine Republic', n: [[null, 'Cisalpine Republic', 'Cisalpine'], ['1802-01-26', 'Italian Republic'], ['1805-03-17', 'Kingdom of Italy (Napoleonic)', 'Kingdom of Italy']], short: 'Cisalpine', hue: 280, s: 35, v: [[null, null, 'fr']], st: 'cisalpine', note: 'Napoleon’s client state in the north, with himself as king from 1805.' },
     rsi: { name: 'Italian Social Republic', short: 'RSI', hue: 330, s: 25, v: [['1943-09-23', '1945-04-25', 'de']], note: 'Mussolini’s puppet state in the German-occupied north and centre.' },
     es: { name: 'Spain', n: [[null, 'Kingdom of Spain', 'Spain'], ['1873-02-11', 'First Spanish Republic', 'Spain'], ['1874-12-29', 'Kingdom of Spain', 'Spain'], ['1931-04-14', 'Second Spanish Republic', 'Spain'], ['1939-04-01', 'Spanish State', 'Spain'], ['1975-11-22', 'Kingdom of Spain', 'Spain']], short: 'Spain', hue: 15, s: 75, st: 'spain' },
@@ -386,8 +392,8 @@ const GEO = {
       ['1814-04-20', [['it', .193], ['hab', .21], ['its', .045], ['tus', .076], ['pap', .137], ['nap', .265], ['sic', .085]], 'Napoleon fell: Austria took Lombardy–Venetia, Sardinia got Genoa, the Pope and the dukes came back. Murat kept Naples for another year.'],
       ['1815-05-20', [['it', .193], ['hab', .21], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .35]], 'Murat was beaten at Tolentino; the Bourbons returned to Naples.'],
       ['1859-11-10', [['it', .273], ['hab', .13], ['its', .045], ['tus', .076], ['pap', .137], ['sic', .35]], 'Sardinia won Lombardy in the Second Italian War of Independence; Tuscany and the duchies had already risen against their rulers.'],
-      ['1860-03-22', [['it', .43], ['hab', .13], ['pap', .1], ['sic', .35]], 'Tuscany, Parma, Modena and the Romagna voted to join Sardinia.'],
-      ['1860-11-04', [['it', .83], ['hab', .13], ['pap', .04]], 'Garibaldi took Sicily and Naples, Sardinia the Marche and Umbria; the Kingdom of Italy was proclaimed in March 1861.'],
+      ['1860-03-22', [['it', .43], ['hab', .13, 'it'], ['pap', .1, 'it'], ['sic', .35]], 'Tuscany, Parma, Modena and the Romagna voted to join Sardinia.'],
+      ['1860-11-04', [['it', .83], ['hab', .13], ['pap', .04, 'it']], 'Garibaldi took Sicily and Naples, Sardinia the Marche and Umbria; the Kingdom of Italy was proclaimed in March 1861.'],
       ['1866-10-12', [['it', .905], ['hab', .055], ['pap', .04]], 'Venetia ceded after the Third War of Independence; Austria kept Trentino, South Tyrol and Trieste.'],
       ['1870-09-20', [['it', .945], ['hab', .055]], 'Italian troops took Rome.'],
       ['1918-11-04', 'it', 'Trentino, South Tyrol and Trieste won in the First World War.'],
@@ -553,9 +559,10 @@ const GEO = {
 <script>
 // ---- geo/layout.js ----
 // Places view layout, shared by geo/app.js (drawing) and geo/score.mjs (scoring and searching row orders).
-// geoLayout(GEO, NOW) prepares the rulers and places, cuts time into columns, joins touching pieces into blocks and
+// geoLayout(GEO, NOW, open) prepares the rulers and places, cuts time into columns, joins touching pieces into blocks and
 // components, and scores how badly rulers are broken up at each moment.
-function geoLayout(GEO, NOW) {
+// open: a Set of place ids to show expanded (or 'all'); every other place with h > 1 is collapsed to one row.
+function geoLayout(GEO, NOW, open = new Set()) {
   const T0 = GEO.startYear, EPS = 1e-6;
   const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
 
@@ -572,14 +579,48 @@ function geoLayout(GEO, NOW) {
   const nameAt = (h, t) => pick(h.nm, t)[1];
   const ofAt = (h, t) => { for (const [a, b, o] of h.vr) if (t >= a - EPS && t < b - EPS) return o; return null; };
   const stAt = (h, t) => h.stl.length ? pick(h.stl, t)[1] : null;
+  // ---------- collapsing ----------
+  // A place with h > 1 is stored in detail (Germany's states as lanes) and shown that way only when expanded. Collapsed,
+  // it is one row, worked out from the detail: each lane's ruler is replaced by its group (h.grp: Bavaria and Saxony by
+  // "German states"), lanes with the same ruler merge, and while a lane holds less than CMIN of the land it merges into a
+  // neighbouring lane: the lane it names as its third value ([id, share, into]) if any, else the one that is its overlord or its vassal (or shares its overlord) if any, else the bigger one.
+  // Periods that come out the same merge too, with their notes joined. A place's own c (a full timeline) overrides this.
+  const CMIN = .15;
+  const related = (a, b, t) => { const oa = ofAt(H[a], t), ob = ofAt(H[b], t); return oa === b || ob === a || (oa && oa === ob); };
+  function collapse(t) {
+    const out = [];
+    for (const [d, hs, note] of t) {
+      const at = d ? D(d) : T0, m = [];
+      for (const [id, w, into] of typeof hs === 'string' ? [[hs, 1]] : hs) {
+        const g = H[id].grp || id, e = m.find(x => x[0] === g);
+        if (e) e[1] += w; else m.push([g, w, into && (H[into].grp || into)]);
+      }
+      while (m.length > 1) {
+        let k = 0; m.forEach((x, j) => { if (x[1] < m[k][1]) k = j; });
+        if (m[k][1] >= CMIN) break;
+        const nb = [k - 1, k + 1].filter(j => j >= 0 && j < m.length);
+        const to = m.findIndex(x => x[0] === m[k][2]) >= 0 ? m.findIndex(x => x[0] === m[k][2]) : nb.find(j => related(m[k][0], m[j][0], at)) ?? nb.reduce((p, q) => (m[q][1] > m[p][1] ? q : p));
+        m[to][1] += m[k][1]; m.splice(k, 1);
+      }
+      m.forEach(x => x.length = 2);
+      const hs1 = m.length === 1 ? m[0][0] : m, last = out[out.length - 1];
+      const same = last && (typeof hs1 === 'string' ? last[1] === hs1 : typeof last[1] !== 'string' && last[1].length === m.length && last[1].every(([id, w], j) => id === m[j][0] && Math.abs(w - m[j][1]) < .02));
+      if (same) { if (note) last[2] = last[2] ? last[2] + ' ' + note : note; }
+      else out.push([d, hs1, note || '']);
+    }
+    return out;
+  }
+
   // A place is 1 row tall unless it sets h. In a taller place each lane gets at least MINLANE rows and the rest of the
   // height by share, so small states (Saxony in Germany) stay visible; lh holds the lane heights, hs the shares.
   const MINLANE = .4;
   let PH = 0;
   P.forEach((p, i) => {
-    p.i = i; p.h = p.h || 1; p.y = PH; PH += p.h;
-    p.seg = p.t.map(([d, hs, note], k) => {
-      const list = typeof hs === 'string' ? [[hs, 1]] : hs, tot = list.reduce((s, [, w]) => s + w, 0);
+    p.hx ??= p.h || 1; p.x = p.hx > 1;
+    const ex = !p.x || open === 'all' || open.has(p.id);
+    p.open = p.x && ex; p.i = i; p.h = ex ? p.hx : 1; p.y = PH; PH += p.h;
+    p.seg = (ex ? p.t : p.c || collapse(p.t)).map(([d, hs, note], k) => {
+      const list = typeof hs === 'string' ? [[hs, 1]] : hs.map(([h, w]) => [h, w]), tot = list.reduce((s, [, w]) => s + w, 0);
       const sh = list.map(([h, w]) => [h, w / tot]), free = p.h - sh.length * MINLANE;
       const lh = p.h === 1 || free < 0 ? sh.map(([, w]) => w * p.h) : sh.map(([, w]) => MINLANE + w * free);
       return { a: d ? Math.max(D(d), T0) : T0, s: d, hs: sh, lh, note: note || '', k };
@@ -642,7 +683,7 @@ function geoLayout(GEO, NOW) {
   // ruler that is gone and comes back (Yugoslavia before and after WWII) costs nothing. Name and status changes don't
   // split a ruler. SPLITS lists the split-off stacks, joined across columns where they continue, costliest first.
   let score = 0;
-  const open = {}, SPLITS = [];
+  const openSp = {}, SPLITS = [];
   COLS.forEach(c => {
     const stacks = {};
     for (const r of c.runs) {
@@ -656,12 +697,12 @@ function geoLayout(GEO, NOW) {
       for (const st of g.slice(1)) {
         const cost = (st.y1 - st.y0) * (c.b - c.a), k = `${id}|${st.y0.toFixed(4)}|${st.y1.toFixed(4)}`;
         score += cost; seen.add(k);
-        const sp = open[k];
+        const sp = openSp[k];
         if (sp && Math.abs(sp.b - c.a) < EPS) { sp.b = c.b; sp.cost += cost; }
-        else SPLITS.push(open[k] = { h: H[id], a: c.a, b: c.b, y0: st.y0, y1: st.y1, cost });
+        else SPLITS.push(openSp[k] = { h: H[id], a: c.a, b: c.b, y0: st.y0, y1: st.y1, cost });
       }
     }
-    for (const k of Object.keys(open)) if (!seen.has(k)) delete open[k];
+    for (const k of Object.keys(openSp)) if (!seen.has(k)) delete openSp[k];
   });
   for (const sp of SPLITS) sp.rows = P.filter(p => p.y < sp.y1 - EPS && p.y + p.h > sp.y0 + EPS).map(p => p.i);
   SPLITS.sort((p, q) => q.cost - p.cost);
@@ -696,8 +737,13 @@ function theme() {
 }
 
 // ---------- model, columns & blocks (geo/layout.js) ----------
-const L = geoLayout(GEO, NOW);
-const { H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L;
+// Rows with h > 1 in geo/data.js can be expanded (their small states as lanes) or collapsed to one row (the default).
+// ?open=germany,italy (or ?open=all) says which are expanded; toggling re-runs the layout and updates the URL.
+const Q = new URLSearchParams(location.search);
+let OPEN = Q.get('open') === 'all' ? 'all' : new Set((Q.get('open') || '').split(',').filter(Boolean));
+let L, H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS;
+function relayout() { L = geoLayout(GEO, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L); }
+relayout();
 // ?debug: show the fragmentation score (see geo/score.mjs) and list the split-off stacks in the console
 const DEBUG = new URLSearchParams(location.search).has('debug');
 if (DEBUG) for (const sp of L.SPLITS) if (sp.cost >= .5)
@@ -725,7 +771,7 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(HT * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.font = `600 13px ${FONT}`;
-  LW = Math.min(Math.max(...P.map(p => ctx.measureText(p.name).width)) + 26, W * .4);
+  LW = Math.min(Math.max(...P.map(p => ctx.measureText(p.name).width + (p.x ? 16 : 0))) + 26, W * .4);
   clamp(); req();
 }
 const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -828,6 +874,8 @@ function draw() {
     const on = sel?.type === 'p' && sel.i === p.i;
     ctx.font = `${on ? 800 : 600} ${Math.min(13, Math.max(10, v.rh * .5))}px ${FONT}`;
     ctx.fillStyle = on ? pal.ink : pal.muted; ctx.fillText(p.name, LW - 12, y + v.rh / 2 + 1);
+    // expandable rows: a triangle at the left edge, ▸ collapsed, ▾ expanded (click it to toggle)
+    if (p.x) { ctx.textAlign = 'left'; ctx.fillStyle = pal.ink; ctx.fillText(p.open ? '▾' : '▸', 9, y + v.rh / 2 + 1); ctx.textAlign = 'right'; }
   }
   ctx.restore();
   // axis
@@ -842,6 +890,23 @@ function draw() {
   }
   if (DEBUG) { ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#c0392b'; ctx.fillText(`score ${L.score} · ${L.splits} split-off stacks`, 8, AX / 2 + 1); }
 }
+
+// ---------- expanding ----------
+const xb = document.getElementById('xall');
+function syncOpen() {
+  const u = new URL(location.href), ids = OPEN === 'all' ? 'all' : [...OPEN].join(',');
+  if (ids) u.searchParams.set('open', ids); else u.searchParams.delete('open');
+  const q = u.searchParams.toString().replace(/%2C/g, ',').replace(/=(?=&|$)/g, ''); // keep ?debug and commas readable
+  history.replaceState(history.state, '', u.pathname + (q ? '?' + q : '') + u.hash);
+  xb.textContent = P.filter(p => p.x).every(p => p.open) ? 'Collapse all' : 'Expand all';
+}
+function setOpen(o) { OPEN = o; relayout(); hov = null; tip.style.display = 'none'; clamp(); syncOpen(); select(sel); }
+function toggle(i) {
+  const o = OPEN === 'all' ? new Set(P.filter(p => p.x).map(p => p.id)) : new Set(OPEN), id = P[i].id;
+  if (o.has(id)) o.delete(id); else o.add(id);
+  setOpen(o);
+}
+xb.onclick = () => setOpen(P.filter(p => p.x).every(p => p.open) ? new Set() : 'all');
 
 // ---------- hit testing ----------
 const placeAt = r => P.find(p => r >= p.y && r < p.y + p.h);
@@ -878,12 +943,14 @@ ${ex(`background:linear-gradient(${o.fill} 0 50%,${pal.bg} 50% 54%,${s.fill} 54%
 ${ex(`background:repeating-linear-gradient(135deg,${s.fill} 0 4px,${o.strong} 4px 6px)`, 'Hatched: a vassal, autonomous or puppet state, striped in its overlord’s colour')}
 ${ex(`background:linear-gradient(90deg,${H.hab.fill} 0 48%,${pal.muted} 48% 52%,${H.hab.fill} 52%)`, 'Dashed line: same state, new name or status')}
 </div>
+<p class="note">Rows marked ▸ (${P.filter(p => p.x).map(p => esc(p.name)).join(', ')}) are shown in brief; click the ▸, or Expand all, to see their smaller states as lanes of their own.</p>
 <p class="note">Click a block for that country’s history. Drag to pan; Ctrl + scroll or + and − zoom the years.</p>
 <p class="note">A prototype: ${P.length} countries since ${T0}. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
 }
 function showPlace(p, at) {
   const cur = at ? segAt(p, at) : null;
-  panel.innerHTML = `<div class="top"><button data-x="intro">← Key</button></div><h2>${esc(p.name)}</h2><p class="meta">Who ruled the land of today’s ${esc(p.name)}</p>
+  const tg = p.x ? `<button data-tog="${p.i}">${p.open ? 'Collapse to one row' : 'Expand: show its smaller states'}</button>` : '';
+  panel.innerHTML = `<div class="top"><button data-x="intro">← Key</button>${tg}</div><h2>${esc(p.name)}</h2><p class="meta">Who ruled the land of today’s ${esc(p.name)}${p.x ? (p.open ? ', in detail' : ', in brief') : ''}</p>
 <ol class="per">${p.seg.map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-t="${tmid(g)}">${sw(H[hid])}${labelSpan(H[hid], g)}${g.hs.length > 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
 }
 function showHolder(h, at) {
@@ -907,6 +974,7 @@ function select(s) {
 panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.x === 'intro') select(null);
+  else if (b.dataset.tog) toggle(+b.dataset.tog);
   else if (b.dataset.h) select({ type: 'h', id: b.dataset.h, t: +b.dataset.t });
   else if (b.dataset.p) { const i = +b.dataset.p, t = +b.dataset.t; select({ type: 'p', i, t }); reveal(i, t); }
 });
@@ -930,6 +998,8 @@ stage.addEventListener('pointermove', e => {
     if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; stage.classList.add('drag'); }
     if (drag.moved) { v.x0 = drag.x0 - dx / v.ppy; v.sy = drag.sy - dy; clamp(); hov = null; tip.style.display = 'none'; req(); return; }
   }
+  const pr = mx < 28 && my > AX && placeAt((my - AX + v.sy) / v.rh);
+  stage.style.cursor = pr?.x ? 'pointer' : '';
   const h = hit(mx, my);
   if ((h && h.p) !== (hov && hov.p) || h?.g !== hov?.g || h?.h !== hov?.h) { hov = h; req(); }
   if (!h) { tip.style.display = 'none'; return; }
@@ -944,7 +1014,11 @@ const endDrag = e => {
   const moved = drag.moved; drag = null; stage.classList.remove('drag');
   if (moved || e.type === 'pointercancel') return;
   const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  if (mx < LW && my > AX) { const p = placeAt((my - AX + v.sy) / v.rh); if (p) return select({ type: 'p', i: p.i, t: null }); }
+  if (mx < LW && my > AX) {
+    const p = placeAt((my - AX + v.sy) / v.rh);
+    if (p?.x && mx < 28) return toggle(p.i);
+    if (p) return select({ type: 'p', i: p.i, t: null });
+  }
   const h = hit(mx, my);
   if (!h) return select(null);
   select({ type: 'p', i: h.p.i, t: h.t });
@@ -979,7 +1053,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { th
 // ---------- boot ----------
 document.getElementById('sub').textContent = `${GEO.title}, ${T0} to today: rows are today’s countries, blocks the states that ruled them (prototype)`;
 if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
-theme(); resize(); fitAll(); intro();
+theme(); resize(); fitAll(); syncOpen(); intro();
 if (document.fonts) document.fonts.ready.then(() => { resize(); });
 }
 </script>
