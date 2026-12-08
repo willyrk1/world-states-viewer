@@ -62,8 +62,9 @@ Treat its answer as a proposal, not something to paste in:
   the costlier order, do it and say what it costs.
 - Rows that share nothing with their neighbours (Switzerland, Portugal, Spain) are free: put them where geography
   reads best and check the score barely moves (Switzerland between Spain and Italy costs 2).
-- **Expandable rows** (`h: n` on a place: Germany 6, Italy 5, Poland 3, Ukraine 3) open collapsed to one row, and
-  the score judges that view (`--open all` scores them expanded: 804 against 404, which is fine). Still glance at the
+- **Expandable rows** (`h: n` on a place: Germany 6, Italy 5, Poland 3, Ukraine 3) open in brief, one row each, and
+  one switch shows all of them in detail (`geo.html?detail`; the user chose all at once over one row at a time,
+  2026-12). The score judges the brief view; `--open all` scores the detailed one (804 against 404). Still glance at the
   expanded view when placing them: Ukraine between Estonia and Russia scores 371 collapsed, but expanded its Habsburg
   lane cuts the Russian Empire in two, so it sits under Poland (404), where both views work.
   The collapsed row is derived (`collapse()` in `geo/layout.js`); check what it came out as before trusting a score:

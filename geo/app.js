@@ -24,10 +24,10 @@ function theme() {
 }
 
 // ---------- model, columns & blocks (geo/layout.js) ----------
-// Rows with h > 1 in geo/data.js can be expanded (their small states as lanes) or collapsed to one row (the default).
-// ?open=germany,italy (or ?open=all) says which are expanded; toggling re-runs the layout and updates the URL.
+// Rows with h > 1 in geo/data.js are shown in brief, one row each (the default), or all in detail, with their small
+// states as lanes, by one switch in the header. ?detail in the URL opens the detailed view; switching re-runs the layout.
 const Q = new URLSearchParams(location.search);
-let OPEN = Q.get('open') === 'all' ? 'all' : new Set((Q.get('open') || '').split(',').filter(Boolean));
+let OPEN = Q.has('detail') ? 'all' : new Set();
 let L, H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS;
 function relayout() { L = geoLayout(GEO, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L); }
 relayout();
@@ -58,7 +58,7 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(HT * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.font = `600 13px ${FONT}`;
-  LW = Math.min(Math.max(...P.map(p => ctx.measureText(p.name).width + (p.x ? 16 : 0))) + 26, W * .4);
+  LW = Math.min(Math.max(...P.map(p => ctx.measureText(p.name).width)) + 26, W * .4);
   clamp(); req();
 }
 const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -161,8 +161,6 @@ function draw() {
     const on = sel?.type === 'p' && sel.i === p.i;
     ctx.font = `${on ? 800 : 600} ${Math.min(13, Math.max(10, v.rh * .5))}px ${FONT}`;
     ctx.fillStyle = on ? pal.ink : pal.muted; ctx.fillText(p.name, LW - 12, y + v.rh / 2 + 1);
-    // expandable rows: a triangle at the left edge, ▸ collapsed, ▾ expanded (click it to toggle)
-    if (p.x) { ctx.textAlign = 'left'; ctx.fillStyle = pal.ink; ctx.fillText(p.open ? '▾' : '▸', 9, y + v.rh / 2 + 1); ctx.textAlign = 'right'; }
   }
   ctx.restore();
   // axis
@@ -178,22 +176,23 @@ function draw() {
   if (DEBUG) { ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#c0392b'; ctx.fillText(`score ${L.score} · ${L.splits} split-off stacks`, 8, AX / 2 + 1); }
 }
 
-// ---------- expanding ----------
+// ---------- detail ----------
 const xb = document.getElementById('xall');
 function syncOpen() {
-  const u = new URL(location.href), ids = OPEN === 'all' ? 'all' : [...OPEN].join(',');
-  if (ids) u.searchParams.set('open', ids); else u.searchParams.delete('open');
-  const q = u.searchParams.toString().replace(/%2C/g, ',').replace(/=(?=&|$)/g, ''); // keep ?debug and commas readable
+  const on = OPEN === 'all', u = new URL(location.href);
+  if (on) u.searchParams.set('detail', ''); else u.searchParams.delete('detail');
+  const q = u.searchParams.toString().replace(/=(?=&|$)/g, ''); // ?detail and ?debug, without '='
   history.replaceState(history.state, '', u.pathname + (q ? '?' + q : '') + u.hash);
-  xb.textContent = P.filter(p => p.x).every(p => p.open) ? 'Collapse all' : 'Expand all';
+  xb.textContent = on ? '✓ In detail' : 'In detail'; xb.setAttribute('aria-pressed', on);
 }
-function setOpen(o) { OPEN = o; relayout(); hov = null; tip.style.display = 'none'; clamp(); syncOpen(); select(sel); }
-function toggle(i) {
-  const o = OPEN === 'all' ? new Set(P.filter(p => p.x).map(p => p.id)) : new Set(OPEN), id = P[i].id;
-  if (o.has(id)) o.delete(id); else o.add(id);
-  setOpen(o);
+// switch every expandable row at once, keeping the row in the middle of the view where it was
+function setDetail(on) {
+  const mid = (v.sy + (HT - AX) / 2) / v.rh, p = placeAt(mid), off = p ? mid - p.y : 0;
+  OPEN = on ? 'all' : new Set(); relayout(); hov = null; tip.style.display = 'none';
+  if (p) v.sy = (P[p.i].y + Math.min(off, P[p.i].h)) * v.rh - (HT - AX) / 2;
+  clamp(); syncOpen(); select(sel);
 }
-xb.onclick = () => setOpen(P.filter(p => p.x).every(p => p.open) ? new Set() : 'all');
+xb.onclick = () => setDetail(OPEN !== 'all');
 
 // ---------- hit testing ----------
 const placeAt = r => P.find(p => r >= p.y && r < p.y + p.h);
@@ -230,13 +229,13 @@ ${ex(`background:linear-gradient(${o.fill} 0 50%,${pal.bg} 50% 54%,${s.fill} 54%
 ${ex(`background:repeating-linear-gradient(135deg,${s.fill} 0 4px,${o.strong} 4px 6px)`, 'Hatched: a vassal, autonomous or puppet state, striped in its overlord’s colour')}
 ${ex(`background:linear-gradient(90deg,${H.hab.fill} 0 48%,${pal.muted} 48% 52%,${H.hab.fill} 52%)`, 'Dashed line: same state, new name or status')}
 </div>
-<p class="note">Rows marked ▸ (${P.filter(p => p.x).map(p => esc(p.name)).join(', ')}) are shown in brief; click the ▸, or Expand all, to see their smaller states as lanes of their own.</p>
+<p class="note">${P.filter(p => p.x).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} are shown in brief, one row each; <b>In detail</b> makes them taller, with their smaller states as lanes of their own.</p>
 <p class="note">Click a block for that country’s history. Drag to pan; Ctrl + scroll or + and − zoom the years.</p>
 <p class="note">A prototype: ${P.length} countries since ${T0}. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
 }
 function showPlace(p, at) {
   const cur = at ? segAt(p, at) : null;
-  const tg = p.x ? `<button data-tog="${p.i}">${p.open ? 'Collapse to one row' : 'Expand: show its smaller states'}</button>` : '';
+  const tg = p.x ? `<button data-tog="1">${p.open ? 'Show in brief' : 'Show in detail'}</button>` : '';
   panel.innerHTML = `<div class="top"><button data-x="intro">← Key</button>${tg}</div><h2>${esc(p.name)}</h2><p class="meta">Who ruled the land of today’s ${esc(p.name)}${p.x ? (p.open ? ', in detail' : ', in brief') : ''}</p>
 <ol class="per">${p.seg.map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-t="${tmid(g)}">${sw(H[hid])}${labelSpan(H[hid], g)}${g.hs.length > 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
 }
@@ -261,7 +260,7 @@ function select(s) {
 panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.x === 'intro') select(null);
-  else if (b.dataset.tog) toggle(+b.dataset.tog);
+  else if (b.dataset.tog) setDetail(OPEN !== 'all');
   else if (b.dataset.h) select({ type: 'h', id: b.dataset.h, t: +b.dataset.t });
   else if (b.dataset.p) { const i = +b.dataset.p, t = +b.dataset.t; select({ type: 'p', i, t }); reveal(i, t); }
 });
@@ -285,8 +284,6 @@ stage.addEventListener('pointermove', e => {
     if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; stage.classList.add('drag'); }
     if (drag.moved) { v.x0 = drag.x0 - dx / v.ppy; v.sy = drag.sy - dy; clamp(); hov = null; tip.style.display = 'none'; req(); return; }
   }
-  const pr = mx < 28 && my > AX && placeAt((my - AX + v.sy) / v.rh);
-  stage.style.cursor = pr?.x ? 'pointer' : '';
   const h = hit(mx, my);
   if ((h && h.p) !== (hov && hov.p) || h?.g !== hov?.g || h?.h !== hov?.h) { hov = h; req(); }
   if (!h) { tip.style.display = 'none'; return; }
@@ -303,7 +300,6 @@ const endDrag = e => {
   const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   if (mx < LW && my > AX) {
     const p = placeAt((my - AX + v.sy) / v.rh);
-    if (p?.x && mx < 28) return toggle(p.i);
     if (p) return select({ type: 'p', i: p.i, t: null });
   }
   const h = hit(mx, my);

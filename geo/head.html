@@ -25,6 +25,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 button:hover,a.btn:hover{border-color:var(--muted)}
 button:focus-visible,a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--muted)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 #stage{position:relative;min-height:0;touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
@@ -67,7 +68,7 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
   <div class="grp"><span>Years</span><button id="zx-" aria-label="Show more years">−</button><button id="zx+" aria-label="Show fewer years">+</button></div>
   <div class="grp"><span>Rows</span><button id="zy-" aria-label="Shrink rows">−</button><button id="zy+" aria-label="Grow rows">+</button></div>
   <button id="fit">Show all</button>
-  <button id="xall" title="Show every row marked ▸ in detail, with its smaller states as lanes">Expand all</button>
+  <button id="xall" aria-pressed="false" title="Show Germany, Italy, Poland and Ukraine in detail, with their smaller states as lanes, or in brief, one row each">In detail</button>
   <a class="btn" href="index.html" title="The states timeline: how states formed, split and merged">States view</a>
  </div>
 </header>
