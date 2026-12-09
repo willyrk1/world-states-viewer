@@ -29,6 +29,7 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,2.6vw,32px);line-height:1.05;le
 #res mark{background:none;color:inherit;font-weight:700}
 .ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .grp{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+select{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:9px;min-height:38px;padding:0 8px;cursor:pointer}
 button,a.btn{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:9px;min-height:38px;min-width:38px;padding:0 10px;cursor:pointer}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 button:hover,a.btn:hover{border-color:var(--muted)}
@@ -78,6 +79,7 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
  <div class="ttl"><h1>Who ruled this land?</h1><p class="sub" id="sub"></p></div>
  <div class="srch"><input id="q" type="search" placeholder="Search a country, ruler or event, e.g. Campo Formio" autocomplete="off" aria-label="Search countries, rulers and events"><ul id="res" role="listbox"></ul></div>
  <div class="ctl">
+  <select id="reg" aria-label="Region"></select>
   <div class="grp"><span>Years</span><button id="zx-" aria-label="Show more years">−</button><button id="zx+" aria-label="Show fewer years">+</button></div>
   <div class="grp"><span>Rows</span><button id="zy-" aria-label="Shrink rows">−</button><button id="zy+" aria-label="Grow rows">+</button></div>
   <button id="fit">Show all</button>

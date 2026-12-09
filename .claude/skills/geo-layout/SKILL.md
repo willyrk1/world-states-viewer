@@ -6,17 +6,19 @@ description: Reorder rows and lanes in the places view (geo.html, geo/data.js) s
 # Keeping rulers whole in the places view
 
 In the places view each row is one of today's countries, and touching pieces with the same ruler join into one block.
-Whether a ruler stays whole depends only on the **row order** (the order of `GEO.places` in `geo/data.js`) and the
+Whether a ruler stays whole depends only on the **row order** (the order of a region’s `places`: Europe in `geo/data.js`, the other regions in `geo/me.js`, `af.js`, `sa.js`, `ea.js`, `am.js`) and the
 **lane order** inside split segments (the order of `[[id, share], ...]`, top to bottom). There are no display overrides:
 everything is in the data file. This is separate from the states view's layout (`display.js`; see `uncross-layout`).
 
 ## 1. Measure
 
 ```
-node geo/score.mjs
+node geo/score.mjs               # Europe
+node geo/score.mjs --region af   # any other region: eu, me, af, sa, ea, am
 ```
 
-It prints `score N (M split-off stacks)` and the split-off stacks, costliest first, e.g.
+Each region is laid out on its own (its own page, `geo.html?r=af`), so only rows in the same region can join; every
+command below takes `--region`. It prints `score N (M split-off stacks)` and the split-off stacks, costliest first, e.g.
 `37  hab: 1878–1916 in Bosnia and Herzegovina`.
 - The score works **moment by moment**: wherever a ruler shows as two or more separate stacks of rows at the same
   time, every stack but the tallest costs its height in rows for as long as it lasts (row-years). Name and status
@@ -33,7 +35,7 @@ console. The page and the script share `geo/layout.js`, so they always agree.
 ## 2. Search
 
 ```
-node geo/score.mjs --search 20000 --seed 3  # 45 rows: about 13 minutes; run seeds 1–3 in parallel, in the background
+node geo/score.mjs --search 20000 --seed 3  # 45 rows: about 13 minutes (49 in Africa: longer); run seeds 1–3 in parallel, in the background
 node geo/score.mjs --order romania,austria,czechia,...   # score one row order (unlisted rows follow, in data order)
 node geo/score.mjs --order ... --lanes      # keep that row order, try every lane order of each split segment
 ```
@@ -79,8 +81,8 @@ Treat its answer as a proposal, not something to paste in:
 ## 3. Apply
 
 There is no `--write`: edit `geo/data.js` by hand.
-- **Row order:** move whole place objects (`{ id: 'x', name: ..., t: [...] },`) within `places: [...]`. A short
-  Node script that splits the array on `/(?=^    \{ id: ')/m`, reorders by id and joins it back is the safe way;
+- **Row order:** move whole place objects (`{ id: 'x', name: ..., t: [...] },`) within the region’s places list (`places: [...]` in `geo/data.js`, the second argument of `geoRegion` in the other files). A short
+  Node script that splits the array on `/(?=^    \{ id: ')/m` (two spaces, not four, in the region files), reorders by id and joins it back is the safe way;
   check the count of places didn't change.
 - **Lane order:** reorder the `[['id', share], ...]` list of that one entry; shares stay with their ruler. Keep a
   row's lanes on the same side across its periods unless the score says otherwise.

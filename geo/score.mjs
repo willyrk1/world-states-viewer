@@ -5,6 +5,7 @@
 //   node geo/score.mjs --seed 7        a different random start for --search
 //   node geo/score.mjs --order a,b,c   score the rows in this order (place ids; unlisted rows follow)
 //   node geo/score.mjs --lanes         keep the row order; try every lane order of each split segment, keep what helps
+//   node geo/score.mjs --region af     score another region's rows (eu, me, af, sa, ea, am; default eu)
 //   node geo/score.mjs --open a,b|all  score with these places expanded (default: all collapsed, as the page opens)
 // Score: at each moment, a ruler shown as two or more separate stacks of rows costs the height of every stack but the
 // tallest, for as long as it lasts, in row-years (see geoLayout in geo/layout.js). Lower is better. The report leaves
@@ -16,11 +17,15 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ctx = vm.createContext({});
-vm.runInContext(readFileSync(path.join(here, 'data.js'), 'utf8') + readFileSync(path.join(here, 'layout.js'), 'utf8') + '\nthis.GEO = GEO; this.geoLayout = geoLayout;', ctx);
+const files = [...JSON.parse(readFileSync(path.join(here, 'files.json'), 'utf8')), 'layout.js'];
+vm.runInContext(files.map(f => readFileSync(path.join(here, f), 'utf8')).join('\n') + '\nthis.GEO = GEO; this.geoLayout = geoLayout;', ctx);
 const { GEO, geoLayout } = ctx;
 const NOW = new Date().getFullYear() + new Date().getMonth() / 12;
 const args = process.argv.slice(2), arg = k => { const i = args.indexOf(k); return i < 0 ? null : args[i + 1]; };
-const ORIG = GEO.places;
+// --region id: which region's rows (default the first, Europe)
+const REG = GEO.regions.find(r => r.id === (arg('--region') || GEO.regions[0].id));
+if (!REG) throw new Error('--region: unknown region; one of ' + GEO.regions.map(r => r.id).join(', '));
+const ORIG = REG.places;
 
 // a candidate: row order (indices into ORIG) and, per split segment 'row:k', the order of its lanes
 const build = c => ({ ...GEO, places: c.order.map(i => ({ ...ORIG[i], t: ORIG[i].t.map((e, k) => c.lanes[`${i}:${k}`] ? [e[0], c.lanes[`${i}:${k}`], e[2]] : e) })) });
@@ -32,7 +37,7 @@ if (want?.includes(-1)) throw new Error('--order: unknown place id');
 const start = { order: want ? [...want, ...ORIG.map((_, i) => i).filter(i => !want.includes(i))] : ORIG.map((_, i) => i), lanes: {} };
 
 function report(L) {
-  console.log(`score ${L.score} (${L.splits} split-off stacks)`);
+  console.log(`${REG.title}: score ${L.score} (${L.splits} split-off stacks)`);
   for (const sp of L.SPLITS) if (sp.cost >= .5)
     console.log(`  ${String(Math.round(sp.cost)).padStart(5)}  ${sp.h.id}: ${Math.floor(sp.a)}–${Math.floor(sp.b)} in ${sp.rows.map(r => L.P[r].name).join(', ')}`);
 }

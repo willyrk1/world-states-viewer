@@ -1,6 +1,6 @@
 // Places view layout, shared by geo/app.js (drawing) and geo/score.mjs (scoring and searching row orders).
-// geoLayout(GEO, NOW, open) prepares the rulers and places, cuts time into columns, joins touching pieces into blocks and
-// components, and scores how badly rulers are broken up at each moment.
+// geoLayout(GEO, NOW, open) prepares the rulers and the rows of GEO.places (one region's: callers pass { ...GEO, places }), cuts
+// time into columns, joins touching pieces into blocks and components, and scores how badly rulers are broken up at each moment.
 // open: a Set of place ids to show expanded (or 'all'); every other expandable place is shown in one row.
 function geoLayout(GEO, NOW, open = new Set()) {
   const T0 = GEO.startYear, EPS = 1e-6;
@@ -86,7 +86,9 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // column extend one block; touching blocks with the same key form a component, which gets one label.
   const bp = new Set([T0, NOW]);
   for (const p of P) for (const g of p.seg) bp.add(g.a);
-  for (const h of Object.values(H)) { for (const [t] of h.nm) bp.add(t); for (const [a, b] of h.vr) { bp.add(a); bp.add(b); } }
+  // only the rulers this region's rows use: the other regions' name changes would cut columns for nothing
+  const used = new Set(P.flatMap(p => p.seg.flatMap(g => g.hs.map(x => x[0]))));
+  for (const id of used) { const h = H[id]; for (const [t] of h.nm) bp.add(t); for (const [a, b] of h.vr) { bp.add(a); bp.add(b); } }
   const BP = [...bp].filter(t => t >= T0 - EPS && t <= NOW + EPS).sort((a, b) => a - b).filter((t, i, a) => i === 0 || t - a[i - 1] > EPS);
   const COLS = [];
   for (let k = 0; k < BP.length - 1; k++) {
@@ -132,7 +134,8 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // tallest costs its height (in rows) for as long as it lasts, in row-years. So a late bridge (Bosnia reaching the
   // Habsburg block only through Montenegro's 1916–18 occupation) doesn't hide the decades it looks detached, and a
   // ruler that is gone and comes back (Yugoslavia before and after WWII) costs nothing. Name and status changes don't
-  // split a ruler. SPLITS lists the split-off stacks, joined across columns where they continue, costliest first.
+  // split a ruler, and placeholders for many peoples (`many` on a holder: Local peoples, Indigenous nations) never count:
+  // they were never one ruler. SPLITS lists the split-off stacks, joined across columns where they continue, costliest first.
   let score = 0;
   const openSp = {}, SPLITS = [];
   COLS.forEach(c => {
@@ -143,7 +146,7 @@ function geoLayout(GEO, NOW, open = new Set()) {
     }
     const seen = new Set();
     for (const [id, g] of Object.entries(stacks)) {
-      if (g.length < 2) continue;
+      if (g.length < 2 || H[id].many) continue;
       g.sort((p, q) => (q.y1 - q.y0) - (p.y1 - p.y0));
       for (const st of g.slice(1)) {
         const cost = (st.y1 - st.y0) * (c.b - c.a), k = `${id}|${st.y0.toFixed(4)}|${st.y1.toFixed(4)}`;

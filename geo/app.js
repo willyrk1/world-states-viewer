@@ -1,4 +1,4 @@
-// Places view (prototype). Reads GEO (geo/data.js). Rows are today's countries; each row is coloured by who ruled that
+// Places view. Reads GEO (geo/data.js and the other region files). Rows are today's countries; each row is coloured by who ruled that
 // land, and neighbouring rows with the same ruler at the same time join into one block.
 // Sections: helpers · model · columns & blocks · view · drawing · hit testing · panel · interaction · boot.
 {
@@ -26,10 +26,12 @@ function theme() {
 // ---------- model, columns & blocks (geo/layout.js) ----------
 // Rows with h > 1 in geo/data.js are shown in detail, with their small states as lanes (the default), or all in brief,
 // one row each, by one switch in the header. ?brief in the URL opens the brief view; switching re-runs the layout.
+// One region at a time (?r=af; Europe by default): its rows are laid out, but search covers every region.
 const Q = new URLSearchParams(location.search);
+const REG = GEO.regions.find(r => r.id === Q.get('r')) || GEO.regions[0], RV = { ...GEO, places: REG.places };
 let OPEN = Q.has('brief') ? new Set() : 'all';
 let L, H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS;
-function relayout() { L = geoLayout(GEO, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L); }
+function relayout() { L = geoLayout(RV, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L); }
 relayout();
 // ?debug: show the fragmentation score (see geo/score.mjs) and list the split-off stacks in the console
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -285,7 +287,7 @@ function boxOf(p, id, t) {
 function intro() {
   const ex = (style, txt) => `<i style="${style}"></i><span>${txt}</span>`;
   const y = H.yu, o = H.ott, s = H.srb;
-  panel.innerHTML = `<h2>${esc(GEO.title)}</h2>
+  panel.innerHTML = `<h2>${esc(REG.title)}</h2>
 <p>Each row is one of today’s countries. Its colour shows who ruled that land at the time, so where neighbouring rows share a ruler they join into one block: Yugoslavia is one block across seven rows that splits into today’s seven states.</p>
 <div class="key">
 ${ex(`background:${y.fill}`, 'Held by one state')}
@@ -293,9 +295,9 @@ ${ex(`background:linear-gradient(${o.fill} 0 50%,${pal.bg} 50% 54%,${s.fill} 54%
 ${ex(`background:repeating-linear-gradient(135deg,${s.fill} 0 4px,${o.strong} 4px 6px)`, 'Hatched: a vassal, autonomous or puppet state, striped in its overlord’s colour')}
 ${ex(`background:linear-gradient(90deg,${H.hab.fill} 0 48%,${pal.muted} 48% 52%,${H.hab.fill} 52%)`, 'Dashed line: same state, new name or status')}
 </div>
-<p class="note">Rows with more than one ruler are drawn taller, so their lanes are easier to read; ${P.filter(p => p.dx).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} also show their smaller states as lanes of their own. <b>Collapse rows</b> shows every country as one row.</p>
+<p class="note">Rows with more than one ruler are drawn taller, so their lanes are easier to read${P.some(p => p.dx) ? `; ${P.filter(p => p.dx).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} also show their smaller states as lanes of their own` : ''}. <b>Collapse rows</b> shows every country as one row.</p>
 <p class="note">Click a block for that ruler’s time in that country, and a country’s name for its whole history. Drag to pan; Ctrl + scroll or + and − zoom the years.</p>
-<p class="note">A prototype: ${P.length} countries since ${T0}. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
+<p class="note">${P.length} countries in this region since ${T0}; pick another region at the top, or search them all. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
 }
 function showPlace(p, at) {
   const cur = at ? segAt(p, at) : null;
@@ -367,15 +369,19 @@ let hits = [], hi = 0;
 const yr = d => { if (!d) return T0; const [y, m = 1, dd = 1] = String(d).split('-').map(Number); return y + (m - 1) / 12 + (dd - 1) / 365.25; };
 const IDX = (() => {
   const out = [], held = {};
-  GEO.places.forEach((p, i) => {
-    out.push({ type: 'p', i, t: null, txt: p.name.toLowerCase(), lbl: p.name, k: 'Country' });
+  // rows of other regions are found by id and open that region's page (see go())
+  for (const R of GEO.regions) R.places.forEach((p, i) => {
+    const far = R !== REG ? { r: R.id, pid: p.id } : {}, rk = R !== REG ? ` · ${R.title}` : '';
+    out.push({ type: 'p', i, ...far, t: null, txt: p.name.toLowerCase(), lbl: p.name, k: 'Country' + rk });
     p.t.forEach(([d, hs, note], k) => {
       const a = Math.max(yr(d), T0), b = k + 1 < p.t.length ? yr(p.t[k + 1][0]) : NOW;
       for (const id of typeof hs === 'string' ? [hs] : hs.map(x => x[0])) {
-        const r = held[id] ??= { a, b, i, t: a + .01 }; // shown at the first place and time it ruled
-        if (a < r.a) Object.assign(r, { a, i, t: a + .01 }); r.b = Math.max(r.b, b);
+        // shown at the first place it ruled, in this region if it ruled here
+        const r = held[id] ??= { a, b, at: null }, c = { i, a, here: R === REG, ...far };
+        r.a = Math.min(r.a, a); r.b = Math.max(r.b, b);
+        if (!r.at || (c.here && !r.at.here) || (c.here === r.at.here && a < r.at.a)) r.at = c;
       }
-      if (note) out.push({ type: 'e', i, t: Math.min(a + .01, NOW), txt: note.toLowerCase(), note, lbl: note, k: `${p.name} · ${d ? String(d).slice(0, 4) : T0}` });
+      if (note) out.push({ type: 'e', i, ...far, t: Math.min(a + .01, NOW), txt: note.toLowerCase(), note, lbl: note, k: `${p.name} · ${d ? String(d).slice(0, 4) : T0}${rk}` });
     });
   });
   for (const [id, r] of Object.entries(held)) {
@@ -386,7 +392,7 @@ const IDX = (() => {
     if (!ns.some(([, , xs]) => xs.includes(h.name))) ns.push([r.a, r.b, [h.name, h.short].filter(Boolean)]);
     for (const [a, b, xs] of ns) {
       const all = xs.filter(x => !seen.has(x)); all.forEach(x => seen.add(x)); if (!all.length) continue;
-      out.push({ type: 'h', id, i: r.i, t: Math.min(a + .01, NOW), txt: all.join(' | ').toLowerCase(), lbl: xs[0], k: yrs(a, b) });
+      out.push({ type: 'h', id, i: r.at.i, r: r.at.r, pid: r.at.pid, t: Math.min(a + .01, NOW), txt: all.join(' | ').toLowerCase(), lbl: xs[0], k: yrs(a, b) });
     }
   }
   return out;
@@ -409,6 +415,7 @@ function search() {
 function choose(n) {
   const h = hits[n]; if (!h) return;
   res.innerHTML = ''; q.value = h.type === 'e' ? '' : h.lbl; q.blur();
+  if (h.r) return go(h.r, h.type === 'h' ? `h=${h.id}&t=${h.t}` : `p=${h.pid}&t=${h.t ?? ''}${h.type === 'e' ? '&e' : ''}`);
   const t = h.t ?? Math.min(Math.max(tOf(LW + chartW() / 2), T0), NOW);
   if (h.type === 'h') select({ type: 'h', id: h.id, t }); else select({ type: 'p', i: h.i, t });
   reveal(h.i, t);
@@ -486,9 +493,30 @@ document.getElementById('ptog').onclick = () => panel.classList.toggle('min');
 new ResizeObserver(resize).observe(stage);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { theme(); select(sel); });
 
+// ---------- regions ----------
+// Switching region loads the page again with ?r=, keeping ?brief and ?debug; a search hit in another region passes what
+// to show in the hash (#p=place&t=year, #h=ruler&t=year).
+function go(r, hash = '') {
+  const u = new URL(location.href); u.searchParams.set('r', r); if (r === GEO.regions[0].id) u.searchParams.delete('r');
+  const qs = u.searchParams.toString().replace(/=(?=&|$)/g, '');
+  location.href = u.pathname + (qs ? '?' + qs : '') + (hash ? '#' + hash : '');
+}
+const rsel = document.getElementById('reg');
+rsel.innerHTML = GEO.regions.map(r => `<option value="${r.id}"${r === REG ? ' selected' : ''}>${esc(r.title)}</option>`).join('');
+rsel.onchange = () => go(rsel.value);
+function fromHash() {
+  const hp = new URLSearchParams(location.hash.slice(1)); if (!hp.size) return;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const t = hp.get('t') ? Math.min(Math.max(+hp.get('t'), T0), NOW) : null, p = P.find(p => p.id === hp.get('p'));
+  if (hp.get('h') && H[hp.get('h')]) { select({ type: 'h', id: hp.get('h'), t: t ?? NOW }); const i = P.findIndex(p => segHas(p, hp.get('h'), t)); if (i >= 0) reveal(i, t ?? NOW); }
+  else if (p) { select({ type: 'p', i: p.i, t }); if (t != null) reveal(p.i, t); if (hp.has('e')) panel.querySelector('li.on')?.scrollIntoView({ block: 'center' }); }
+}
+const segHas = (p, id, t) => p.seg.some(g => (t == null || (g.a <= t && t < g.b)) && g.hs.some(x => x[0] === id));
+
 // ---------- boot ----------
-document.getElementById('sub').textContent = `${GEO.title}, ${T0} to today: rows are today’s countries, blocks the states that ruled them (prototype)`;
+document.getElementById('sub').textContent = `${REG.title}, ${T0} to today: rows are today’s countries, blocks the states that ruled them`;
+document.title = `${REG.title}: who ruled this land? · World States Timeline`;
 if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
-theme(); resize(); fitAll(); syncOpen(); intro();
+theme(); resize(); fitAll(); syncOpen(); intro(); fromHash();
 if (document.fonts) document.fonts.ready.then(() => { resize(); });
 }

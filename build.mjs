@@ -96,8 +96,10 @@ console.log(`${ids.size} states, ${EVENTS.length} events: ${errors.length} error
 if (errors.length) process.exit(1);
 
 // ---- places view (geo/): check ----
+const gfiles = JSON.parse(read('geo/files.json')).map(f => 'geo/' + f);
 const gctx = vm.createContext({});
-vm.runInContext(read('geo/data.js') + '\nthis.GEO = GEO;', gctx, { filename: 'geo/data.js' });
+for (const f of gfiles) vm.runInContext(read(f), gctx, { filename: f });
+vm.runInContext('this.GEO = GEO;', gctx);
 const { GEO } = gctx;
 const gerr = [];
 for (const [id, h] of Object.entries(GEO.holders)) {
@@ -107,21 +109,24 @@ for (const [id, h] of Object.entries(GEO.holders)) {
   const st = typeof h.st === 'string' ? [[null, h.st]] : h.st || [];
   for (const [, s] of st) if (!ids.has(s)) gerr.push(`holder ${id}: st '${s}' is not a state id`);
 }
-for (const p of GEO.places) {
+const pids = new Set(), used = new Set();
+for (const p of GEO.regions.flatMap(r => r.places)) {
+  if (pids.has(p.id)) gerr.push(`${p.id}: place id used twice`); pids.add(p.id);
   let last = -Infinity;
   p.t.forEach(([d, hs], i) => {
     if (i > 0 && (d == null || !DATE.test(d))) gerr.push(`${p.id}: entry ${i} needs a date`);
     if (d && DATE.test(d)) { if (num(d) <= last) gerr.push(`${p.id}: entries out of order at ${d}`); last = num(d); }
     const list = typeof hs === 'string' ? [[hs, 1]] : hs;
     for (const [h, w, into] of list) {
-      if (!GEO.holders[h]) gerr.push(`${p.id} ${d}: unknown holder '${h}'`); if (!(w > 0)) gerr.push(`${p.id} ${d}: share must be > 0`);
+      used.add(h); if (!GEO.holders[h]) gerr.push(`${p.id} ${d}: unknown holder '${h}'`); if (!(w > 0)) gerr.push(`${p.id} ${d}: share must be > 0`);
       if (into && !list.some(([x]) => x === into)) gerr.push(`${p.id} ${d}: '${h}' folds into '${into}', which is not in that entry`);
     }
     if (list.length > 1 && Math.abs(list.reduce((s, [, w]) => s + w, 0) - 1) > .02) gerr.push(`${p.id} ${d}: shares add up to ${list.reduce((s, [, w]) => s + w, 0).toFixed(2)}, not 1`);
   });
 }
 for (const e of gerr) console.error('error (geo):', e);
-console.log(`places view: ${GEO.places.length} places, ${Object.keys(GEO.holders).length} rulers: ${gerr.length} errors`);
+for (const id of Object.keys(GEO.holders)) if (!used.has(id) && !Object.values(GEO.holders).some(h => h.grp === id)) gerr.push(`holder ${id}: not used by any place`);
+console.log(`places view: ${GEO.regions.map(r => `${r.id} ${r.places.length}`).join(', ')} places, ${Object.keys(GEO.holders).length} rulers: ${gerr.length} errors`);
 if (gerr.length) process.exit(1);
 
 // ---- build ----
@@ -129,7 +134,7 @@ if (!process.argv.includes('--check')) {
   const scripts = [...sources, ['app.js', read('app.js')]].map(([f, src]) => `<script>\n// ---- ${f} ----\n${src.trim()}\n</script>`).join('\n');
   writeFileSync(path.join(here, 'index.html'), `${read('head.html')}${scripts}\n</body>\n</html>\n`);
   console.log('wrote index.html');
-  const gscripts = ['geo/data.js', 'geo/layout.js', 'geo/app.js'].map(f => `<script>\n// ---- ${f} ----\n${read(f).trim()}\n</script>`).join('\n');
+  const gscripts = [...gfiles, 'geo/layout.js', 'geo/app.js'].map(f => `<script>\n// ---- ${f} ----\n${read(f).trim()}\n</script>`).join('\n');
   writeFileSync(path.join(here, 'geo.html'), `${read('geo/head.html')}${gscripts}\n</body>\n</html>\n`);
   console.log('wrote geo.html');
 }
