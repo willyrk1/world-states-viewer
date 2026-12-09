@@ -24,10 +24,10 @@ function theme() {
 }
 
 // ---------- model, columns & blocks (geo/layout.js) ----------
-// Rows with h > 1 in geo/data.js are shown in brief, one row each (the default), or all in detail, with their small
-// states as lanes, by one switch in the header. ?detail in the URL opens the detailed view; switching re-runs the layout.
+// Rows with h > 1 in geo/data.js are shown in detail, with their small states as lanes (the default), or all in brief,
+// one row each, by one switch in the header. ?brief in the URL opens the brief view; switching re-runs the layout.
 const Q = new URLSearchParams(location.search);
-let OPEN = Q.has('detail') ? 'all' : new Set();
+let OPEN = Q.has('brief') ? new Set() : 'all';
 let L, H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS;
 function relayout() { L = geoLayout(GEO, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L); }
 relayout();
@@ -148,7 +148,13 @@ function draw() {
   }
   ctx.globalAlpha = 1;
   // selected place: outline its row; hovered cell
-  if (sel?.type === 'p') { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(LW - 1, yOf(P[sel.i].y) + 1, W - LW + 2, P[sel.i].h * v.rh - 2); }
+  if (sel?.type === 'p' || sel?.type === 'b') { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(LW - 1, yOf(P[sel.i].y) + 1, W - LW + 2, P[sel.i].h * v.rh - 2); }
+  if (sel?.type === 'b') {
+    const p = P[sel.i]; ctx.strokeStyle = pal.ink; ctx.lineWidth = 2;
+    const rs = []; // the box's lane in each period, joined where it carries on at the same height
+    for (const g of boxOf(p, sel.id, sel.t) || []) { let y = p.y; g.hs.forEach(([id], k) => { const r = rs.find(q => q.b === g.a && Math.abs(q.y0 - y) < 1e-6 && Math.abs(q.y1 - y - g.lh[k]) < 1e-6); if (id !== sel.id); else if (r) r.b = g.b; else rs.push({ a: g.a, b: g.b, y0: y, y1: y + g.lh[k] }); y += g.lh[k]; }); }
+    for (const r of rs) ctx.strokeRect(xOf(r.a) + 1, yOf(r.y0) + 1, xOf(r.b) - xOf(r.a) - 2, (r.y1 - r.y0) * v.rh - 2);
+  }
   if (hov) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.strokeRect(xOf(hov.g.a) + .75, yOf(hov.y0) + .75, xOf(hov.g.b) - xOf(hov.g.a) - 1.5, (hov.y1 - hov.y0) * v.rh - 1.5); }
   ctx.restore();
   // row labels
@@ -158,7 +164,7 @@ function draw() {
   for (const p of P) {
     const y = yOf(p.y) + (p.h - 1) * v.rh / 2;
     if (y > HT || y + p.h * v.rh < AX) continue;
-    const on = sel?.type === 'p' && sel.i === p.i;
+    const on = (sel?.type === 'p' || sel?.type === 'b') && sel.i === p.i;
     ctx.font = `${on ? 800 : 600} ${Math.min(13, Math.max(10, v.rh * .5))}px ${FONT}`;
     ctx.fillStyle = on ? pal.ink : pal.muted; ctx.fillText(p.name, LW - 12, y + v.rh / 2 + 1);
   }
@@ -180,10 +186,11 @@ function draw() {
 const xb = document.getElementById('xall');
 function syncOpen() {
   const on = OPEN === 'all', u = new URL(location.href);
-  if (on) u.searchParams.set('detail', ''); else u.searchParams.delete('detail');
-  const q = u.searchParams.toString().replace(/=(?=&|$)/g, ''); // ?detail and ?debug, without '='
+  u.searchParams.delete('detail'); if (on) u.searchParams.delete('brief'); else u.searchParams.set('brief', '');
+  const q = u.searchParams.toString().replace(/=(?=&|$)/g, ''); // ?brief and ?debug, without '='
   history.replaceState(history.state, '', u.pathname + (q ? '?' + q : '') + u.hash);
-  xb.textContent = on ? '✓ In detail' : 'In detail'; xb.setAttribute('aria-pressed', on);
+  xb.textContent = on ? 'Collapse rows' : 'Expand rows';
+  xb.title = on ? 'Show every country as one row; Germany, Italy, Poland and Ukraine fold their smaller states into one' : 'Make every row with more than one ruler taller; Germany, Italy, Poland and Ukraine also show their smaller states';
 }
 // switch every expandable row at once, keeping the row in the middle of the view where it was
 function setDetail(on) {
@@ -218,6 +225,16 @@ const labelSpan = (h, g) => {
 // ---------- panel ----------
 const sw = h => `<i class="sw" style="background:${h.fill};box-shadow:inset 0 0 0 1px ${h.strong}"></i>`;
 const tmid = g => (g.a + g.b) / 2;
+// breadcrumb: Key › Germany › Saxony; the last step is the page shown
+const crumb = (...xs) => `<nav class="crumb"><button data-x="intro">Key</button>${xs.map(x => ` <span>›</span> ${x}`).join('')}</nav>`;
+// a clicked box: the periods of place p, around time t, in which ruler id held some of its land without a break
+function boxOf(p, id, t) {
+  const has = g => g.hs.some(x => x[0] === id); let a = p.seg.indexOf(segAt(p, t)), b = a;
+  if (a < 0 || !has(p.seg[a])) return null;
+  while (a > 0 && has(p.seg[a - 1])) a--;
+  while (b < p.seg.length - 1 && has(p.seg[b + 1])) b++;
+  return p.seg.slice(a, b + 1);
+}
 function intro() {
   const ex = (style, txt) => `<i style="${style}"></i><span>${txt}</span>`;
   const y = H.yu, o = H.ott, s = H.srb;
@@ -229,30 +246,47 @@ ${ex(`background:linear-gradient(${o.fill} 0 50%,${pal.bg} 50% 54%,${s.fill} 54%
 ${ex(`background:repeating-linear-gradient(135deg,${s.fill} 0 4px,${o.strong} 4px 6px)`, 'Hatched: a vassal, autonomous or puppet state, striped in its overlord’s colour')}
 ${ex(`background:linear-gradient(90deg,${H.hab.fill} 0 48%,${pal.muted} 48% 52%,${H.hab.fill} 52%)`, 'Dashed line: same state, new name or status')}
 </div>
-<p class="note"><b>In detail</b> makes every row with more than one ruler taller, so its lanes are easier to read; ${P.filter(p => p.dx).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} also show their smaller states as lanes of their own.</p>
-<p class="note">Click a block for that country’s history. Drag to pan; Ctrl + scroll or + and − zoom the years.</p>
+<p class="note">Rows with more than one ruler are drawn taller, so their lanes are easier to read; ${P.filter(p => p.dx).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} also show their smaller states as lanes of their own. <b>Collapse rows</b> shows every country as one row.</p>
+<p class="note">Click a block for that ruler’s time in that country, and a country’s name for its whole history. Drag to pan; Ctrl + scroll or + and − zoom the years.</p>
 <p class="note">A prototype: ${P.length} countries since ${T0}. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
 }
 function showPlace(p, at) {
   const cur = at ? segAt(p, at) : null;
-  const tg = p.x ? `<button data-tog="1">${p.open ? 'Show in brief' : 'Show in detail'}</button>` : '';
-  panel.innerHTML = `<div class="top"><button data-x="intro">← Key</button>${tg}</div><h2>${esc(p.name)}</h2><p class="meta">Who ruled the land of today’s ${esc(p.name)}${p.x ? (p.open ? ', in detail' : ', in brief') : ''}</p>
-<ol class="per">${p.seg.map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-t="${tmid(g)}">${sw(H[hid])}${labelSpan(H[hid], g)}${g.hs.length > 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
+  const tg = p.x ? `<button data-tog="1">${p.open ? 'Collapse rows' : 'Expand rows'}</button>` : '';
+  panel.innerHTML = `<div class="top">${crumb(`<b>${esc(p.name)}</b>`)}${tg}</div><h2>${esc(p.name)}</h2><p class="meta">Who ruled the land of today’s ${esc(p.name)}${p.x ? (p.open ? ', in detail' : ', in brief') : ''}</p>
+<ol class="per">${p.seg.map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-i="${p.i}" data-t="${tmid(g)}">${sw(H[hid])}${labelSpan(H[hid], g)}${g.hs.length > 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
 }
 function showHolder(h, at) {
   const held = [];
   for (const p of P) for (const g of p.seg) { const e = g.hs.find(([id]) => id === h.id); if (e) held.push({ p, g, w: e[1] }); }
   held.sort((a, b) => a.g.a - b.g.a || a.p.i - b.p.i);
   const st = stAt(h, at ?? NOW), names = h.nm.map(n => n[1]);
-  panel.innerHTML = `<div class="top"><button data-x="intro">← Key</button>${st ? `<a href="index.html#s-${st.replace(/_/g, '-')}">Open in the states view</a>` : ''}</div>
+  panel.innerHTML = `<div class="top">${crumb(`<b>${esc(nameAt(h, at ?? NOW))}</b>`)}${st ? `<a href="index.html#s-${st.replace(/_/g, '-')}">Open in the states view</a>` : ''}</div>
 <h2>${esc(nameAt(h, at ?? NOW))}</h2>${names.length > 1 ? `<p class="meta">${names.map(esc).join(' → ')}</p>` : ''}${h.note ? `<p class="note">${esc(h.note)}</p>` : ''}
 ${h.vr.length ? `<p class="note">${h.vr.map(([a, b, o]) => `Under ${esc(H[o].name)} ${a > -1e9 ? Math.floor(a) : ''}–${b < 1e9 ? Math.floor(b) : ''}`).join('; ')}.</p>` : ''}
 <h3>Land of today’s countries it held</h3>
-<ol class="per">${held.map(({ p, g, w }) => `<li><span class="d">${span(g).replace(' – ', '–')}</span><div><button class="pl" data-p="${p.i}" data-t="${tmid(g)}" style="min-height:26px;border-radius:13px;font-size:14px">${esc(p.name)}${w < 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button></div></li>`).join('')}</ol>`;
+<ol class="per">${held.map(({ p, g, w }) => `<li><span class="d">${span(g).replace(' – ', '–')}</span><div><button class="pl" data-h="${h.id}" data-i="${p.i}" data-t="${tmid(g)}" style="min-height:26px;border-radius:13px;font-size:14px">${esc(p.name)}${w < 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button></div></li>`).join('')}</ol>`;
+}
+function showBox(p, id, t) {
+  const h = H[id], gs = boxOf(p, id, t), cur = segAt(p, t), nm = esc(nameAt(h, t));
+  const all = { a: gs[0].a, b: gs[gs.length - 1].b, s: gs[0].s, e: gs[gs.length - 1].e }, names = labelSpan(h, all);
+  const share = g => g.hs.reduce((n, [x, w]) => n + (x === id ? w : 0), 0);
+  // a period's note is written for the whole row: keep it when this ruler held all of it, or when the note names the ruler
+  const words = [...new Set([h.name, h.short, ...h.nm.flatMap(x => [x[1], x[2]])].filter(Boolean))];
+  const note = g => g.note && (g.hs.length === 1 || words.some(w => g.note.includes(w))) ? g.note : '';
+  const items = []; // periods with the same share and no note of their own run together
+  for (const g of gs) { const q = items[items.length - 1]; if (q && !q.note && !note(g) && share(q.g[0]) === share(g)) q.g.push(g); else items.push({ g: [g], note: note(g) }); }
+  const sp = gg => span({ s: gg[0].s, e: gg[gg.length - 1].e });
+  panel.innerHTML = `<div class="top">${crumb(`<button data-p="${p.i}" data-t="${t}">${esc(p.name)}</button>`, `<b>${nm}</b>`)}</div>
+<h2>${nm}</h2><p class="meta">In the land of today’s ${esc(p.name)}, ${span(all)}</p>${names !== nm ? `<p class="note">${names}</p>` : ''}
+<ol class="per">${items.map(({ g, note }) => `<li class="${g.includes(cur) ? 'on' : ''}"><span class="d">${sp(g)}${share(g[0]) < 1 ? ` · ${pct(share(g[0]))} of the land` : ''}</span>${note ? `<p>${esc(note)}</p>` : ''}</li>`).join('')}</ol>
+<p class="hs"><button data-h="${id}" data-t="${t}">${sw(h)}Everywhere ${nm} ruled</button></p>`;
 }
 function select(s) {
   sel = s;
   if (!s) intro();
+  else if (s.type === 'b' && !boxOf(P[s.i], s.id, s.t)) return select({ type: 'p', i: s.i, t: s.t }); // folded away by Collapse rows
+  else if (s.type === 'b') showBox(P[s.i], s.id, s.t);
   else if (s.type === 'p') showPlace(P[s.i], s.t);
   else showHolder(H[s.id], s.t);
   req();
@@ -261,6 +295,7 @@ panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.x === 'intro') select(null);
   else if (b.dataset.tog) setDetail(OPEN !== 'all');
+  else if (b.dataset.h && b.dataset.i) { const i = +b.dataset.i, t = +b.dataset.t; select({ type: 'b', i, id: b.dataset.h, t }); reveal(i, t); }
   else if (b.dataset.h) select({ type: 'h', id: b.dataset.h, t: +b.dataset.t });
   else if (b.dataset.p) { const i = +b.dataset.p, t = +b.dataset.t; select({ type: 'p', i, t }); reveal(i, t); }
 });
@@ -304,7 +339,7 @@ const endDrag = e => {
   }
   const h = hit(mx, my);
   if (!h) return select(null);
-  select({ type: 'p', i: h.p.i, t: h.t });
+  select({ type: 'b', i: h.p.i, id: h.h.id, t: h.t });
   if (matchMedia('(max-width:820px)').matches) panel.classList.remove('min');
 };
 stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);

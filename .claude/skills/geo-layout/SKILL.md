@@ -62,10 +62,10 @@ Treat its answer as a proposal, not something to paste in:
   the costlier order, do it and say what it costs.
 - Rows that share nothing with their neighbours (Switzerland, Portugal, Spain) are free: put them where geography
   reads best and check the score barely moves (Switzerland between Spain and Italy costs 2).
-- **Expandable rows** (`h: n` on a place: Germany 6, Italy 5, Poland 3, Ukraine 3) open in brief, one row each, and
-  one switch shows all of them in detail (`geo.html?detail`; the user chose all at once over one row at a time,
-  2026-12). The same switch makes every other row with lanes taller, one row per lane (no `h` needed;
-  its one-row view is its data as it is). The score judges the brief view; `--open all` scores the detailed one
+- **Expandable rows** (`h: n` on a place: Germany 6, Italy 5, Poland 3, Ukraine 3) open in detail (the default since 2026-12-08), and
+  one switch, Collapse rows, shows all of them in brief, one row each (`geo.html?brief`; the user chose all at once
+  over one row at a time, 2026-12). The same switch makes every other row with lanes taller, one row per lane (no `h` needed;
+  its one-row view is its data as it is). The score judges the brief view, which the order was tuned for; `--open all` scores the detailed one, now the default view
   (1383 against 404: taller rows make every split-off stack cost more rows, so it is only comparable with itself). Still glance at the
   expanded view when placing them: Ukraine between Estonia and Russia scores 371 collapsed, but expanded its Habsburg
   lane cuts the Russian Empire in two, so it sits under Poland (404), where both views work.

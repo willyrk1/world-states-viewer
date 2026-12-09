@@ -48,6 +48,9 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 .hs button{min-height:28px;font-size:14px;border-radius:14px;display:flex;align-items:center;gap:6px;padding:2px 10px;text-align:left;line-height:1.25}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}
 .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.crumb button{min-height:28px;min-width:0;padding:0 8px;font-size:13px}
+.crumb b{color:var(--ink);padding:0 4px}
 .top a{margin-left:auto;font-size:13px;color:var(--muted)}
 #ptog{display:none}
 @media(max-width:820px){
@@ -68,7 +71,7 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
   <div class="grp"><span>Years</span><button id="zx-" aria-label="Show more years">−</button><button id="zx+" aria-label="Show fewer years">+</button></div>
   <div class="grp"><span>Rows</span><button id="zy-" aria-label="Shrink rows">−</button><button id="zy+" aria-label="Grow rows">+</button></div>
   <button id="fit">Show all</button>
-  <button id="xall" aria-pressed="false" title="Make every row with more than one ruler taller; Germany, Italy, Poland and Ukraine also show their smaller states">In detail</button>
+  <button id="xall">Collapse rows</button>
   <a class="btn" href="index.html" title="The states timeline: how states formed, split and merged">States view</a>
  </div>
 </header>
