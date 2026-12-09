@@ -8,7 +8,7 @@ The first visit shows a four-step tour (reading the chart, moving around, the ye
 
 Rows fit the years shown: a row with nothing in those years closes up, so panning to AD 300 does not leave a screen of empty rows. Rows open and close as you pan or zoom; the selected state's row (or an event's) stays open. The Fit rows button turns this off to keep every row in place; the choice is remembered in the browser.
 
-Live version (v16, from 3100 BC): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.
+Live version (v16.1, from 3100 BC): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.
 
 ## Places view (prototype)
 
@@ -40,7 +40,7 @@ node build.mjs --check  # check only
 | The viewer itself | `app.js` |
 | Wikidata import and checks | `wikidata/` |
 
-`index.html` is generated; don't edit it by hand. `versions/` holds the published snapshots v1–v16 and their changelog.
+`index.html` is generated; don't edit it by hand. `versions/` holds the published snapshots v1–v16.1 and their changelog.
 
 ## Data format (data/*.js)
 
