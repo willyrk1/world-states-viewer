@@ -77,6 +77,39 @@ function hatchOf(o) {
 }
 function tickStep() { const want = 90 / v.ppy; for (const s of [1, 2, 5, 10, 20, 25, 50, 100]) if (s >= want) return s; return 100; }
 const dimmed = b => sel?.type === 'h' && b.h.id !== sel.id;
+// One line around the area a set of rectangles covers (a ruler's lanes in a row, {a, b, y0, y1} in years and rows):
+// every rectangle edge less the parts another rectangle shares, stroked inside the area only.
+function outline(rs, w) {
+  if (!rs.length) return;
+  const E = 1e-6, cut = (ivs, lo, hi) => ivs.flatMap(([p, q]) => hi <= p + E || lo >= q - E ? [[p, q]] : [...(lo > p + E ? [[p, lo]] : []), ...(hi < q - E ? [[hi, q]] : [])]);
+  const path = new Path2D();
+  for (const r of rs) {
+    // left and right edges, less where a rectangle before or after touches them
+    for (const [x, other] of [[r.a, 'b'], [r.b, 'a']]) {
+      let ivs = [[r.y0, r.y1]];
+      for (const s of rs) if (s !== r && Math.abs(s[other] - x) < 1e-9) ivs = cut(ivs, s.y0, s.y1);
+      for (const [p, q] of ivs) { path.moveTo(xOf(x), yOf(p)); path.lineTo(xOf(x), yOf(q)); }
+    }
+    // top and bottom edges, less where a rectangle above or below touches them
+    for (const [y, other] of [[r.y0, 'y1'], [r.y1, 'y0']]) {
+      let ivs = [[r.a, r.b]];
+      for (const s of rs) if (s !== r && Math.abs(s[other] - y) < E) ivs = cut(ivs, s.a, s.b);
+      for (const [p, q] of ivs) { path.moveTo(xOf(p), yOf(y)); path.lineTo(xOf(q), yOf(y)); }
+    }
+  }
+  const area = new Path2D(); for (const r of rs) area.rect(xOf(r.a), yOf(r.y0), xOf(r.b) - xOf(r.a), (r.y1 - r.y0) * v.rh);
+  ctx.save(); ctx.clip(area); ctx.lineWidth = w * 2; ctx.stroke(path); ctx.restore();
+}
+// a ruler's lanes in each period of a row (seg indices a..b), joined across periods where they stay at the same height
+function laneRects(p, id, a = 0, b = p.seg.length - 1) {
+  const rs = [];
+  for (let k = a; k <= b; k++) { const g = p.seg[k]; for (const l of lanesOf(p, g)) {
+    if (l.id !== id) continue;
+    const r = rs.find(q => q.b === g.a && Math.abs(q.y0 - l.y0) < 1e-6 && Math.abs(q.y1 - l.y1) < 1e-6);
+    if (r) { r.b = g.b; r.kb = k; } else rs.push({ a: g.a, b: g.b, y0: l.y0, y1: l.y1, ka: k, kb: k });
+  } }
+  return rs;
+}
 function draw() {
   const t0 = tOf(LW), t1 = tOf(W);
   ctx.clearRect(0, 0, W, HT);
@@ -150,12 +183,11 @@ function draw() {
   // selected place: outline its row; hovered cell
   if (sel?.type === 'p' || sel?.type === 'b') { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(LW - 1, yOf(P[sel.i].y) + 1, W - LW + 2, P[sel.i].h * v.rh - 2); }
   if (sel?.type === 'b') {
-    const p = P[sel.i]; ctx.strokeStyle = pal.ink; ctx.lineWidth = 2;
-    const rs = []; // the box's lane in each period, joined where it carries on at the same height
-    for (const g of boxOf(p, sel.id, sel.t) || []) { let y = p.y; g.hs.forEach(([id], k) => { const r = rs.find(q => q.b === g.a && Math.abs(q.y0 - y) < 1e-6 && Math.abs(q.y1 - y - g.lh[k]) < 1e-6); if (id !== sel.id); else if (r) r.b = g.b; else rs.push({ a: g.a, b: g.b, y0: y, y1: y + g.lh[k] }); y += g.lh[k]; }); }
-    for (const r of rs) ctx.strokeRect(xOf(r.a) + 1, yOf(r.y0) + 1, xOf(r.b) - xOf(r.a) - 2, (r.y1 - r.y0) * v.rh - 2);
+    const p = P[sel.i], gs = boxOf(p, sel.id, sel.t);
+    ctx.strokeStyle = pal.ink;
+    if (gs) outline(laneRects(p, sel.id, p.seg.indexOf(gs[0]), p.seg.indexOf(gs[gs.length - 1])), 2);
   }
-  if (hov) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.strokeRect(xOf(hov.g.a) + .75, yOf(hov.y0) + .75, xOf(hov.g.b) - xOf(hov.g.a) - 1.5, (hov.y1 - hov.y0) * v.rh - 1.5); }
+  if (hov) { ctx.strokeStyle = pal.ink; outline(hov.run.parts, 1.5); }
   ctx.restore();
   // row labels
   ctx.save(); ctx.beginPath(); ctx.rect(0, AX, LW, HT - AX); ctx.clip();
@@ -209,9 +241,24 @@ function hit(mx, my) {
   if (!p) return null;
   const t = tOf(mx); if (t < T0 || t > NOW) return null;
   const g = segAt(p, t);
-  let y = p.y;
-  for (const [k, [hid, w]] of g.hs.entries()) { const lh = g.lh[k]; if (r < y + lh || k === g.hs.length - 1) return { p, g, h: H[hid], w, y0: y, y1: y + lh, t }; y += lh; }
-  return null;
+  const ls = lanesOf(p, g), l = ls.find(l => r < l.y1) || ls[ls.length - 1];
+  return { p, g, h: H[l.id], w: l.w, y0: l.y0, y1: l.y1, t, run: runOf(p, g, l.id, l.y0, l.y1) };
+}
+// a period's lanes as drawn: touching lanes of the same ruler (Prussia's annexations of 1866) count as one
+function lanesOf(p, g) {
+  const out = []; let y = p.y;
+  g.hs.forEach(([id, w], k) => { const z = y + g.lh[k], q = out[out.length - 1]; if (q && q.id === id) { q.y1 = z; q.w += w; } else out.push({ id, w, y0: y, y1: z }); y = z; });
+  return out;
+}
+// the block as drawn: the ruler's lanes in this row that join up with the hovered one, through time and across
+// lanes that step up or down, whatever else changed in the row
+function runOf(p, g, id, y0, y1) {
+  const rs = laneRects(p, id), k = p.seg.indexOf(g);
+  const touch = (r, s) => (Math.abs(r.b - s.a) < 1e-9 || Math.abs(s.b - r.a) < 1e-9) && r.y0 < s.y1 - 1e-6 && r.y1 > s.y0 + 1e-6;
+  const start = rs.find(r => r.ka <= k && k <= r.kb && Math.abs(r.y0 - y0) < 1e-6), parts = [start], todo = [start];
+  while (todo.length) { const r = todo.pop(); for (const s of rs) if (!parts.includes(s) && touch(r, s)) { parts.push(s); todo.push(s); } }
+  const ka = Math.min(...parts.map(r => r.ka)), kb = Math.max(...parts.map(r => r.kb));
+  return { a: p.seg[ka].a, b: p.seg[kb].b, s: p.seg[ka].s, e: p.seg[kb].e, parts };
 }
 const pct = w => `${Math.round(w * 100)}%`;
 const span = g => `${g.s ? fmtD(g.s) : T0} – ${g.e ? fmtD(g.e) : 'today'}`;
@@ -258,7 +305,15 @@ function showPlace(p, at) {
 }
 function showHolder(h, at) {
   const held = [];
-  for (const p of P) for (const g of p.seg) { const e = g.hs.find(([id]) => id === h.id); if (e) held.push({ p, g, w: e[1] }); }
+  for (const p of P) { // periods in a row where its share stays the same run together, whatever else changed there
+    let q = null;
+    for (const g of p.seg) {
+      const w = g.hs.reduce((n, [x, s]) => n + (x === h.id ? s : 0), 0);
+      if (!w) { q = null; continue; }
+      if (q && Math.abs(q.w - w) < 1e-9) { q.g = { ...q.g, b: g.b, e: g.e }; continue; }
+      held.push(q = { p, g: { a: g.a, b: g.b, s: g.s, e: g.e }, w });
+    }
+  }
   held.sort((a, b) => a.g.a - b.g.a || a.p.i - b.p.i);
   const st = stAt(h, at ?? NOW), names = h.nm.map(n => n[1]);
   panel.innerHTML = `<div class="top">${crumb(`<b>${esc(nameAt(h, at ?? NOW))}</b>`)}${st ? `<a href="index.html#s-${st.replace(/_/g, '-')}">Open in the states view</a>` : ''}</div>
@@ -305,6 +360,70 @@ function reveal(i, t) {
   clamp(); req();
 }
 
+// ---------- search ----------
+// Countries, rulers (by any of their names) and the events in each country's notes, as in the states view's search.
+const q = document.getElementById('q'), res = document.getElementById('res');
+let hits = [], hi = 0;
+const yr = d => { if (!d) return T0; const [y, m = 1, dd = 1] = String(d).split('-').map(Number); return y + (m - 1) / 12 + (dd - 1) / 365.25; };
+const IDX = (() => {
+  const out = [], held = {};
+  GEO.places.forEach((p, i) => {
+    out.push({ type: 'p', i, t: null, txt: p.name.toLowerCase(), lbl: p.name, k: 'Country' });
+    p.t.forEach(([d, hs, note], k) => {
+      const a = Math.max(yr(d), T0), b = k + 1 < p.t.length ? yr(p.t[k + 1][0]) : NOW;
+      for (const id of typeof hs === 'string' ? [hs] : hs.map(x => x[0])) {
+        const r = held[id] ??= { a, b, i, t: a + .01 }; // shown at the first place and time it ruled
+        if (a < r.a) Object.assign(r, { a, i, t: a + .01 }); r.b = Math.max(r.b, b);
+      }
+      if (note) out.push({ type: 'e', i, t: Math.min(a + .01, NOW), txt: note.toLowerCase(), note, lbl: note, k: `${p.name} · ${d ? String(d).slice(0, 4) : T0}` });
+    });
+  });
+  for (const [id, r] of Object.entries(held)) {
+    // one entry per name, so "Sardinia" finds the Kingdom of Sardinia, shown as it was then, not as today's Italy
+    const h = GEO.holders[id], seen = new Set(), yrs = (a, b) => `Ruler · ${Math.floor(a)}–${b >= NOW - .01 ? 'today' : Math.floor(b)}`;
+    const n = h.n || [[null, h.name]];
+    const ns = n.map(([d, ...xs], j) => { const a = Math.max(yr(d), r.a), b = Math.min(j + 1 < n.length ? yr(n[j + 1][0]) : NOW, r.b); return [a, b, xs.filter(Boolean)]; }).filter(([a, b]) => b > a);
+    if (!ns.some(([, , xs]) => xs.includes(h.name))) ns.push([r.a, r.b, [h.name, h.short].filter(Boolean)]);
+    for (const [a, b, xs] of ns) {
+      const all = xs.filter(x => !seen.has(x)); all.forEach(x => seen.add(x)); if (!all.length) continue;
+      out.push({ type: 'h', id, i: r.i, t: Math.min(a + .01, NOW), txt: all.join(' | ').toLowerCase(), lbl: xs[0], k: yrs(a, b) });
+    }
+  }
+  return out;
+})();
+// an event's label: the words around the match, with the match in bold
+function excerpt(r, s) {
+  const i = r.txt.indexOf(s), a = Math.max(0, r.note.lastIndexOf(' ', Math.max(0, i - 30)) + 1), b = r.note.indexOf(' ', Math.min(r.note.length, i + s.length + 40));
+  const e = b < 0 ? r.note.length : b;
+  return `${a > 0 ? '…' : ''}${esc(r.note.slice(a, i))}<mark>${esc(r.note.slice(i, i + s.length))}</mark>${esc(r.note.slice(i + s.length, e))}${e < r.note.length ? '…' : ''}`;
+}
+function search() {
+  const s = q.value.trim().toLowerCase(); if (!s) { res.innerHTML = ''; hits = []; return; }
+  hits = IDX.map(r => {
+    const i = r.txt.indexOf(s); if (i < 0) return null;
+    return { r, sc: (r.type === 'e' ? 3 : 0) + (r.lbl.toLowerCase().startsWith(s) ? 0 : i === 0 || /[ |(–-]/.test(r.txt[i - 1]) ? 1 : 2) };
+  }).filter(Boolean).sort((a, b) => a.sc - b.sc || (a.r.type === 'e' ? a.r.t - b.r.t : a.r.lbl.localeCompare(b.r.lbl))).slice(0, 12).map(h => h.r);
+  hi = 0;
+  res.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" data-i="${i}" aria-selected="${i === hi}"><span>${h.type === 'e' ? excerpt(h, s) : esc(h.lbl)}</span><span class="k">${esc(h.k)}</span></li>`).join('') : `<li aria-disabled="true"><span class="k">No matches</span></li>`;
+}
+function choose(n) {
+  const h = hits[n]; if (!h) return;
+  res.innerHTML = ''; q.value = h.type === 'e' ? '' : h.lbl; q.blur();
+  const t = h.t ?? Math.min(Math.max(tOf(LW + chartW() / 2), T0), NOW);
+  if (h.type === 'h') select({ type: 'h', id: h.id, t }); else select({ type: 'p', i: h.i, t });
+  reveal(h.i, t);
+  if (h.type === 'e') panel.querySelector('li.on')?.scrollIntoView({ block: 'center' }); else panel.scrollTop = 0;
+  if (matchMedia('(max-width:820px)').matches) panel.classList.remove('min');
+}
+q.addEventListener('input', search);
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!hits.length) return; hi = (hi + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; [...res.children].forEach((li, i) => li.setAttribute('aria-selected', i === hi)); }
+  else if (e.key === 'Enter') choose(hi);
+  else if (e.key === 'Escape') { res.innerHTML = ''; q.blur(); }
+});
+res.addEventListener('pointerdown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choose(+li.dataset.i); } });
+q.addEventListener('blur', () => setTimeout(() => res.innerHTML = '', 150));
+
 // ---------- interaction ----------
 let drag = null;
 stage.addEventListener('pointerdown', e => {
@@ -320,10 +439,9 @@ stage.addEventListener('pointermove', e => {
     if (drag.moved) { v.x0 = drag.x0 - dx / v.ppy; v.sy = drag.sy - dy; clamp(); hov = null; tip.style.display = 'none'; req(); return; }
   }
   const h = hit(mx, my);
-  if ((h && h.p) !== (hov && hov.p) || h?.g !== hov?.g || h?.h !== hov?.h) { hov = h; req(); }
+  if ((h && h.p) !== (hov && hov.p) || h?.run.a !== hov?.run.a || h?.h !== hov?.h || h?.y0 !== hov?.y0) { hov = h; req(); }
   if (!h) { tip.style.display = 'none'; return; }
-  const others = h.g.hs.length > 1 ? `<br>${h.g.hs.map(([id, w]) => `${esc(nameAt(H[id], h.t))} ${pct(w)}`).join(' · ')}` : '';
-  tip.innerHTML = `<b>${esc(h.p.name)}</b> · ${span(h.g)}<br>${label(h.h, h.t)}${others}`;
+  tip.innerHTML = `<b>${esc(h.p.name)}</b> · ${span(h.run)}<br>${label(h.h, h.t)}${h.w < 1 ? ` · ${pct(h.w)} of the land` : ''}`;
   tip.style.display = 'block';
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   tip.style.left = Math.min(mx + 14, W - tw - 6) + 'px'; tip.style.top = (my + 16 + th > HT ? my - th - 10 : my + 16) + 'px';
