@@ -26,6 +26,9 @@ command below takes `--region`. It prints `score N (M split-off stacks)` and the
 - A ruler that is gone and comes back (Yugoslavia before and after its WWII occupation) costs nothing.
 - A thin late bridge doesn't help: Bosnia's Habsburg block touching the main one only through Montenegro's 1916–18
   occupation still costs the 38 years before. (An earlier version scored connected pieces and missed this.)
+- Placeholders for many peoples (`many: 1` on a holder: Local peoples, Indigenous nations, Island peoples, Arabian
+  tribes) never count: they were never one ruler, so splitting them costs the reader nothing. Without this the search
+  scrambles geography to keep them whole (the Americas scored 9884 in north-to-south order). Flag any new one.
 - A big number is a real split (half the USSR); stacks under half a row-year aren't listed, and 1–5 is a sliver
   (a three-week handover) not worth chasing.
 
