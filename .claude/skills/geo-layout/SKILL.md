@@ -38,7 +38,7 @@ console. The page and the script share `geo/layout.js`, so they always agree.
 ## 2. Search
 
 ```
-node geo/score.mjs --search 20000 --seed 3  # 45 rows: about 13 minutes (49 in Africa: longer); run seeds 1–3 in parallel, in the background
+node geo/score.mjs --search 20000 --seed 3  # Europe since 1200: about 0.4 s a score, so 20000 steps take about 2 hours (other regions: 20–40 min); prints nothing until done. Run seeds 1–3 in parallel, in the background; 5000 steps is a quicker first look
 node geo/score.mjs --order romania,austria,czechia,...   # score one row order (unlisted rows follow, in data order)
 node geo/score.mjs --order ... --lanes      # keep that row order, try every lane order of each split segment
 ```

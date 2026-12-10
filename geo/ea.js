@@ -24,10 +24,12 @@ geoRegion('ea', 'East & SE Asia & Oceania', {
   nk: { name: 'North Korea', short: 'N. Korea', hue: 0, s: 55, st: 'nkorea' },
   kr: { name: 'South Korea', short: 'S. Korea', hue: 210, s: 60, st: 'skorea' },
   jp: { name: 'Japan', n: [[null, 'Japan (Kamakura shogunate)', 'Japan'], ['1336', 'Japan (Ashikaga shogunate)', 'Japan'], ['1467', 'Japan (Sengoku period)', 'Japan'], ['1603-03-24', 'Japan (Tokugawa shogunate)', 'Japan'], ['1868-01-03', 'Empire of Japan', 'Japan'], ['1947-05-03', 'Japan']], short: 'Japan', hue: 355, s: 70, st: 'japan', note: 'The emperors reigned and the shoguns ruled until the Meiji Restoration (1868); Hokkaido, the Ainu land, was settled from the 1870s.' },
+  ain: { name: 'Ainu', short: 'Ainu', hue: 160, s: 25, note: 'The Ainu of Ezo (Hokkaido), Sakhalin and the Kurils; the Matsumae clan held the south tip of Ezo and its trade from 1604, and beat Shakushain’s revolt in 1669.' },
   // mainland Southeast Asia
   pgn: { name: 'Pagan Kingdom', short: 'Pagan', hue: 40, s: 50, st: 'pagan', note: 'The first Burmese empire; it broke up after the Mongol invasions of 1277–87.' },
   ava: { name: 'Kingdom of Ava', short: 'Ava', hue: 50, s: 45, st: 'ava', note: 'Upper Burma, from Myinsaing, Pinya and Ava.' },
   hth: { name: 'Hanthawaddy Kingdom', short: 'Hanthawaddy', hue: 200, s: 35, st: 'hanthawaddy0', note: 'The Mon kingdom of Lower Burma, from Martaban and Pegu.' },
+  ark: { name: 'Kingdom of Mrauk-U', short: 'Arakan', hue: 340, s: 35, st: 'arakan', note: 'Arakan’s kingdom on the Bay of Bengal, rich from trade and slave raids into Bengal; Burma conquered it in 1784–85.' },
   shs: { many: 1, name: 'Shan states', short: 'Shan', hue: 100, s: 25, note: 'Shan princes of the hills.' },
   brm: { name: 'Kingdom of Burma', n: [[null, 'Toungoo Burma', 'Burma'], ['1752-02-29', 'Konbaung Burma', 'Burma']], short: 'Burma', hue: 35, s: 60, st: 'konbaung', note: 'Toungoo’s kings united Burma (1555) and for a time held Siam; Alaungpaya’s Konbaung dynasty (1752) lost the country to Britain in three wars, 1824–85.' },
   mm: { name: 'Myanmar', n: [[null, 'Union of Burma', 'Burma'], ['1989-06-18', 'Union of Myanmar', 'Myanmar'], ['2011-03-30', 'Republic of the Union of Myanmar', 'Myanmar']], short: 'Myanmar', hue: 45, s: 70, st: 'burma', note: 'Under the army from 1962 to 2011 and again after the 2021 coup.' },
@@ -140,7 +142,8 @@ geoRegion('ea', 'East & SE Asia & Oceania', {
     ['1950-09-28', 'kr', 'The Incheon landing; UN forces took Seoul back (and lost it again in January–March 1951).'],
   ] },
   { id: 'japan', name: 'Japan', t: [
-    [null, 'jp', 'The Kamakura shogunate; the Ainu held Hokkaido until the 1800s.'],
+    [null, [['jp', .78], ['ain', .22]], 'The Kamakura shogunate; Ezo (Hokkaido), in the north, was Ainu land. The Mongols attacked in 1274 and 1281.'],
+    ['1869-09-20', 'jp', 'Meiji Japan renamed Ezo Hokkaido and settled it; the Ryukyu Kingdom was annexed as Okinawa in 1879.'],
     ['1945-09-02', 'us', 'The Allied occupation; Okinawa until 1972.'],
     ['1952-04-28', 'jp'],
   ] },
@@ -189,7 +192,9 @@ geoRegion('ea', 'East & SE Asia & Oceania', {
   { id: 'myanmar', name: 'Myanmar', t: [
     [null, 'pgn'],
     ['1297-12-17', [['ava', .35], ['hth', .2], ['shs', .45]], 'Pagan fell apart after the Mongol invasions.'],
-    ['1555-01-22', 'brm', 'Bayinnaung of Toungoo took Ava and then the Shan states; Pegu had fallen in 1539.'],
+    ['1429-04-18', [['ark', .05], ['ava', .3], ['hth', .2], ['shs', .45]], 'Min Saw Mon founded Mrauk-U in Arakan.'],
+    ['1555-01-22', [['ark', .05], ['brm', .95]], 'Bayinnaung of Toungoo took Ava and then the Shan states; Pegu had fallen in 1539.'],
+    ['1785-01-02', 'brm', 'Bodawpaya conquered Arakan.'],
     ['1826-02-24', [['brm', .8], ['eic', .2]], 'The Treaty of Yandabo gave Arakan and Tenasserim to the East India Company.'],
     ['1852-12-20', [['brm', .6], ['eic', .4]], 'The company took Lower Burma.'],
     ['1858-08-02', [['brm', .6], ['uk', .4]]],
