@@ -102,6 +102,10 @@ There is no `--write`: edit `geo/data.js` by hand.
   rather than rulers: the US row has eight fixed lanes (Alaska, New England and Virginia, the Middle Colonies, east of
   the Mississippi, Louisiana, Florida, Texas, the West) with fixed shares, filled with `idg` until a ruler arrives.
   Placeholder lanes next to each other draw as one, so the unclaimed land still reads as one block.
+  For the rest, `node geo/steady.mjs` does it mechanically (rows without `h`): in each run of split periods every period
+  gets the run's largest lane count, a ruler filling neighbouring lanes where it has fewer, placed to match the periods
+  around it. It leaves the lane order alone, so scores don't change; run it after adding or editing rows with lanes
+  (`--dry` lists what it would change; nothing, when all is steady).
 
 ## 4. Verify and commit
 
