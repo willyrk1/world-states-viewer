@@ -97,6 +97,11 @@ There is no `--write`: edit `geo/data.js` by hand.
   takes Hanover's lane) or move one shared boundary (Lombardy from Austria to Sardinia). A ruler can fill several
   neighbouring lanes (Prussia in 1866 lists itself once per state it absorbed); they draw as one block. Germany
   1800–1871 and Italy 1814–1870 are the examples.
+  This holds for **any row with lanes**, not only the detailed ones (2026-12-09: the user found the US row's colonial
+  years "chaotic", with Spain's bar jumping between 3–6 lanes). Where many rulers come and go, make the lanes regions
+  rather than rulers: the US row has eight fixed lanes (Alaska, New England and Virginia, the Middle Colonies, east of
+  the Mississippi, Louisiana, Florida, Texas, the West) with fixed shares, filled with `idg` until a ruler arrives.
+  Placeholder lanes next to each other draw as one, so the unclaimed land still reads as one block.
 
 ## 4. Verify and commit
 
