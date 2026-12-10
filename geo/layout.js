@@ -57,10 +57,26 @@ function geoLayout(GEO, NOW, open = new Set()) {
 
   // Expandable places: one with h > 1 (dx) is stored in detail and collapsed to one row by collapse(); one without h but
   // with lanes somewhere (Romania, Cyprus) is drawn the same in both views. Expanded, a place is at least one row per
-  // lane at its busiest (h raises that), and each lane gets at least MINLANE rows and the rest of the height by share,
-  // so every lane, even Mecklenburg in Germany, gets a label at the zoom the page opens with (18px rows; a label needs
-  // 13px). lh holds the lane heights, hs the shares.
+  // lane at its busiest (h raises that), and lanes are sized by share, except that a ruler's lanes (neighbouring lanes
+  // with the same ruler count as one) get at least MINLANE rows, so even a small ruler gets a label at the zoom the page
+  // opens with (18px rows; a label needs 13px); the big ones share what is left by share. So a boundary moves only when
+  // a share changes or a small ruler comes or goes, and a ruler listed in several lanes is drawn as if listed once.
+  // lh holds the lane heights, hs the shares.
   const MINLANE = .72;
+  function laneHeights(sh, H) {
+    const runs = []; // [first lane, last lane, share]
+    sh.forEach(([h, w], k) => { const r = runs[runs.length - 1]; if (r && sh[r[0]][0] === h) { r[1] = k; r[2] += w; } else runs.push([k, k, w]); });
+    const F = Math.min(MINLANE, H / runs.length), small = new Set();
+    for (let changed = true; changed;) {
+      changed = false;
+      const rest = H - small.size * F, tot = runs.reduce((s, r, i) => s + (small.has(i) ? 0 : r[2]), 0);
+      runs.forEach((r, i) => { if (!small.has(i) && r[2] / tot * rest < F) { small.add(i); changed = true; } });
+    }
+    if (small.size === runs.length) small.clear(); // all about equal and small: plain shares
+    const rest = H - small.size * F, tot = runs.reduce((s, r, i) => s + (small.has(i) ? 0 : r[2]), 0), lh = [];
+    runs.forEach((r, i) => { const rh = small.has(i) ? F : r[2] / tot * rest; for (let k = r[0]; k <= r[1]; k++) lh[k] = r[2] ? rh * sh[k][1] / r[2] : rh / (r[1] - r[0] + 1); });
+    return lh;
+  }
   let PH = 0;
   P.forEach((p, i) => {
     if (p.hx == null) {
@@ -72,8 +88,8 @@ function geoLayout(GEO, NOW, open = new Set()) {
     p.open = p.x && ex; p.i = i; p.h = ex ? p.hx : 1; p.y = PH; PH += p.h;
     p.seg = (ex || !p.dx ? p.t : p.c || collapse(p.t)).map(([d, hs, note], k) => {
       const list = typeof hs === 'string' ? [[hs, 1]] : hs.map(([h, w]) => [h, w]), tot = list.reduce((s, [, w]) => s + w, 0);
-      const sh = list.map(([h, w]) => [h, w / tot]), free = p.h - sh.length * MINLANE;
-      const lh = p.h === 1 || free < 0 ? sh.map(([, w]) => w * p.h) : sh.map(([, w]) => MINLANE + w * free);
+      const sh = list.map(([h, w]) => [h, w / tot]);
+      const lh = p.h === 1 ? sh.map(([, w]) => w * p.h) : laneHeights(sh, p.h);
       return { a: d ? Math.max(D(d), T0) : T0, s: d, hs: sh, lh, note: note || '', k };
     });
     p.seg.forEach((g, k) => { g.b = k < p.seg.length - 1 ? p.seg[k + 1].a : NOW; g.e = p.seg[k + 1]?.s ?? null; });

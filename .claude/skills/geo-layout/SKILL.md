@@ -91,26 +91,26 @@ There is no `--write`: edit `geo/data.js` by hand.
   row's lanes on the same side across its periods unless the score says otherwise.
 - New split segments follow the rule in the header of `geo/data.js`: split only while a second ruler held more than
   about a quarter of the land; shares should add up to 1 (`build.mjs` checks within 0.02).
-- **Steady lanes in detailed rows.** Each lane gets a minimum height, so whenever a period has a different number of
-  lanes than the one before, every boundary in the row moves; the user found this jarring (Germany 1807, 1813, 1864;
+- **Steady lanes in detailed rows.** Lanes used to get a minimum height each, so whenever a period had a different number
+  of lanes than the one before, every boundary in the row moved; the user found this jarring (Germany 1807, 1813, 1864;
   Italy 1859–70). Across a run of periods keep the same lanes in the same order and only recolour one (Westphalia
   takes Hanover's lane) or move one shared boundary (Lombardy from Austria to Sardinia). A ruler can fill several
   neighbouring lanes (Prussia in 1866 lists itself once per state it absorbed); they draw as one block. Germany
   1800–1871 and Italy 1814–1870 are the examples.
-  This holds for **any row with lanes**, not only the detailed ones (2026-12-09: the user found the US row's colonial
-  years "chaotic", with Spain's bar jumping between 3–6 lanes). Where many rulers come and go, make the lanes regions
-  rather than rulers: the US row has eight fixed lanes (Alaska, New England and Virginia, the Middle Colonies, east of
-  the Mississippi, Louisiana, Florida, Texas, the West) with fixed shares, filled with `idg` until a ruler arrives.
-  Placeholder lanes next to each other draw as one, so the unclaimed land still reads as one block.
-  For the rest, `node geo/steady.mjs` does it mechanically (rows without `h`): in each run of split periods every period
-  gets the run's largest lane count, a ruler filling neighbouring lanes where it has fewer, placed to match the periods
-  around it. It leaves the lane order alone, so scores don't change; run it after adding or editing rows with lanes
-  (`--dry` lists what it would change; nothing, when all is steady).
+  For **rows with lanes in general** (2026-12-10) the user wants lanes to be **rulers sized by their share**, not
+  sub-regions: they turned down fixed regional lanes in the US row (Alaska, Louisiana, Texas...) as shapes with no
+  explanation. What matters is that each year shows the right shares and the blocks are smooth, also against the rows
+  above and below. So: list each ruler once per period, always stacked in **one fixed order for the row** (the US row:
+  Indigenous nations on top, flowing from Canada's; then Russia, the US, Britain, the Dutch, France, Spain, Texas and
+  Mexico at the bottom, flowing into Mexico's row), and choose that order so a ruler's lanes touch its own blocks in the
+  neighbouring rows. Lane heights (laneHeights() in geo/layout.js) follow the shares, except that a ruler smaller than
+  MINLANE (.72 rows) gets that much for its label; neighbouring lanes with the same ruler count as one. So a boundary
+  moves only when a share changes or a small ruler comes or goes, and there is no need to pad periods to the same lane
+  count (an earlier steady.mjs did that; it was retired).
 - **The score can't see a ruler split within one row** when its biggest block is elsewhere: every piece already costs
   its height, joined or not (Spain's pieces in the US row cost the same in all 5040 lane orders, because Spain's main
   block is in South America). The user still sees separate blocks (2026-12-10). For a row with many lanes, also count,
-  per lane order, the years × (pieces − 1) of each ruler inside the row, and pick the order with the fewest: the US row
-  went from 151 to 52 with Texas below the West.
+  per lane order, the years × (pieces − 1) of each ruler inside the row, and pick the order with the fewest.
 - **Similar colours read as one ruler.** Fills are 84% light, so hues 10° apart look the same: the Dutch Republic
   (25°) read as Spain (15°) in the US row, and it is now 32°/100%. Check with a colour difference (ΔE, about 10 or more)
   when two rulers can sit side by side.
