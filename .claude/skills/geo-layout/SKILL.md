@@ -106,6 +106,14 @@ There is no `--write`: edit `geo/data.js` by hand.
   gets the run's largest lane count, a ruler filling neighbouring lanes where it has fewer, placed to match the periods
   around it. It leaves the lane order alone, so scores don't change; run it after adding or editing rows with lanes
   (`--dry` lists what it would change; nothing, when all is steady).
+- **The score can't see a ruler split within one row** when its biggest block is elsewhere: every piece already costs
+  its height, joined or not (Spain's pieces in the US row cost the same in all 5040 lane orders, because Spain's main
+  block is in South America). The user still sees separate blocks (2026-12-10). For a row with many lanes, also count,
+  per lane order, the years × (pieces − 1) of each ruler inside the row, and pick the order with the fewest: the US row
+  went from 151 to 52 with Texas below the West.
+- **Similar colours read as one ruler.** Fills are 84% light, so hues 10° apart look the same: the Dutch Republic
+  (25°) read as Spain (15°) in the US row, and it is now 32°/100%. Check with a colour difference (ΔE, about 10 or more)
+  when two rulers can sit side by side.
 
 ## 4. Verify and commit
 

@@ -81,7 +81,7 @@ const GEO = {
     us: { name: 'United States', short: 'US', hue: 230, s: 55, st: 'usa' },
     frg: { name: 'Germany', n: [[null, 'West Germany', 'W. Germany'], ['1990-10-03', 'Germany']], short: 'Germany', hue: 220, s: 20, st: 'frg' },
     gdr: { name: 'East Germany', short: 'GDR', hue: 0, s: 30, st: 'gdr' },
-    dr: { name: 'Dutch Republic', n: [[null, 'Republic of the Seven United Provinces', 'Dutch Republic']], short: 'Dutch Rep.', hue: 25, s: 70, st: 'batavian' },
+    dr: { name: 'Dutch Republic', n: [[null, 'Republic of the Seven United Provinces', 'Dutch Republic']], short: 'Dutch Rep.', hue: 32, s: 100, st: 'batavian' },
     nl: { name: 'Netherlands', n: [[null, 'Sovereign Principality of the United Netherlands', 'Netherlands'], ['1815-03-16', 'United Kingdom of the Netherlands', 'Netherlands'], ['1839-04-19', 'Netherlands']], short: 'Netherlands', hue: 25, s: 90, st: 'netherlands' },
     bat: { name: 'Batavian Republic', n: [[null, 'Batavian Republic', 'Batavia'], ['1806-06-05', 'Kingdom of Holland', 'Holland']], hue: 25, s: 45, v: [[null, '1810-07-09', 'fr']], st: 'batavian', note: 'A French client state; Napoleon made his brother Louis king in 1806.' },
     ubs: { name: 'United Belgian States', short: 'Belgian States', hue: 50, s: 50, note: 'The republic of the Brabant Revolution; Austria retook the country in December 1790.' },
