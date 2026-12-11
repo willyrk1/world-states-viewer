@@ -160,8 +160,8 @@ function draw() {
   // (biggest visible block first; the full name, then the short one, at falling sizes; the first that fits wins)
   for (const list of Object.values(COMPS)) {
     const cand = [];
-    for (const b of list) {
-      const x0 = Math.max(xOf(b.a), LW), x1 = Math.min(xOf(b.b), W), y0 = Math.max(yOf(b.y0), top), y1 = Math.min(yOf(b.y1), bot);
+    for (const { b, a, e, y0: r0, y1: r1 } of list.rects) {
+      const x0 = Math.max(xOf(a), LW), x1 = Math.min(xOf(e), W), y0 = Math.max(yOf(r0), top), y1 = Math.min(yOf(r1), bot);
       if (x1 - x0 > 20 && y1 - y0 >= 13) cand.push({ b, x0, x1, y0, y1, ar: (x1 - x0) * (y1 - y0) });
     }
     cand.sort((p, q) => q.ar - p.ar);

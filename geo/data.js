@@ -8,7 +8,7 @@
 //   in those years: drawn hatched in the overlord's colour), st: main-page state id, or [[date|null, id], ...], note,
 //   many: 1 (a placeholder for many peoples, such as Local peoples or Indigenous nations: the layout score ignores it) }
 // GEO.regions: [{ id, title, places }], places being the rows top to bottom: { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
-//   expanded, a place is at least one row per lane; lanes are sized by share, a small ruler getting at least .72 rows for its label) where holder is an id, or
+//   expanded, a place is at least one row per lane; lanes are sized by share, a small ruler getting at least a thin .2-row sliver) where holder is an id, or
 //   [[id, share], ...] for a land split between rulers (lanes top to bottom; shares are rough fractions of today's area).
 // When rulers change but the land stays split the same way, keep the lanes and change only the ruler (Germany in 1866
 //   lists Prussia once for each state it absorbed): neighbouring lanes with the same ruler draw as one, and nothing shifts.

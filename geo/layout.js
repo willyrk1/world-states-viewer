@@ -58,11 +58,12 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // Expandable places: one with h > 1 (dx) is stored in detail and collapsed to one row by collapse(); one without h but
   // with lanes somewhere (Romania, Cyprus) is drawn the same in both views. Expanded, a place is at least one row per
   // lane at its busiest (h raises that), and lanes are sized by share, except that a ruler's lanes (neighbouring lanes
-  // with the same ruler count as one) get at least MINLANE rows, so even a small ruler gets a label at the zoom the page
-  // opens with (18px rows; a label needs 13px); the big ones share what is left by share. So a boundary moves only when
-  // a share changes or a small ruler comes or goes, and a ruler listed in several lanes is drawn as if listed once.
+  // with the same ruler count as one) get at least MINLANE rows: a thin sliver that stays visible, so a 2% toehold is
+  // drawn near 2% and goes unlabelled until zoomed, rather than puffed up to label height (that made a staircase of
+  // boxes in the US row); the rest share what is left by share. So a boundary moves only when a share changes or a
+  // small ruler comes or goes, and a ruler listed in several lanes is drawn as if listed once.
   // lh holds the lane heights, hs the shares.
-  const MINLANE = .72;
+  const MINLANE = .2;
   function laneHeights(sh, H) {
     const runs = []; // [first lane, last lane, share]
     sh.forEach(([h, w], k) => { const r = runs[runs.length - 1]; if (r && sh[r[0]][0] === h) { r[1] = k; r[2] += w; } else runs.push([k, k, w]); });
@@ -144,6 +145,24 @@ function geoLayout(GEO, NOW, open = new Set()) {
   }
   const COMPS = {};
   for (const b of BLK) (COMPS[b.comp] ??= []).push(b);
+  // label room: a block is cut wherever its run's height changes (Mexico's Spain lane runs on into the US row's Spain
+  // lane, whose top moves with every US share), so each piece alone may be too short for a name. From each block, walk
+  // right through touching blocks of the same component, keeping the band of height they all share: every step gives
+  // one rectangle inside the component (b: the block it started from, for the name).
+  for (const list of Object.values(COMPS)) {
+    const next = new Map(list.map(b => [b, list.filter(s => Math.abs(s.a - b.b) < EPS && s.y0 < b.y1 - EPS && b.y0 < s.y1 - EPS)]));
+    list.rects = [];
+    for (const b of list) {
+      let y0 = b.y0, y1 = b.y1, cur = b;
+      for (let n = 0; n < 60 && y1 - y0 > .3; n++) {
+        list.rects.push({ b, a: b.a, e: cur.b, y0, y1 });
+        let best = null, ov = 0;
+        for (const s of next.get(cur)) { const o = Math.min(y1, s.y1) - Math.max(y0, s.y0); if (o > ov) { ov = o; best = s; } }
+        if (!best) break;
+        y0 = Math.max(y0, best.y0); y1 = Math.min(y1, best.y1); cur = best;
+      }
+    }
+  }
 
   // ---------- score ----------
   // At each moment, a ruler that shows as two or more separate stacks of rows is broken up there: every stack but the

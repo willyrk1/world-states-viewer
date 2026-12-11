@@ -104,7 +104,9 @@ There is no `--write`: edit `geo/data.js` by hand.
   Indigenous nations on top, flowing from Canada's; then Russia, the US, Britain, the Dutch, France, Spain, Texas and
   Mexico at the bottom, flowing into Mexico's row), and choose that order so a ruler's lanes touch its own blocks in the
   neighbouring rows. Lane heights (laneHeights() in geo/layout.js) follow the shares, except that a ruler smaller than
-  MINLANE (.72 rows) gets that much for its label; neighbouring lanes with the same ruler count as one. So a boundary
+  MINLANE (.2 rows, a thin visible sliver) gets that much. It was .72 rows so every ruler had room for a label, but the
+  user found the result ugly (2026-12-10): the 1–2% English, Dutch and Swedish toeholds in the US row became a
+  staircase of label-sized boxes. Honest size beats a label; a small ruler is labelled when zoomed. Neighbouring lanes with the same ruler count as one. So a boundary
   moves only when a share changes or a small ruler comes or goes, and there is no need to pad periods to the same lane
   count (an earlier steady.mjs did that; it was retired).
 - **The score can't see a ruler split within one row** when its biggest block is elsewhere: every piece already costs
