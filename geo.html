@@ -104,7 +104,7 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 //   in those years: drawn hatched in the overlord's colour), st: main-page state id, or [[date|null, id], ...], note,
 //   many: 1 (a placeholder for many peoples, such as Local peoples or Indigenous nations: the layout score ignores it) }
 // GEO.regions: [{ id, title, places }], places being the rows top to bottom: { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
-//   expanded, a place is at least one row per lane; lanes are sized by share, a small ruler getting at least .72 rows for its label, so leave toeholds under about 5% to the notes) where holder is an id, or
+//   expanded, a place is at least one row per lane; lanes are sized by share, a small ruler getting at least .75 rows for its label, so leave toeholds under about 5% to the notes) where holder is an id, or
 //   [[id, share], ...] for a land split between rulers (lanes top to bottom; shares are rough fractions of today's area).
 // When rulers change but the land stays split the same way, keep the lanes and change only the ruler (Germany in 1866
 //   lists Prussia once for each state it absorbed): neighbouring lanes with the same ruler draw as one, and nothing shifts.
@@ -123,7 +123,7 @@ const GEO = {
     vfr: { name: 'Vichy France', short: 'Vichy', hue: 225, s: 25, v: [['1940-07-10', '1944-08-20', 'de']], st: 'france', note: 'Pétain’s regime in the unoccupied south, collaborating with Germany.' },
     de: { name: 'Germany', n: [[null, 'Margraviate of Brandenburg', 'Brandenburg'], ['1356-12-25', 'Electorate of Brandenburg', 'Brandenburg'], ['1618-08-28', 'Brandenburg-Prussia', 'Brandenburg'], ['1701-01-18', 'Kingdom of Prussia', 'Prussia'], ['1867-07-01', 'North German Confederation', 'Prussia'], ['1871-01-18', 'German Empire', 'Germany'], ['1918-11-09', 'Germany'], ['1933-01-30', 'Nazi Germany', 'Germany']], short: 'Germany', hue: 0, s: 0, st: [[null, 'prussia'], ['1867-07-01', 'germany']] },
     it: { name: 'Italy', n: [[null, 'County of Savoy', 'Savoy'], ['1416-02-19', 'Duchy of Savoy', 'Savoy'], ['1713-04-11', 'Kingdom of Sicily (Savoy)', 'Savoy'], ['1720-02-17', 'Kingdom of Sardinia', 'Sardinia'], ['1861-03-17', 'Kingdom of Italy', 'Italy'], ['1946-06-02', 'Italy']], short: 'Italy', hue: 330, s: 45, st: 'italy', note: 'The House of Savoy: dukes of Savoy and Piedmont, kings of Sicily (1713–20), then of Sardinia, then of Italy.' },
-    ru: { name: 'Russia', v: [[null, '1480-11-11', 'gh']], n: [[null, 'Grand Duchy of Moscow', 'Muscovy'], ['1547-01-16', 'Tsardom of Russia', 'Russia'], ['1721-11-02', 'Russian Empire', 'Russia'], ['1917-09-14', 'Russian Republic', 'Russia'], ['1917-11-07', 'Soviet Russia', 'Soviets'], ['1922-12-30', 'Soviet Union', 'USSR'], ['1991-12-26', 'Russia']], hue: 8, s: 40, st: 'russia', note: 'Moscow’s grand princes led the Rus’ lands from the 1320s, under the Golden Horde until 1480. One row on the states view: Muscovy, the Russian Empire, Soviet Russia and the Soviet Union.' },
+    ru: { name: 'Russia', v: [[null, '1480-11-11', 'gh']], n: [[null, 'Grand Duchy of Moscow', 'Muscovy'], ['1547-01-16', 'Tsardom of Russia', 'Russia', 'Rus.'], ['1721-11-02', 'Russian Empire', 'Russia', 'Rus.'], ['1917-09-14', 'Russian Republic', 'Russia'], ['1917-11-07', 'Soviet Russia', 'Soviets'], ['1922-12-30', 'Soviet Union', 'USSR'], ['1991-12-26', 'Russia']], hue: 8, s: 40, st: 'russia', note: 'Moscow’s grand princes led the Rus’ lands from the 1320s, under the Golden Horde until 1480. One row on the states view: Muscovy, the Russian Empire, Soviet Russia and the Soviet Union.' },
     at: { name: 'Austria', n: [[null, 'German-Austria'], ['1919-10-21', 'Austria']], hue: 30, s: 65, st: [[null, 'austria1'], ['1945', 'austria2']] },
     cs: { name: 'Czechoslovakia', hue: 265, s: 40, st: [[null, 'cs1'], ['1945', 'cs2']] },
     cz: { name: 'Czechia', n: [[null, 'Czech Republic'], ['2016-07', 'Czechia']], short: 'Czechia', hue: 185, s: 40, st: 'czechia' },
@@ -200,7 +200,7 @@ const GEO = {
     esj: { name: 'Kingdom of Spain (Joseph Bonaparte)', short: 'Joseph’s Spain', hue: 15, s: 35, v: [['1808-06-06', '1813-06-21', 'fr']], note: 'Napoleon’s brother Joseph, held up by French armies.' },
     nat: { name: 'Nationalist Spain', short: 'Nationalists', hue: 35, s: 55, note: 'Franco’s side in the Civil War.' },
     pt: { name: 'Portugal', v: [['1581-04-16', '1640-12-01', 'es']], n: [[null, 'Kingdom of Portugal', 'Portugal'], ['1910-10-05', 'Portuguese Republic', 'Portugal']], short: 'Portugal', hue: 140, s: 55, st: 'portugal' },
-    uk: { name: 'United Kingdom', n: [[null, 'Kingdom of England', 'England'], ['1707-05-01', 'Kingdom of Great Britain', 'Great Britain'], ['1801-01-01', 'United Kingdom', 'UK']], short: 'UK', hue: 350, s: 60, st: 'uk' },
+    uk: { name: 'United Kingdom', n: [[null, 'Kingdom of England', 'England', 'Eng.'], ['1707-05-01', 'Kingdom of Great Britain', 'Great Britain', 'GB'], ['1801-01-01', 'United Kingdom', 'UK']], short: 'UK', hue: 350, s: 60, st: 'uk' },
     sco: { name: 'Kingdom of Scotland', short: 'Scotland', hue: 210, s: 45, st: 'scotland', note: 'Sharing a king with England since 1603; joined it as Great Britain in 1707.' },
     ie0: { name: 'Kingdom of Ireland', short: 'Ireland', hue: 140, s: 30, st: 'irelandk', note: 'In personal union with Great Britain.' },
     ie: { name: 'Ireland', n: [[null, 'Irish Free State'], ['1937-12-29', 'Ireland']], short: 'Ireland', hue: 130, s: 60, st: 'ireland' },
@@ -2410,8 +2410,8 @@ geoRegion('am', 'Americas', {
     ['1565-09-08', [['idg', .93], ['es', .07]], 'Menéndez founded St. Augustine in Spanish Florida, the oldest lasting European town in the US; Oñate claimed New Mexico in 1598 and Santa Fe was founded in 1610. Ponce de León (1513), de Soto (1539–43) and Coronado (1540–42) had left no settlements.'],
     ['1607-05-14', [['idg', .88], ['uk', .05], ['es', .07]], 'Jamestown, in Virginia; the Pilgrims landed at Plymouth in 1620 and the Puritans founded Boston in 1630. Smaller colonies lay between them: New Netherland (1624–64, with New Amsterdam on Manhattan) and New Sweden on the Delaware (1638–55), which the Dutch took.'],
     ['1664-08-27', [['idg', .86], ['uk', .07], ['es', .07]], 'England took New Amsterdam and renamed it New York. In New Mexico the Pueblo Revolt drove the Spanish out from 1680 to 1692.'],
-    ['1682-04-09', [['idg', .66], ['uk', .07], ['fr', .2], ['es', .07]], 'La Salle claimed the Mississippi basin for France as Louisiana; the French founded Biloxi (1699) and New Orleans (1718).'],
-    ['1716', [['idg', .56], ['uk', .1], ['fr', .2], ['es', .14]], 'Spanish missions in East Texas (San Antonio, 1718); the British colonies spread to the Appalachians, with Georgia, the thirteenth, in 1733.'],
+    ['1682-04-09', [['idg', .66], ['fr', .2], ['uk', .07], ['es', .07]], 'La Salle claimed the Mississippi basin for France as Louisiana; the French founded Biloxi (1699) and New Orleans (1718).'],
+    ['1716', [['idg', .56], ['fr', .2], ['uk', .1], ['es', .14]], 'Spanish missions in East Texas (San Antonio, 1718); the British colonies spread to the Appalachians, with Georgia, the thirteenth, in 1733.'],
     ['1763-02-10', [['idg', .3], ['uk', .3], ['es', .4]], 'The Peace of Paris: Britain took the land east of the Mississippi and Florida, Spain took Louisiana.'],
     ['1776-07-04', [['idg', .3], ['us', .12], ['uk', .18], ['es', .4]], 'The Declaration of Independence; Spain settled California from 1769.'],
     ['1783-09-03', [['idg', .3], ['us', .28], ['es', .42]], 'The Peace of Paris: Britain recognized the US to the Mississippi and gave Florida back to Spain.'],
@@ -2742,7 +2742,7 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // note instead): each would be drawn label-sized, far above its share. So a boundary moves only when a share changes or a
   // small ruler comes or goes, and a ruler listed in several lanes is drawn as if listed once.
   // lh holds the lane heights, hs the shares.
-  const MINLANE = .72;
+  const MINLANE = .75;
   function laneHeights(sh, H) {
     const runs = []; // [first lane, last lane, share]
     sh.forEach(([h, w], k) => { const r = runs[runs.length - 1]; if (r && sh[r[0]][0] === h) { r[1] = k; r[2] += w; } else runs.push([k, k, w]); });

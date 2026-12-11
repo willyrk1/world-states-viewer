@@ -63,7 +63,7 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // note instead): each would be drawn label-sized, far above its share. So a boundary moves only when a share changes or a
   // small ruler comes or goes, and a ruler listed in several lanes is drawn as if listed once.
   // lh holds the lane heights, hs the shares.
-  const MINLANE = .72;
+  const MINLANE = .75;
   function laneHeights(sh, H) {
     const runs = []; // [first lane, last lane, share]
     sh.forEach(([h, w], k) => { const r = runs[runs.length - 1]; if (r && sh[r[0]][0] === h) { r[1] = k; r[2] += w; } else runs.push([k, k, w]); });

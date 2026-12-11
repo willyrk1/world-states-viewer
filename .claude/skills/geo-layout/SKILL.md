@@ -104,7 +104,7 @@ There is no `--write`: edit `geo/data.js` by hand.
   Indigenous nations on top, flowing from Canada's; then Russia, the US, Britain, the Dutch, France, Spain, Texas and
   Mexico at the bottom, flowing into Mexico's row), and choose that order so a ruler's lanes touch its own blocks in the
   neighbouring rows. Lane heights (laneHeights() in geo/layout.js) follow the shares, except that a ruler smaller than
-  MINLANE (.72 rows) gets that much, room for its label. Neighbouring lanes with the same ruler count as one.
+  MINLANE (.75 rows: 13.5px at the 18px rows the page opens with; a label needs 13px, and .72 fell just short) gets that much. Neighbouring lanes with the same ruler count as one.
   **Fix busy rows in the data, not the drawing** (2026-12-10). The US row once had a dozen colonial dates with 1–3%
   toeholds (English, Dutch, Swedish), and every one drew label-sized: a staircase. The user turned down three drawing
   fixes in a row: a thin .2-row floor (many small steps, slivers that were mostly white border), share-scaled slivers,
