@@ -104,13 +104,9 @@ There is no `--write`: edit `geo/data.js` by hand.
   Indigenous nations on top, flowing from Canada's; then Russia, the US, Britain, the Dutch, France, Spain, Texas and
   Mexico at the bottom, flowing into Mexico's row), and choose that order so a ruler's lanes touch its own blocks in the
   neighbouring rows. Lane heights (laneHeights() in geo/layout.js) follow the shares, except that a ruler smaller than
-  MINLANE (.2 rows, a thin visible sliver) is drawn at up to BOOST (3) times its share, at most the sliver. It was
-  .72 rows so every ruler had room for a label, but the user found the result ugly (2026-12-10): the 1–2% English,
-  Dutch and Swedish toeholds in the US row became a staircase of label-sized boxes. Honest size beats a label.
-  A fixed .2 floor was still bad: many small steps, and slivers that were mostly white border. What the user liked is
-  **sloped boundaries**: a `~` date ramps the shares from the entry before (geo/data.js header), so gradual growth
-  (colonies, settlement) is one smooth slope and only treaties and conquests are steps. Use ramps for gradual change
-  rather than many small dated steps; fold toeholds under about 1% into a note (New Sweden). Neighbouring lanes with the same ruler count as one. So a boundary
+  MINLANE (.2 rows, a thin visible sliver) gets that much. It was .72 rows so every ruler had room for a label, but the
+  user found the result ugly (2026-12-10): the 1–2% English, Dutch and Swedish toeholds in the US row became a
+  staircase of label-sized boxes. Honest size beats a label; a small ruler is labelled when zoomed. Neighbouring lanes with the same ruler count as one. So a boundary
   moves only when a share changes or a small ruler comes or goes, and there is no need to pad periods to the same lane
   count (an earlier steady.mjs did that; it was retired).
 - **The score can't see a ruler split within one row** when its biggest block is elsewhere: every piece already costs

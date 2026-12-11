@@ -112,15 +112,10 @@ for (const [id, h] of Object.entries(GEO.holders)) {
 const pids = new Set(), used = new Set();
 for (const p of GEO.regions.flatMap(r => r.places)) {
   if (pids.has(p.id)) gerr.push(`${p.id}: place id used twice`); pids.add(p.id);
-  let last = -Infinity, lastRamp = false;
-  p.t.forEach(([d0, hs], i) => {
-    // '~1680': the shares change gradually from the entry before up to this one (drawn as a slope)
-    const d = typeof d0 === 'string' && d0[0] === '~' ? d0.slice(1) : d0;
-    if (i === 0 && d !== d0) gerr.push(`${p.id}: the first entry can't ramp (~)`);
+  let last = -Infinity;
+  p.t.forEach(([d, hs], i) => {
     if (i > 0 && (d == null || !DATE.test(d))) gerr.push(`${p.id}: entry ${i} needs a date`);
-    // a ramp may end on the very day of the next change ('~1664-08-27' then '1664-08-27': grew, then was conquered)
-    if (d && DATE.test(d)) { if (num(d) < last || (num(d) === last && !lastRamp)) gerr.push(`${p.id}: entries out of order at ${d}`); last = num(d); }
-    lastRamp = d !== d0;
+    if (d && DATE.test(d)) { if (num(d) <= last) gerr.push(`${p.id}: entries out of order at ${d}`); last = num(d); }
     const list = typeof hs === 'string' ? [[hs, 1]] : hs;
     for (const [h, w, into] of list) {
       used.add(h); if (!GEO.holders[h]) gerr.push(`${p.id} ${d}: unknown holder '${h}'`); if (!(w > 0)) gerr.push(`${p.id} ${d}: share must be > 0`);
