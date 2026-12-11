@@ -58,12 +58,12 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // Expandable places: one with h > 1 (dx) is stored in detail and collapsed to one row by collapse(); one without h but
   // with lanes somewhere (Romania, Cyprus) is drawn the same in both views. Expanded, a place is at least one row per
   // lane at its busiest (h raises that), and lanes are sized by share, except that a ruler's lanes (neighbouring lanes
-  // with the same ruler count as one) get at least MINLANE rows: a thin sliver that stays visible, so a 2% toehold is
-  // drawn near 2% and goes unlabelled until zoomed, rather than puffed up to label height (that made a staircase of
-  // boxes in the US row); the rest share what is left by share. So a boundary moves only when a share changes or a
+  // with the same ruler count as one) get at least MINLANE rows, room for a label at the zoom the page opens with
+  // (18px rows; a label needs 13px); the rest share what is left by share. So keep tiny toeholds out of the data (a
+  // note instead): each would be drawn label-sized, far above its share. So a boundary moves only when a share changes or a
   // small ruler comes or goes, and a ruler listed in several lanes is drawn as if listed once.
   // lh holds the lane heights, hs the shares.
-  const MINLANE = .2;
+  const MINLANE = .72;
   function laneHeights(sh, H) {
     const runs = []; // [first lane, last lane, share]
     sh.forEach(([h, w], k) => { const r = runs[runs.length - 1]; if (r && sh[r[0]][0] === h) { r[1] = k; r[2] += w; } else runs.push([k, k, w]); });

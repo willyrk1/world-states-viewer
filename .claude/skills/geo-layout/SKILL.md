@@ -104,9 +104,12 @@ There is no `--write`: edit `geo/data.js` by hand.
   Indigenous nations on top, flowing from Canada's; then Russia, the US, Britain, the Dutch, France, Spain, Texas and
   Mexico at the bottom, flowing into Mexico's row), and choose that order so a ruler's lanes touch its own blocks in the
   neighbouring rows. Lane heights (laneHeights() in geo/layout.js) follow the shares, except that a ruler smaller than
-  MINLANE (.2 rows, a thin visible sliver) gets that much. It was .72 rows so every ruler had room for a label, but the
-  user found the result ugly (2026-12-10): the 1–2% English, Dutch and Swedish toeholds in the US row became a
-  staircase of label-sized boxes. Honest size beats a label; a small ruler is labelled when zoomed. Neighbouring lanes with the same ruler count as one. So a boundary
+  MINLANE (.72 rows) gets that much, room for its label. Neighbouring lanes with the same ruler count as one.
+  **Fix busy rows in the data, not the drawing** (2026-12-10). The US row once had a dozen colonial dates with 1–3%
+  toeholds (English, Dutch, Swedish), and every one drew label-sized: a staircase. The user turned down three drawing
+  fixes in a row: a thin .2-row floor (many small steps, slivers that were mostly white border), share-scaled slivers,
+  and sloped boundaries for gradual change. What worked: a few big milestones (1565, 1607, 1664, 1682, 1716, then the
+  treaties), shares rounded so every lane is about 5% or more, and smaller colonies named in the notes instead. So a boundary
   moves only when a share changes or a small ruler comes or goes, and there is no need to pad periods to the same lane
   count (an earlier steady.mjs did that; it was retired).
 - **The score can't see a ruler split within one row** when its biggest block is elsewhere: every piece already costs

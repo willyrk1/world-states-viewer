@@ -104,7 +104,7 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 //   in those years: drawn hatched in the overlord's colour), st: main-page state id, or [[date|null, id], ...], note,
 //   many: 1 (a placeholder for many peoples, such as Local peoples or Indigenous nations: the layout score ignores it) }
 // GEO.regions: [{ id, title, places }], places being the rows top to bottom: { id, name, h?, t: [[date|null, holder, note?], ...] } (h: height in rows, default 1;
-//   expanded, a place is at least one row per lane; lanes are sized by share, a small ruler getting at least a thin .2-row sliver) where holder is an id, or
+//   expanded, a place is at least one row per lane; lanes are sized by share, a small ruler getting at least .72 rows for its label, so leave toeholds under about 5% to the notes) where holder is an id, or
 //   [[id, share], ...] for a land split between rulers (lanes top to bottom; shares are rough fractions of today's area).
 // When rulers change but the land stays split the same way, keep the lanes and change only the ruler (Germany in 1866
 //   lists Prussia once for each state it absorbed): neighbouring lanes with the same ruler draw as one, and nothing shifts.
@@ -2407,18 +2407,11 @@ geoRegion('am', 'Americas', {
   ] },
   { id: 'usa', name: 'United States', t: [
     [null, 'idg', 'Hundreds of nations; Cahokia, the great Mississippian town, was past its peak.'],
-    ['1565-09-08', [['idg', .95], ['es', .05]], 'Menéndez founded St. Augustine in Spanish Florida, the oldest lasting European town in the US. Ponce de León (1513), de Soto (1539–43) and Coronado (1540–42) had left no settlements.'],
-    ['1598-04-30', [['idg', .9], ['es', .1]], 'Oñate claimed New Mexico; Santa Fe was founded in 1610.'],
-    ['1607-05-14', [['idg', .88], ['uk', .02], ['es', .1]], 'Jamestown, in Virginia; the Pilgrims landed at Plymouth in 1620 and the Puritans founded Boston in 1630.'],
-    ['1624', [['idg', .86], ['uk', .02], ['dr', .02], ['es', .1]], 'New Netherland: Fort Orange (Albany) and, from 1625, New Amsterdam on Manhattan.'],
-    ['1638-03-29', [['idg', .84], ['uk', .03], ['dr', .02], ['se', .01], ['es', .1]], 'New Sweden, on the Delaware.'],
-    ['1655-09-15', [['idg', .84], ['uk', .03], ['dr', .03], ['es', .1]], 'The Dutch took New Sweden.'],
-    ['1664-08-27', [['idg', .84], ['uk', .06], ['es', .1]], 'England took New Amsterdam and renamed it New York.'],
-    ['1680-08-10', [['idg', .89], ['uk', .06], ['es', .05]], 'The Pueblo Revolt drove the Spanish out of New Mexico.'],
-    ['1682-04-09', [['idg', .69], ['uk', .06], ['fr', .2], ['es', .05]], 'La Salle claimed the Mississippi basin for France as Louisiana.'],
-    ['1692-09-13', [['idg', .64], ['uk', .06], ['fr', .2], ['es', .1]], 'Vargas retook Santa Fe; the French founded Biloxi (1699) and New Orleans (1718).'],
-    ['1716', [['idg', .6], ['uk', .08], ['fr', .2], ['es', .12]], 'Spanish missions in East Texas; San Antonio was founded in 1718.'],
-    ['1733-02-12', [['idg', .56], ['uk', .1], ['fr', .2], ['es', .14]], 'Georgia, the thirteenth colony.'],
+    ['1565-09-08', [['idg', .93], ['es', .07]], 'Menéndez founded St. Augustine in Spanish Florida, the oldest lasting European town in the US; Oñate claimed New Mexico in 1598 and Santa Fe was founded in 1610. Ponce de León (1513), de Soto (1539–43) and Coronado (1540–42) had left no settlements.'],
+    ['1607-05-14', [['idg', .88], ['uk', .05], ['es', .07]], 'Jamestown, in Virginia; the Pilgrims landed at Plymouth in 1620 and the Puritans founded Boston in 1630. Smaller colonies lay between them: New Netherland (1624–64, with New Amsterdam on Manhattan) and New Sweden on the Delaware (1638–55), which the Dutch took.'],
+    ['1664-08-27', [['idg', .86], ['uk', .07], ['es', .07]], 'England took New Amsterdam and renamed it New York. In New Mexico the Pueblo Revolt drove the Spanish out from 1680 to 1692.'],
+    ['1682-04-09', [['idg', .66], ['uk', .07], ['fr', .2], ['es', .07]], 'La Salle claimed the Mississippi basin for France as Louisiana; the French founded Biloxi (1699) and New Orleans (1718).'],
+    ['1716', [['idg', .56], ['uk', .1], ['fr', .2], ['es', .14]], 'Spanish missions in East Texas (San Antonio, 1718); the British colonies spread to the Appalachians, with Georgia, the thirteenth, in 1733.'],
     ['1763-02-10', [['idg', .3], ['uk', .3], ['es', .4]], 'The Peace of Paris: Britain took the land east of the Mississippi and Florida, Spain took Louisiana.'],
     ['1776-07-04', [['idg', .3], ['us', .12], ['uk', .18], ['es', .4]], 'The Declaration of Independence; Spain settled California from 1769.'],
     ['1783-09-03', [['idg', .3], ['us', .28], ['es', .42]], 'The Peace of Paris: Britain recognized the US to the Mississippi and gave Florida back to Spain.'],
@@ -2744,12 +2737,12 @@ function geoLayout(GEO, NOW, open = new Set()) {
   // Expandable places: one with h > 1 (dx) is stored in detail and collapsed to one row by collapse(); one without h but
   // with lanes somewhere (Romania, Cyprus) is drawn the same in both views. Expanded, a place is at least one row per
   // lane at its busiest (h raises that), and lanes are sized by share, except that a ruler's lanes (neighbouring lanes
-  // with the same ruler count as one) get at least MINLANE rows: a thin sliver that stays visible, so a 2% toehold is
-  // drawn near 2% and goes unlabelled until zoomed, rather than puffed up to label height (that made a staircase of
-  // boxes in the US row); the rest share what is left by share. So a boundary moves only when a share changes or a
+  // with the same ruler count as one) get at least MINLANE rows, room for a label at the zoom the page opens with
+  // (18px rows; a label needs 13px); the rest share what is left by share. So keep tiny toeholds out of the data (a
+  // note instead): each would be drawn label-sized, far above its share. So a boundary moves only when a share changes or a
   // small ruler comes or goes, and a ruler listed in several lanes is drawn as if listed once.
   // lh holds the lane heights, hs the shares.
-  const MINLANE = .2;
+  const MINLANE = .72;
   function laneHeights(sh, H) {
     const runs = []; // [first lane, last lane, share]
     sh.forEach(([h, w], k) => { const r = runs[runs.length - 1]; if (r && sh[r[0]][0] === h) { r[1] = k; r[2] += w; } else runs.push([k, k, w]); });
