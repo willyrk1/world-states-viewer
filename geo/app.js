@@ -30,8 +30,8 @@ function theme() {
 const Q = new URLSearchParams(location.search);
 const REG = GEO.regions.find(r => r.id === Q.get('r')) || GEO.regions[0], RV = { ...GEO, places: REG.places };
 let OPEN = Q.has('brief') ? new Set() : 'all';
-let L, H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS;
-function relayout() { L = geoLayout(RV, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L); }
+let L, H, P, PH, pick, nameAt, ofAt, stAt, segAt, lhAt, hsAt, COLS, BLK, COMPS;
+function relayout() { L = geoLayout(RV, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, lhAt, hsAt, COLS, BLK, COMPS } = L); }
 relayout();
 // ?debug: show the fragmentation score (see geo/score.mjs) and list the split-off stacks in the console
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -79,36 +79,47 @@ function hatchOf(o) {
 }
 function tickStep() { const want = 90 / v.ppy; for (const s of [1, 2, 5, 10, 20, 25, 50, 100]) if (s >= want) return s; return 100; }
 const dimmed = b => sel?.type === 'h' && b.h.id !== sel.id;
-// One line around the area a set of rectangles covers (a ruler's lanes in a row, {a, b, y0, y1} in years and rows):
-// every rectangle edge less the parts another rectangle shares, stroked inside the area only.
+// One line around the area a set of shapes covers (a ruler's lanes in a row: {a, b, y0, y1} in years and rows at the
+// start, y0e, y1e at the end, so a sloped period is a trapezoid): every edge less the parts another shape shares,
+// stroked inside the area only.
+const at = (r, k, t) => r[k] + (r[k + 'e'] - r[k]) * (r.b > r.a ? (t - r.a) / (r.b - r.a) : 0); // edge k (y0 or y1) at t
+function shapePath(path, r) {
+  path.moveTo(xOf(r.a), yOf(r.y0)); path.lineTo(xOf(r.b), yOf(r.y0e)); path.lineTo(xOf(r.b), yOf(r.y1e)); path.lineTo(xOf(r.a), yOf(r.y1)); path.closePath();
+}
 function outline(rs, w) {
   if (!rs.length) return;
   const E = 1e-6, cut = (ivs, lo, hi) => ivs.flatMap(([p, q]) => hi <= p + E || lo >= q - E ? [[p, q]] : [...(lo > p + E ? [[p, lo]] : []), ...(hi < q - E ? [[hi, q]] : [])]);
   const path = new Path2D();
   for (const r of rs) {
-    // left and right edges, less where a rectangle before or after touches them
-    for (const [x, other] of [[r.a, 'b'], [r.b, 'a']]) {
-      let ivs = [[r.y0, r.y1]];
-      for (const s of rs) if (s !== r && Math.abs(s[other] - x) < 1e-9) ivs = cut(ivs, s.y0, s.y1);
+    // left and right edges, less where a shape before or after touches them
+    for (const [x, lo, hi, other] of [[r.a, r.y0, r.y1, 'b'], [r.b, r.y0e, r.y1e, 'a']]) {
+      let ivs = [[lo, hi]];
+      for (const s of rs) if (s !== r && Math.abs(s[other] - x) < 1e-9) ivs = other === 'b' ? cut(ivs, s.y0e, s.y1e) : cut(ivs, s.y0, s.y1);
       for (const [p, q] of ivs) { path.moveTo(xOf(x), yOf(p)); path.lineTo(xOf(x), yOf(q)); }
     }
-    // top and bottom edges, less where a rectangle above or below touches them
-    for (const [y, other] of [[r.y0, 'y1'], [r.y1, 'y0']]) {
+    // top and bottom edges, less where a shape above or below shares them over some years
+    for (const [k, other] of [['y0', 'y1'], ['y1', 'y0']]) {
       let ivs = [[r.a, r.b]];
-      for (const s of rs) if (s !== r && Math.abs(s[other] - y) < E) ivs = cut(ivs, s.a, s.b);
-      for (const [p, q] of ivs) { path.moveTo(xOf(p), yOf(y)); path.lineTo(xOf(q), yOf(y)); }
+      for (const s of rs) {
+        if (s === r) continue;
+        const a = Math.max(r.a, s.a), b = Math.min(r.b, s.b);
+        if (b > a + E && Math.abs(at(r, k, a) - at(s, other, a)) < E && Math.abs(at(r, k, b) - at(s, other, b)) < E) ivs = cut(ivs, a, b);
+      }
+      for (const [p, q] of ivs) { path.moveTo(xOf(p), yOf(at(r, k, p))); path.lineTo(xOf(q), yOf(at(r, k, q))); }
     }
   }
-  const area = new Path2D(); for (const r of rs) area.rect(xOf(r.a), yOf(r.y0), xOf(r.b) - xOf(r.a), (r.y1 - r.y0) * v.rh);
+  const area = new Path2D(); for (const r of rs) shapePath(area, r);
   ctx.save(); ctx.clip(area); ctx.lineWidth = w * 2; ctx.stroke(path); ctx.restore();
 }
 // a ruler's lanes in each period of a row (seg indices a..b), joined across periods where they stay at the same height
 function laneRects(p, id, a = 0, b = p.seg.length - 1) {
   const rs = [];
-  for (let k = a; k <= b; k++) { const g = p.seg[k]; for (const l of lanesOf(p, g)) {
-    if (l.id !== id) continue;
-    const r = rs.find(q => q.b === g.a && Math.abs(q.y0 - l.y0) < 1e-6 && Math.abs(q.y1 - l.y1) < 1e-6);
-    if (r) { r.b = g.b; r.kb = k; } else rs.push({ a: g.a, b: g.b, y0: l.y0, y1: l.y1, ka: k, kb: k });
+  for (let k = a; k <= b; k++) { const g = p.seg[k], end = lanesOf(p, g, g.b); if (g.b <= g.a) continue; for (const [j, l] of lanesOf(p, g, g.a).entries()) {
+    const m = end[j];
+    if (l.id !== id || (l.y1 - l.y0 < 1e-6 && m.y1 - m.y0 < 1e-6)) continue;
+    const flat = Math.abs(l.y0 - m.y0) < 1e-6 && Math.abs(l.y1 - m.y1) < 1e-6;
+    const r = flat && rs.find(q => q.b === g.a && q.flat && Math.abs(q.y0 - l.y0) < 1e-6 && Math.abs(q.y1 - l.y1) < 1e-6);
+    if (r) { r.b = g.b; r.kb = k; } else rs.push({ a: g.a, b: g.b, y0: l.y0, y1: l.y1, y0e: m.y0, y1e: m.y1, flat, ka: k, kb: k });
   } }
   return rs;
 }
@@ -123,6 +134,13 @@ function draw() {
     const x = xOf(b.a), w = xOf(b.b) - x, y = yOf(b.y0), h = (b.y1 - b.y0) * v.rh;
     if (y > HT || y + h < AX) continue;
     ctx.globalAlpha = dimmed(b) ? .28 : 1;
+    if (b.sl) { // sloped: its outline through the column points
+      const path = new Path2D(); b.top.forEach(([t, yy], j) => j ? path.lineTo(xOf(t), yOf(yy)) : path.moveTo(xOf(t), yOf(yy)));
+      for (const [t, yy] of [...b.bot].reverse()) path.lineTo(xOf(t), yOf(yy)); path.closePath();
+      ctx.fillStyle = b.h.fill; ctx.fill(path);
+      if (b.of) { ctx.fillStyle = hatchOf(b.of); ctx.fill(path); }
+      continue;
+    }
     ctx.fillStyle = b.h.fill; ctx.fillRect(x, y, w, h);
     if (b.of) { ctx.fillStyle = hatchOf(b.of); ctx.fillRect(x, y, w, h); }
   }
@@ -138,15 +156,15 @@ function draw() {
     const x0 = xOf(c.a), x1 = xOf(c.b);
     for (let j = 1; j < c.runs.length; j++) {
       const r = c.runs[j], q = c.runs[j - 1];
-      if (Math.abs(q.y1 - r.y0) > EPS) continue;
-      const y = yOf(r.y0);
-      (q.h === r.h ? thin : thick).moveTo(x0, y); (q.h === r.h ? thin : thick).lineTo(x1, y);
+      if (Math.abs(q.y1 - r.y0) > EPS || Math.abs(q.y1e - r.y0e) > EPS) continue;
+      (q.h === r.h ? thin : thick).moveTo(x0, yOf(r.y0)); (q.h === r.h ? thin : thick).lineTo(x1, yOf(r.y0e));
     }
     if (k === 0) return;
-    const pr = COLS[k - 1].runs, cu = c.runs, ys = [...new Set([...pr, ...cu].flatMap(r => [r.y0, r.y1]))].sort((a, b) => a - b);
+    // where the column before ends and this one starts
+    const pr = COLS[k - 1].runs, cu = c.runs, ys = [...new Set([...pr.flatMap(r => [r.y0e, r.y1e]), ...cu.flatMap(r => [r.y0, r.y1])])].sort((a, b) => a - b);
     for (let j = 0; j < ys.length - 1; j++) {
       const m = (ys[j] + ys[j + 1]) / 2;
-      const p = pr.find(r => r.y0 <= m && m < r.y1), q = cu.find(r => r.y0 <= m && m < r.y1);
+      const p = pr.find(r => r.y0e <= m && m < r.y1e), q = cu.find(r => r.y0 <= m && m < r.y1);
       if (!p || !q || p.key === q.key) continue;
       const path = p.h === q.h ? thin : thick;
       path.moveTo(x0, yOf(ys[j])); path.lineTo(x0, yOf(ys[j + 1]));
@@ -243,21 +261,23 @@ function hit(mx, my) {
   if (!p) return null;
   const t = tOf(mx); if (t < T0 || t > NOW) return null;
   const g = segAt(p, t);
-  const ls = lanesOf(p, g), l = ls.find(l => r < l.y1) || ls[ls.length - 1];
-  return { p, g, h: H[l.id], w: l.w, y0: l.y0, y1: l.y1, t, run: runOf(p, g, l.id, l.y0, l.y1) };
+  const ls = lanesOf(p, g, t).filter(l => l.y1 - l.y0 > 1e-6), l = ls.find(l => r < l.y1) || ls[ls.length - 1];
+  return { p, g, h: H[l.id], w: l.w, y0: l.y0, y1: l.y1, t, run: runOf(p, g, l.id, (l.y0 + l.y1) / 2, t) };
 }
 // a period's lanes as drawn: touching lanes of the same ruler (Prussia's annexations of 1866) count as one
-function lanesOf(p, g) {
-  const out = []; let y = p.y;
-  g.hs.forEach(([id, w], k) => { const z = y + g.lh[k], q = out[out.length - 1]; if (q && q.id === id) { q.y1 = z; q.w += w; } else out.push({ id, w, y0: y, y1: z }); y = z; });
+// (at time t: a sloped period's lanes change over time; lanes ramping in or out may have no height)
+function lanesOf(p, g, t = g.a) {
+  const out = [], lh = lhAt(g, t); let y = p.y;
+  hsAt(g, t).forEach(([id, w], k) => { const z = y + lh[k], q = out[out.length - 1]; if (q && q.id === id) { q.y1 = z; q.w += w; } else out.push({ id, w, y0: y, y1: z }); y = z; });
   return out;
 }
 // the block as drawn: the ruler's lanes in this row that join up with the hovered one, through time and across
 // lanes that step up or down, whatever else changed in the row
-function runOf(p, g, id, y0, y1) {
+function runOf(p, g, id, ym, t) {
   const rs = laneRects(p, id), k = p.seg.indexOf(g);
-  const touch = (r, s) => (Math.abs(r.b - s.a) < 1e-9 || Math.abs(s.b - r.a) < 1e-9) && r.y0 < s.y1 - 1e-6 && r.y1 > s.y0 + 1e-6;
-  const start = rs.find(r => r.ka <= k && k <= r.kb && Math.abs(r.y0 - y0) < 1e-6), parts = [start], todo = [start];
+  const meets = (r, s) => Math.abs(r.b - s.a) < 1e-9 && r.y0e < s.y1 - 1e-6 && r.y1e > s.y0 + 1e-6; // r's end against s's start
+  const touch = (r, s) => meets(r, s) || meets(s, r);
+  const start = rs.find(r => r.ka <= k && k <= r.kb && t >= r.a - 1e-9 && t <= r.b + 1e-9 && at(r, 'y0', t) <= ym + 1e-6 && ym <= at(r, 'y1', t) + 1e-6) || rs.find(r => r.ka <= k && k <= r.kb), parts = [start], todo = [start];
   while (todo.length) { const r = todo.pop(); for (const s of rs) if (!parts.includes(s) && touch(r, s)) { parts.push(s); todo.push(s); } }
   const ka = Math.min(...parts.map(r => r.ka)), kb = Math.max(...parts.map(r => r.kb));
   return { a: p.seg[ka].a, b: p.seg[kb].b, s: p.seg[ka].s, e: p.seg[kb].e, parts };
@@ -303,14 +323,14 @@ function showPlace(p, at) {
   const cur = at ? segAt(p, at) : null;
   const tg = p.x ? `<button data-tog="1">${p.open ? 'Collapse rows' : 'Expand rows'}</button>` : '';
   panel.innerHTML = `<div class="top">${crumb(`<b>${esc(p.name)}</b>`)}${tg}</div><h2>${esc(p.name)}</h2><p class="meta">Who ruled the land of today’s ${esc(p.name)}${p.x ? (p.open ? ', in detail' : ', in brief') : ''}</p>
-<ol class="per">${p.seg.map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-i="${p.i}" data-t="${tmid(g)}">${sw(H[hid])}${labelSpan(H[hid], g)}${g.hs.length > 1 ? ` <span class="note">${pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
+<ol class="per">${p.seg.filter(g => g.b > g.a).map(g => `<li class="${g === cur ? 'on' : ''}"><span class="d">${span(g)}</span><div><div class="hs">${g.hs.map(([hid, w]) => `<button data-h="${hid}" data-i="${p.i}" data-t="${tmid(g)}">${sw(H[hid])}${labelSpan(H[hid], g)}${g.hs.length > 1 ? ` <span class="note">${g.sl ? `${pct(w)} → ${pct(g.he.find(x => x[0] === hid)[1])}` : pct(w)}</span>` : ''}</button>`).join('')}</div>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div></li>`).join('')}</ol>`;
 }
 function showHolder(h, at) {
   const held = [];
   for (const p of P) { // periods in a row where its share stays the same run together, whatever else changed there
     let q = null;
-    for (const g of p.seg) {
-      const w = g.hs.reduce((n, [x, s]) => n + (x === h.id ? s : 0), 0);
+    for (const g of p.seg.filter(g => g.b > g.a)) {
+      const w = [g.hs, g.he || []].reduce((m, hs) => Math.max(m, hs.reduce((n, [x, s]) => n + (x === h.id ? s : 0), 0)), 0); // a sloped period: its larger end
       if (!w) { q = null; continue; }
       if (q && Math.abs(q.w - w) < 1e-9) { q.g = { ...q.g, b: g.b, e: g.e }; continue; }
       held.push(q = { p, g: { a: g.a, b: g.b, s: g.s, e: g.e }, w });
@@ -327,16 +347,16 @@ ${h.vr.length ? `<p class="note">${h.vr.map(([a, b, o]) => `Under ${esc(H[o].nam
 function showBox(p, id, t) {
   const h = H[id], gs = boxOf(p, id, t), cur = segAt(p, t), nm = esc(nameAt(h, t));
   const all = { a: gs[0].a, b: gs[gs.length - 1].b, s: gs[0].s, e: gs[gs.length - 1].e }, names = labelSpan(h, all);
-  const share = g => g.hs.reduce((n, [x, w]) => n + (x === id ? w : 0), 0);
+  const share = g => g.hs.reduce((n, [x, w]) => n + (x === id ? w : 0), 0), shareE = g => g.sl ? g.he.reduce((n, [x, w]) => n + (x === id ? w : 0), 0) : share(g);
   // a period's note is written for the whole row: keep it when this ruler held all of it, or when the note names the ruler
   const words = [...new Set([h.name, h.short, ...h.nm.flatMap(x => [x[1], x[2]])].filter(Boolean))];
   const note = g => g.note && (g.hs.length === 1 || words.some(w => g.note.includes(w))) ? g.note : '';
   const items = []; // periods with the same share and no note of their own run together
-  for (const g of gs) { const q = items[items.length - 1]; if (q && !q.note && !note(g) && share(q.g[0]) === share(g)) q.g.push(g); else items.push({ g: [g], note: note(g) }); }
+  for (const g of gs.filter(g => g.b > g.a)) { const q = items[items.length - 1]; if (q && !q.note && !note(g) && !g.sl && !q.g[0].sl && share(q.g[0]) === share(g)) q.g.push(g); else items.push({ g: [g], note: note(g) }); }
   const sp = gg => span({ s: gg[0].s, e: gg[gg.length - 1].e });
   panel.innerHTML = `<div class="top">${crumb(`<button data-p="${p.i}" data-t="${t}">${esc(p.name)}</button>`, `<b>${nm}</b>`)}</div>
 <h2>${nm}</h2><p class="meta">In the land of today’s ${esc(p.name)}, ${span(all)}</p>${names !== nm ? `<p class="note">${names}</p>` : ''}
-<ol class="per">${items.map(({ g, note }) => `<li class="${g.includes(cur) ? 'on' : ''}"><span class="d">${sp(g)}${share(g[0]) < 1 ? ` · ${pct(share(g[0]))} of the land` : ''}</span>${note ? `<p>${esc(note)}</p>` : ''}</li>`).join('')}</ol>
+<ol class="per">${items.map(({ g, note }) => `<li class="${g.includes(cur) ? 'on' : ''}"><span class="d">${sp(g)}${g[0].sl ? ` · ${pct(share(g[0]))} → ${pct(shareE(g[0]))} of the land` : share(g[0]) < 1 ? ` · ${pct(share(g[0]))} of the land` : ''}</span>${note ? `<p>${esc(note)}</p>` : ''}</li>`).join('')}</ol>
 <p class="hs"><button data-h="${id}" data-t="${t}">${sw(h)}Everywhere ${nm} ruled</button></p>`;
 }
 function select(s) {
