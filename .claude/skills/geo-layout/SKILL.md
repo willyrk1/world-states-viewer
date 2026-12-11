@@ -112,17 +112,23 @@ There is no `--write`: edit `geo/data.js` by hand.
   treaties), shares rounded so every lane is about 5% or more, and smaller colonies named in the notes instead. So a boundary
   moves only when a share changes or a small ruler comes or goes, and there is no need to pad periods to the same lane
   count (an earlier steady.mjs did that; it was retired).
-- **The score can't see a ruler split within one row** when its biggest block is elsewhere: every piece already costs
-  its height, joined or not (Spain's pieces in the US row cost the same in all 5040 lane orders, because Spain's main
-  block is in South America). The user still sees separate blocks (2026-12-10). For a row with many lanes, also count,
-  per lane order, the years × (pieces − 1) of each ruler inside the row, and pick the order with the fewest.
+- **No breaks inside a row, ever** (the user's rule, 2026-12-10: "all chronologically consecutive blocks like that
+  should stay together everywhere"). Between back-to-back periods a ruler must not jump: one of its pieces ending while
+  a new one starts that doesn't touch it. (A piece just ending, or a new piece elsewhere, like Prussia annexing
+  Hanover, is fine.) geoLayout lists them as BREAKS, the score adds 50 each, `node build.mjs` prints them as warnings
+  in both views, and `node geo/lanes.mjs <region> --apply` fixes them by reordering lanes with the fewest changes (run
+  it until it reports 0 changes). Breaks win over joins to neighbouring rows: making the US and Canada rows break-free
+  cost the cross-row join of France, and Britain got joined instead (on top of the US row, at the bottom of Canada's).
+  Europe's cross-row score rose about 3% when every row was fixed. After editing a row, run the build and fix any
+  break it reports before anything else.
 - **Similar colours read as one ruler.** Fills are 84% light, so hues 10° apart look the same: the Dutch Republic
   (25°) read as Spain (15°) in the US row, and it is now 32°/100%. Check with a colour difference (ΔE, about 10 or more)
   when two rulers can sit side by side.
 
 ## 4. Verify and commit
 
-1. `node geo/score.mjs`: the score you expected, and no new big stacks.
+1. `node build.mjs`: 0 errors and 0 breaks (else `node geo/lanes.mjs <region> --apply`). `node geo/score.mjs`: the
+   score you expected, and no new big stacks.
 2. `node build.mjs`: `places view: ... 0 errors`, writes `geo.html`.
 3. Open `http://localhost:8137/geo.html?debug` and look: one label per ruler you meant to join, lanes in readable
    order, labels still fitting. If the pane lost its tab, `preview_start` with name `timeline` again.

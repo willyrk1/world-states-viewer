@@ -9,7 +9,8 @@
 //   node geo/score.mjs --open a,b|all  score with these places expanded (default: all collapsed, as the page opens)
 // Score: at each moment, a ruler shown as two or more separate stacks of rows costs the height of every stack but the
 // tallest, for as long as it lasts, in row-years (see geoLayout in geo/layout.js). Lower is better. The report leaves
-// out stacks costing under half a row-year.
+// out stacks costing under half a row-year. A break inside a row (a ruler whose lanes in two periods in a row don't
+// touch, so it shows as two blocks) costs 50 more each, and is listed first.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -38,6 +39,7 @@ const start = { order: want ? [...want, ...ORIG.map((_, i) => i).filter(i => !wa
 
 function report(L) {
   console.log(`${REG.title}: score ${L.score} (${L.splits} split-off stacks)`);
+  for (const b of L.BREAKS) console.log(`  break  ${b.h.id}: ${b.p.name} at ${Math.floor(b.t)} (its lanes before and after don't touch; costs 50)`);
   for (const sp of L.SPLITS) if (sp.cost >= .5)
     console.log(`  ${String(Math.round(sp.cost)).padStart(5)}  ${sp.h.id}: ${Math.floor(sp.a)}–${Math.floor(sp.b)} in ${sp.rows.map(r => L.P[r].name).join(', ')}`);
 }

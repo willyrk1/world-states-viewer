@@ -201,7 +201,7 @@ geoRegion('me', 'Middle East & North Africa', {
     ['1534-11-30', 'ott', 'Suleiman took Baghdad; Basra submitted in 1538.'],
     ['1623-01-14', 'ir', 'Abbas I took Baghdad.'],
     ['1638-12-25', 'ott', 'Murad IV retook Baghdad; the Treaty of Zuhab (1639) fixed the border. Georgian Mamluk pashas ruled Baghdad in 1747–1831 with little control from Constantinople.'],
-    ['1914-11-22', [['ott', .8], ['uk', .2]], 'The British took Basra.'],
+    ['1914-11-22', [['uk', .2], ['ott', .8]], 'The British took Basra.'],
     ['1917-03-11', [['uk', .6], ['ott', .4]], 'The British took Baghdad.'],
     ['1918-11-07', 'uk', 'Mosul occupied after the Armistice of Mudros; a British mandate from 1920.'],
     ['1921-08-23', 'iq', 'Faisal I crowned; under the British mandate until 1932. Britain occupied Iraq again in 1941–47.'],

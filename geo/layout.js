@@ -193,7 +193,24 @@ function geoLayout(GEO, NOW, open = new Set()) {
     }
     for (const k of Object.keys(openSp)) if (!seen.has(k)) delete openSp[k];
   });
+  // Breaks inside a row: where one period follows another, a ruler in both must carry on as one block: a break is one
+  // of its pieces ending while a new piece starts that doesn't touch it (a jump). A piece just ending (Denmark taking
+  // Holstein from the Empire's states) or a new piece elsewhere (Prussia annexing Hanover) is not a break. The user wants that everywhere
+  // (2026-12-10): England's US lane jumping when France arrived read as two rulers. Each break costs BREAKW.
+  const BREAKW = 50, BREAKS = [];
+  const ov = (r, s) => r.y0 < s.y1 - EPS && s.y0 < r.y1 - EPS;
+  for (const p of P) {
+    const runs = g => { const out = []; let y = p.y; g.hs.forEach(([id], j) => { const z = y + g.lh[j], q = out[out.length - 1]; if (q && q.id === id) q.y1 = z; else out.push({ id, y0: y, y1: z }); y = z; }); return out; };
+    for (let k = 1; k < p.seg.length; k++) {
+      const A = runs(p.seg[k - 1]), B = runs(p.seg[k]);
+      for (const id of new Set(A.map(r => r.id))) {
+        const a = A.filter(r => r.id === id), b = B.filter(r => r.id === id);
+        if (a.some(r => !b.some(q => ov(r, q))) && b.some(q => !a.some(r => ov(r, q)))) BREAKS.push({ p, h: H[id], t: p.seg[k].a });
+      }
+    }
+  }
+  score += BREAKW * BREAKS.length;
   for (const sp of SPLITS) sp.rows = P.filter(p => p.y < sp.y1 - EPS && p.y + p.h > sp.y0 + EPS).map(p => p.i);
   SPLITS.sort((p, q) => q.cost - p.cost);
-  return { H, P, PH, T0, D, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS, SPLITS, score: Math.round(score), splits: SPLITS.length };
+  return { H, P, PH, T0, D, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS, SPLITS, BREAKS, score: Math.round(score), splits: SPLITS.length };
 }

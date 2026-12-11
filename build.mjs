@@ -126,7 +126,17 @@ for (const p of GEO.regions.flatMap(r => r.places)) {
 }
 for (const e of gerr) console.error('error (geo):', e);
 for (const id of Object.keys(GEO.holders)) if (!used.has(id) && !Object.values(GEO.holders).some(h => h.grp === id)) gerr.push(`holder ${id}: not used by any place`);
-console.log(`places view: ${GEO.regions.map(r => `${r.id} ${r.places.length}`).join(', ')} places, ${Object.keys(GEO.holders).length} rulers: ${gerr.length} errors`);
+// breaks inside a row (a ruler's block jumping between back-to-back periods; see geoLayout), in both views, in a
+// fresh context since the layout annotates the data
+const lctx = vm.createContext({});
+for (const f of [...gfiles, 'geo/layout.js']) vm.runInContext(read(f), lctx, { filename: f });
+const gwarn = [];
+for (const r of vm.runInContext('GEO', lctx).regions) for (const open of [new Set(), 'all']) {
+  const L = vm.runInContext('geoLayout', lctx)({ ...vm.runInContext('GEO', lctx), places: r.places }, new Date().getFullYear(), open);
+  for (const b of L.BREAKS) gwarn.push(`${r.id}/${b.p.id}: ${b.h.id} jumps to a lane that doesn't touch its last one at ${Math.floor(b.t)} (${open === 'all' ? 'detailed' : 'brief'} view); reorder the lanes`);
+}
+for (const w of gwarn) console.warn('warning (geo):', w);
+console.log(`places view: ${GEO.regions.map(r => `${r.id} ${r.places.length}`).join(', ')} places, ${Object.keys(GEO.holders).length} rulers: ${gerr.length} errors, ${gwarn.length} breaks`);
 if (gerr.length) process.exit(1);
 
 // ---- build ----
