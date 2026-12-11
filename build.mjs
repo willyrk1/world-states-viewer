@@ -32,7 +32,7 @@ for (const reg of REGIONS) {
     for (const [k, v] of [['start', s], ['end', e]]) if (v != null && !DATE.test(v)) errors.push(`${at}: bad ${k} date '${v}'`);
     if (s && e && num(e) < num(s)) errors.push(`${at}: ends before it starts`);
     if (e && num(e) < num(String(DISPLAY.startYear))) warnings.push(`${at}: ends before the chart starts (${DISPLAY.startYear})`);
-    const known = new Set(['f', 't', 'r', 'n', 'lim', 'q', 'note', 'aka']);
+    const known = new Set(['f', 't', 'r', 'n', 'lim', 'q', 'note', 'aka', 'began', 'ended']);
     for (const k of Object.keys(o)) if (!known.has(k)) warnings.push(`${at}: unknown option '${k}'`);
     if (o.q && !/^Q\d+$/.test(o.q)) errors.push(`${at}: q must look like 'Q123'`);
     if (o.n) {

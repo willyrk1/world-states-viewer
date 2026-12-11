@@ -10,6 +10,7 @@
 //   opts.lim limited recognition (drawn dashed)
 //   opts.q   Wikidata item, e.g. 'Q213'. wikidata/check.mjs compares dates and links against it.
 //   opts.note, opts.aka (search aliases)
+//   opts.began, opts.ended: one line on what happened on the start / end date (left out where the date is vague)
 // How a state is drawn (hide, order, nesting, boxes, tags, colour) is set in display.js, not here.
 
 // Regions, in display order. Each region's states live in data/<id>.js.

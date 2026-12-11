@@ -63,7 +63,7 @@ const ENT = {}, L = [];
     const x = {
       id, name, reg, s, e, a: s ? Math.max(D(s), T0) : T0, b: e ? D(e) : null, pre: !s || D(s) < T0,
       f: keep(o.f, id), t: keep(o.t, id), r: o.r && known.has(o.r) ? o.r : undefined,
-      lim: !!o.lim, note: o.note || '', aka: o.aka || '', nm: o.n, q: o.q,
+      lim: !!o.lim, note: o.note || '', aka: o.aka || '', nm: o.n, q: o.q, began: o.began || '', ended: o.ended || '',
     };
     ENT[id] = x; L.push(x);
   }
@@ -490,7 +490,8 @@ function clamp() {
 }
 const lineY = it => AX + top(it) - v.sy + hOf(it) * (v.rh >= 13 ? 0.72 : 0.5);
 let sel = null, hov = null, hiE = new Set(), dirty = false;
-const req = () => { if (!dirty) { dirty = true; requestAnimationFrame(draw); } };
+let booted = false; // the hash is only written once the boot has read it
+const req = () => { if (!dirty) { dirty = true; requestAnimationFrame(draw); } queueHash(); };
 
 // ---------- drawing ----------
 function boxGeo(it) {
@@ -768,7 +769,26 @@ function select(s, nav) {
   if (nav) panel.classList.remove('min');
   panel.scrollTop = 0; req();
 }
-function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (_) {} }
+// ---------- link to this view ----------
+// The hash says what is selected and where the view is, so a bookmark opens the same view:
+// #s-france&y=1500,1800&rh=20&top=s-gaul,0.3 (y: first and last year on screen, on the number line; rh: row height;
+// top: the row at the top edge, named by a state of its row or h-<region> for a header, and how far below its top
+// in rows). A link with only the selection (#s-france, #velvet-divorce) zooms to it as before.
+let hashSel = '', hashTimer = 0;
+const rowKey = it => it.k === 'h' ? 'h-' + it.reg : 's-' + it.c.ents[0].id.replace(/_/g, '-');
+function viewHash() {
+  let an = null;
+  for (const it of ORDER) { if (it.k !== 'h' && !(it.k === 'r' && it.f > 0.01)) continue; if (top(it) > v.sy + 0.5) break; an = it; }
+  const r = n => +n.toFixed(v.ppy > 200 ? 3 : 2);
+  return `y=${r(v.x0)},${r(T(W))}&rh=${+v.rh.toFixed(1)}` + (an ? `&top=${rowKey(an)},${+((v.sy - top(an)) / v.rh).toFixed(2)}` : '');
+}
+function writeHash() {
+  hashTimer = 0; if (anim) { queueHash(); return; }   // wait for a move to finish
+  const h = (hashSel ? hashSel + '&' : '') + viewHash();
+  if (location.hash.slice(1) !== h) try { history.replaceState(null, '', '#' + h); } catch (_) {}
+}
+function queueHash() { if (booted && !hashTimer) hashTimer = setTimeout(writeHash, 300); }
+function setHash(h) { hashSel = h; queueHash(); }
 function evRow(e) { return `<li data-e="${esc(e.id)}"><span class="d">${esc(fmtD(e.a))}</span><span${e.kind === 'rename' ? ' class="auto"' : ''}>${esc(e.n)}</span></li>`; }
 function renderHome() {
   // grouped by decade: 1–9 BC, AD 1–9, 10s, ...; 750s BC = 759–750 BC
@@ -789,6 +809,7 @@ function renderEntity(x) {
  <h2>${esc(x.name)}${x.lim ? '<span class="lim">limited recognition</span>' : ''}</h2>
  <p class="meta"><span class="sw" style="background:${colorOf(x)}"></span>${esc(REGIONS.find(r => r.id === x.reg).name)} · ${esc(span(x))}</p>
  ${x.note ? `<p>${esc(x.note)}</p>` : ''}
+ ${x.began || x.ended ? `<h3>${x.began && x.ended ? 'Beginning and end' : x.began ? 'Beginning' : 'End'}</h3><ol class="ev be">${x.began ? `<li><span class="d">${esc(fmtD(x.s))}</span><span>${esc(x.began)}</span></li>` : ''}${x.ended ? `<li><span class="d">${esc(fmtD(x.e))}</span><span>${esc(x.ended)}</span></li>` : ''}</ol>` : ''}
  ${x.seg.length > 1 ? `<h3>Names</h3><ol class="ev">${x.seg.map((g, j) => `<li style="cursor:default"><span class="d">${j ? esc(fmtD(x.nm[j][0])) : esc(before)}</span><span>${esc(g.n)}</span></li>`).join('')}</ol>` : ''}
  <h3>Came from</h3>${from.length ? `<div class="lnk">${from.map(y => chip(y, x.a)).join('')}</div>` : `<p class="meta">${x.pre && !x.s ? 'Existed before ' + T0S : 'No predecessor state in this dataset'}</p>`}
  <h3>Led to</h3>${to.length ? `<div class="lnk">${to.map(y => chip(y, x.t.includes(y.id) ? end(x) : y.a)).join('')}</div>` : `<p class="meta">${x.b == null ? 'Still exists' : 'Dissolved'}</p>`}
@@ -1102,12 +1123,19 @@ if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
 theme(); recolor(); resize(); v.ppy = minP(); v.x0 = T0 - 3; clamp();
 setDock(nst.docked !== false);
 function fromHash() {
-  const h = decodeURIComponent(location.hash.slice(1)), sid = h.slice(2).replace(/-/g, '_');
-  if (h.startsWith('s-') && ENT[sid]) select({ type: 's', id: sid }, true);
-  else if (EVI[h]) select({ type: 'e', id: h }, true);
-  else select(null);
+  const ps = decodeURIComponent(location.hash.slice(1)).split('&'), h = ps[0].includes('=') ? '' : ps.shift(), sid = h.slice(2).replace(/-/g, '_');
+  const kv = Object.fromEntries(ps.map(p => { const i = p.indexOf('='); return [p.slice(0, i), p.slice(i + 1)]; }));
+  const ys = (kv.y || '').split(',').map(Number), view = ys.length === 2 && ys.every(isFinite) && ys[1] > ys[0];
+  const s = h.startsWith('s-') && ENT[sid] ? { type: 's', id: sid } : EVI[h] ? { type: 'e', id: h } : null;
+  if (!view) { select(s, !!s); return; }
+  anim = null; select(s, false);
+  if (+kv.rh) v.rh = +kv.rh;
+  v.ppy = W / (ys[1] - ys[0]); clamp(); v.x0 = ys[0]; clamp();
+  placeRows(foldTargets(v.x0, v.ppy));     // the rows as they fit these years, so the top row lands where it was
+  const [k, off] = (kv.top || '').split(','), an = k && ORDER.find(it => (it.k === 'h' || it.k === 'r') && rowKey(it) === k);
+  v.sy = an ? top(an) + (+off || 0) * v.rh : 0; clamp(); req();
 }
-fromHash(); window.addEventListener('hashchange', fromHash);
+fromHash(); window.addEventListener('hashchange', fromHash); booted = true; queueHash();
 tour.auto();
 if (document.fonts) document.fonts.ready.then(req);
 }

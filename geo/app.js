@@ -42,7 +42,7 @@ if (DEBUG) for (const sp of L.SPLITS) if (sp.cost >= .5)
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
 const tip = document.getElementById('tip'), panel = document.getElementById('panel');
 const v = { x0: T0, ppy: 4, rh: 30, sy: 0 };
-let W = 0, HT = 0, LW = 170, hatch = {}, sel = null, hov = null, raf = 0;
+let W = 0, HT = 0, LW = 170, hatch = {}, sel = null, hov = null, raf = 0, booted = false, hashTimer = 0;
 const chartW = () => W - LW;
 const minP = () => chartW() / (NOW - T0 + 4);
 const xOf = t => LW + (t - v.x0) * v.ppy;
@@ -63,7 +63,7 @@ function resize() {
   LW = Math.min(Math.max(...P.map(p => ctx.measureText(p.name).width)) + 26, W * .4);
   clamp(); req();
 }
-const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); queueHash(); };
 function zoomX(f, cx = LW + chartW() / 2) { const t = tOf(cx); v.ppy *= f; clamp(); v.x0 = t - (cx - LW) / v.ppy; clamp(); req(); }
 function zoomY(f) { const r = (v.sy + (HT - AX) / 2) / v.rh; v.rh = Math.min(Math.max(v.rh * f, 12), 72); v.sy = r * v.rh - (HT - AX) / 2; clamp(); req(); }
 function fitAll() { v.rh = Math.min(Math.max((HT - AX - 24) / PH, 18), 44); v.sy = 0; v.ppy = minP(); v.x0 = T0 - 2; clamp(); req(); }
@@ -332,11 +332,13 @@ function showBox(p, id, t) {
   const words = [...new Set([h.name, h.short, ...h.nm.flatMap(x => [x[1], x[2]])].filter(Boolean))];
   const note = g => g.note && (g.hs.length === 1 || words.some(w => g.note.includes(w))) ? g.note : '';
   const items = []; // periods with the same share and no note of their own run together
-  for (const g of gs) { const q = items[items.length - 1]; if (q && !q.note && !note(g) && share(q.g[0]) === share(g)) q.g.push(g); else items.push({ g: [g], note: note(g) }); }
+  // the first period's note tells how this ruler came in, and the next period's how it left: both concern it, so always show them
+  for (const g of gs) { const q = items[items.length - 1], n = g === gs[0] ? g.note : note(g); if (q && !q.note && !n && share(q.g[0]) === share(g)) q.g.push(g); else items.push({ g: [g], note: n }); }
+  const nx = p.seg[p.seg.indexOf(gs[gs.length - 1]) + 1];
   const sp = gg => span({ s: gg[0].s, e: gg[gg.length - 1].e });
   panel.innerHTML = `<div class="top">${crumb(`<button data-p="${p.i}" data-t="${t}">${esc(p.name)}</button>`, `<b>${nm}</b>`)}</div>
 <h2>${nm}</h2><p class="meta">In the land of today’s ${esc(p.name)}, ${span(all)}</p>${names !== nm ? `<p class="note">${names}</p>` : ''}
-<ol class="per">${items.map(({ g, note }) => `<li class="${g.includes(cur) ? 'on' : ''}"><span class="d">${sp(g)}${share(g[0]) < 1 ? ` · ${pct(share(g[0]))} of the land` : ''}</span>${note ? `<p>${esc(note)}</p>` : ''}</li>`).join('')}</ol>
+<ol class="per">${items.map(({ g, note }) => `<li class="${g.includes(cur) ? 'on' : ''}"><span class="d">${sp(g)}${share(g[0]) < 1 ? ` · ${pct(share(g[0]))} of the land` : ''}</span>${note ? `<p>${esc(note)}</p>` : ''}</li>`).join('')}${nx?.note ? `<li><span class="d">Ended ${fmtD(nx.s)}</span><p>${esc(nx.note)}</p></li>` : ''}</ol>
 <p class="hs"><button data-h="${id}" data-t="${t}">${sw(h)}Everywhere ${nm} ruled</button></p>`;
 }
 function select(s) {
@@ -504,12 +506,40 @@ function go(r, hash = '') {
 const rsel = document.getElementById('reg');
 rsel.innerHTML = GEO.regions.map(r => `<option value="${r.id}"${r === REG ? ' selected' : ''}>${esc(r.title)}</option>`).join('');
 rsel.onchange = () => go(rsel.value);
+// ---------- link to this view ----------
+// The hash says what is selected and where the view is, so a bookmark opens the same view (the region and
+// ?brief are in the query): #p=fr&h=ott&t=1520.5&y=1450,1650&rh=30&top=hu,0.5
+//   p=place: a country's history; h=ruler: everywhere it ruled; both: that ruler's time in that country (a block);
+//   t: the year picked; y: first and last year on screen; rh: row height; top: the country at the top edge and
+//   how far below its top, in rows. A link with no y (a search hit from another region) brings the selection into view.
+function selHash() {
+  const s = sel; if (!s) return '';
+  const t = s.t == null || !isFinite(s.t) ? '' : `&t=${+s.t.toFixed(2)}`;
+  return s.type === 'h' ? `h=${s.id}${t}` : `p=${P[s.i].id}${s.type === 'b' ? '&h=' + s.id : ''}${t}`;
+}
+function viewHash() {
+  const r = v.sy / v.rh, p = placeAt(r) || P[P.length - 1];
+  return `y=${+v.x0.toFixed(2)},${+tOf(W).toFixed(2)}&rh=${+v.rh.toFixed(1)}` + (p ? `&top=${p.id},${+(r - p.y).toFixed(2)}` : '');
+}
+function writeHash() {
+  hashTimer = 0; const s = selHash(), h = (s ? s + '&' : '') + viewHash();
+  if (location.hash.slice(1) !== h) history.replaceState(history.state, '', location.pathname + location.search + '#' + h);
+}
+function queueHash() { if (booted && !hashTimer) hashTimer = setTimeout(writeHash, 300); }
 function fromHash() {
   const hp = new URLSearchParams(location.hash.slice(1)); if (!hp.size) return;
-  history.replaceState(history.state, '', location.pathname + location.search);
-  const t = hp.get('t') ? Math.min(Math.max(+hp.get('t'), T0), NOW) : null, p = P.find(p => p.id === hp.get('p'));
-  if (hp.get('h') && H[hp.get('h')]) { select({ type: 'h', id: hp.get('h'), t: t ?? NOW }); const i = P.findIndex(p => segHas(p, hp.get('h'), t)); if (i >= 0) reveal(i, t ?? NOW); }
-  else if (p) { select({ type: 'p', i: p.i, t }); if (t != null) reveal(p.i, t); if (hp.has('e')) panel.querySelector('li.on')?.scrollIntoView({ block: 'center' }); }
+  const ys = (hp.get('y') || '').split(',').map(Number), view = ys.length === 2 && ys.every(isFinite) && ys[1] > ys[0];
+  if (view) {
+    if (+hp.get('rh')) v.rh = Math.min(Math.max(+hp.get('rh'), 12), 72);
+    v.ppy = chartW() / (ys[1] - ys[0]); clamp(); v.x0 = ys[0]; clamp();
+    const [k, off] = (hp.get('top') || '').split(','), tp = P.find(p => p.id === k);
+    v.sy = tp ? (tp.y + Math.min(+off || 0, tp.h)) * v.rh : 0; clamp(); req();
+  }
+  const t = hp.get('t') ? Math.min(Math.max(+hp.get('t'), T0), NOW) : null, p = P.find(p => p.id === hp.get('p')), hid = H[hp.get('h')] ? hp.get('h') : null;
+  if (p && hid) { select({ type: 'b', i: p.i, id: hid, t: t ?? NOW }); if (!view) reveal(p.i, t ?? NOW); }
+  else if (hid) { select({ type: 'h', id: hid, t: t ?? NOW }); const i = P.findIndex(p => segHas(p, hid, t)); if (i >= 0 && !view) reveal(i, t ?? NOW); }
+  else if (p) { select({ type: 'p', i: p.i, t }); if (t != null && !view) reveal(p.i, t); if (hp.has('e')) panel.querySelector('li.on')?.scrollIntoView({ block: 'center' }); }
+  else select(null);
 }
 const segHas = (p, id, t) => p.seg.some(g => (t == null || (g.a <= t && t < g.b)) && g.hs.some(x => x[0] === id));
 
@@ -518,5 +548,7 @@ document.getElementById('sub').textContent = `${REG.title}, ${T0} to today: rows
 document.title = `${REG.title}: who ruled this land? · World States Timeline`;
 if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
 theme(); resize(); fitAll(); syncOpen(); intro(); fromHash();
-if (document.fonts) document.fonts.ready.then(() => { resize(); });
+addEventListener('hashchange', fromHash); booted = true; queueHash();
+// the names column is measured again in the web font; keep the years on screen as they were (as a link gave them)
+if (document.fonts) document.fonts.ready.then(() => { const a = v.x0, b = tOf(W); resize(); v.ppy = chartW() / (b - a); clamp(); v.x0 = a; clamp(); req(); });
 }

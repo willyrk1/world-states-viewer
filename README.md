@@ -6,6 +6,8 @@ The years navigator in the header shows all the years with the span on screen hi
 
 The first visit shows a four-step tour (reading the chart, moving around, the years navigator, search); the ? button in the header or the ? key shows it again. It is skipped when the link opens a state or event, and once seen it is remembered in the browser (`wst-tour`).
 
+The address keeps up with the view, so a bookmark or a shared link opens exactly what was on screen: `#s-france&y=1463.54,1859.6&rh=17&top=s-monaco,0.26` is the selection (a state `s-<id>` or an event id), the first and last year shown (`y`, on the chart's number line), the row height (`rh`) and the row at the top edge with how far down it is in rows (`top`, a state of that row or `h-<region>` for a region header). A link with only the selection (`#s-france`, `#velvet-divorce`) zooms to it as before. The places view does the same: `geo.html?r=af#p=hungary&h=ott&t=1600&y=1450,1700&rh=40&top=serbia,0.5` (`p` a country, `h` a ruler, both a block, `t` the year picked; the region and `?brief` stay in the query).
+
 Rows fit the years shown: a row with nothing in those years closes up, so panning to AD 300 does not leave a screen of empty rows. Rows open and close as you pan or zoom; the selected state's row (or an event's) stays open. The Fit rows button turns this off to keep every row in place; the choice is remembered in the browser.
 
 Live version (v18.1, from 3100 BC): https://willyrk1.github.io/world-states-viewer/ (published with GitHub Pages from `main`; older versions under `versions/`, e.g. https://willyrk1.github.io/world-states-viewer/versions/v8.html). The earlier claude.ai artifact (https://claude.ai/artifact/KuqdfU9ScW43rahFxHc6fh) is frozen at v8.4.
@@ -53,6 +55,7 @@ Each state is `[id, name, start, end, opts]`:
 - `opts.lim`: limited recognition (drawn dashed)
 - `opts.q`: the Wikidata item, e.g. `'Q170174'`
 - `opts.note`, `opts.aka` (search aliases)
+- `opts.began`, `opts.ended`: one short line on what happened on the start / end date ("Lost the Gothic War: …", "Annexed by Prussia after …"), shown under **Beginning and end** in the details panel. Left out where the date is approximate or nothing marks it.
 
 Events are `{id, n, aka, a, b, ids, d}`: id (letters/digits/hyphens, used as the URL `#hash`), name, aliases, start and end dates, the states involved, and a description.
 
