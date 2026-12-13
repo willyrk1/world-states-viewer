@@ -492,6 +492,10 @@ document.getElementById('zy+').onclick = () => zoomY(1.2);
 document.getElementById('zy-').onclick = () => zoomY(1 / 1.2);
 document.getElementById('fit').onclick = fitAll;
 document.getElementById('ptog').onclick = () => panel.classList.toggle('min');
+// On a phone the header (search and controls) folds to one line so the chart gets the screen; the button opens it again.
+const hdr = document.querySelector('header'), htog = document.getElementById('htog');
+function foldHeader(min) { hdr.classList.toggle('min', min); htog.textContent = min ? 'Search & controls' : 'Hide controls'; htog.setAttribute('aria-expanded', String(!min)); }
+htog.onclick = () => foldHeader(!hdr.classList.contains('min'));
 new ResizeObserver(resize).observe(stage);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { theme(); select(sel); });
 
@@ -546,7 +550,7 @@ const segHas = (p, id, t) => p.seg.some(g => (t == null || (g.a <= t && t < g.b)
 // ---------- boot ----------
 document.getElementById('sub').textContent = `${REG.title}, ${T0} to today: rows are today’s countries, blocks the states that ruled them`;
 document.title = `${REG.title}: who ruled this land? · World States Timeline`;
-if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
+if (matchMedia('(max-width:820px)').matches) { panel.classList.add('min'); foldHeader(true); }
 theme(); resize(); fitAll(); syncOpen(); intro(); fromHash();
 addEventListener('hashchange', fromHash); booted = true; queueHash();
 // the names column is measured again in the web font; keep the years on screen as they were (as a link gave them)

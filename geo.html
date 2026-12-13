@@ -62,13 +62,18 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 .crumb button{min-height:28px;min-width:0;padding:0 8px;font-size:13px}
 .crumb b{color:var(--ink);padding:0 4px}
 .top a{margin-left:auto;font-size:13px;color:var(--muted)}
-#ptog{display:none}
+#ptog,#htog{display:none}
 @media(max-width:820px){
  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
  aside{border-left:0;border-top:1px solid var(--line);max-height:38vh;padding:10px 16px 20px}
  aside.min{max-height:46px;overflow:hidden}
  #ptog{display:block;position:absolute;right:10px;bottom:10px;z-index:6;min-height:36px;font-size:13px}
  .grp span{display:none}
+ header{gap:8px 12px;padding:8px 12px}
+ .ttl{flex:1 1 200px}
+ #htog{display:block;flex:none;min-height:34px;font-size:13px}
+ header.min .srch,header.min .ctl,header.min .sub{display:none}
+ header.min h1{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
@@ -77,6 +82,7 @@ ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 <div id="app">
 <header>
  <div class="ttl"><h1>Who ruled this land?</h1><p class="sub" id="sub"></p></div>
+ <button id="htog" aria-expanded="true">Hide controls</button>
  <div class="srch"><input id="q" type="search" placeholder="Search a country, ruler or event, e.g. Campo Formio" autocomplete="off" aria-label="Search countries, rulers and events"><ul id="res" role="listbox"></ul></div>
  <div class="ctl">
   <select id="reg" aria-label="Region"></select>
@@ -3391,6 +3397,10 @@ document.getElementById('zy+').onclick = () => zoomY(1.2);
 document.getElementById('zy-').onclick = () => zoomY(1 / 1.2);
 document.getElementById('fit').onclick = fitAll;
 document.getElementById('ptog').onclick = () => panel.classList.toggle('min');
+// On a phone the header (search and controls) folds to one line so the chart gets the screen; the button opens it again.
+const hdr = document.querySelector('header'), htog = document.getElementById('htog');
+function foldHeader(min) { hdr.classList.toggle('min', min); htog.textContent = min ? 'Search & controls' : 'Hide controls'; htog.setAttribute('aria-expanded', String(!min)); }
+htog.onclick = () => foldHeader(!hdr.classList.contains('min'));
 new ResizeObserver(resize).observe(stage);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { theme(); select(sel); });
 
@@ -3445,7 +3455,7 @@ const segHas = (p, id, t) => p.seg.some(g => (t == null || (g.a <= t && t < g.b)
 // ---------- boot ----------
 document.getElementById('sub').textContent = `${REG.title}, ${T0} to today: rows are today’s countries, blocks the states that ruled them`;
 document.title = `${REG.title}: who ruled this land? · World States Timeline`;
-if (matchMedia('(max-width:820px)').matches) panel.classList.add('min');
+if (matchMedia('(max-width:820px)').matches) { panel.classList.add('min'); foldHeader(true); }
 theme(); resize(); fitAll(); syncOpen(); intro(); fromHash();
 addEventListener('hashchange', fromHash); booted = true; queueHash();
 // the names column is measured again in the web font; keep the years on screen as they were (as a link gave them)
