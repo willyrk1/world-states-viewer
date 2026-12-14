@@ -51,3 +51,66 @@ export function loadData() {
   for (const reg of REGIONS) for (const [id, name, s, e, o = {}] of DATA[reg.id] || []) states.push({ id, name, s, e, o, reg: reg.id });
   return { REGIONS, DATA, EVENTS, states };
 }
+
+const itemSet = ids => `VALUES ?s { ${ids.map(i => 'wd:' + i).join(' ')} }`;
+
+// Label, sitelinks, coordinates, inception and dissolution, classes and succession links for a list of QIDs.
+export async function fetchDetails(ids, label) {
+  const where = itemSet(ids);
+  // 1. label, sitelinks, coordinates, continent
+  const base = await sparql(`SELECT DISTINCT ?s ?label ?sl ?coord ?cont WHERE {
+    ${where}
+    ?s wikibase:sitelinks ?sl .
+    OPTIONAL { ?s rdfs:label ?label FILTER(LANG(?label) = "en") }
+    OPTIONAL { ?s wdt:P625 ?coord } OPTIONAL { ?s wdt:P30 ?cont }
+  }`);
+  console.log(label);
+  // 2. inception / dissolution with precision and rank (deprecated statements skipped)
+  const dates = await sparql(`SELECT ?s ?prop ?t ?p ?rank WHERE {
+    ${where}
+    VALUES ?prop { p:P571 p:P576 }
+    ?s ?prop ?st . ?st wikibase:rank ?rank . FILTER(?rank != wikibase:DeprecatedRank)
+    ?st ?psv ?v . VALUES ?psv { psv:P571 psv:P576 } ?v wikibase:timeValue ?t ; wikibase:timePrecision ?p .
+  }`);
+  // 3. classes (instance of)
+  const classes = await sparql(`SELECT ?s ?c ?cl WHERE {
+    ${where}
+    ?s wdt:P31 ?c . OPTIONAL { ?c rdfs:label ?cl FILTER(LANG(?cl) = "en") }
+  }`);
+  // 4. succession links: replaces, replaced by, follows, followed by, (country) capital
+  const links = await sparql(`SELECT ?s ?prop ?o ?ol WHERE {
+    ${where}
+    VALUES ?prop { wdt:P1365 wdt:P1366 wdt:P155 wdt:P156 }
+    ?s ?prop ?o . OPTIONAL { ?o rdfs:label ?ol FILTER(LANG(?ol) = "en") }
+  }`);
+
+  const items = {};
+  const it = s => (items[qid(s)] ??= { q: qid(s), label: null, sitelinks: 0, coord: null, continents: [], inception: [], dissolved: [], classes: [], replaces: [], replacedBy: [], follows: [], followedBy: [] });
+  for (const b of base) {
+    const x = it(b.s.value);
+    x.label = b.label?.value ?? x.label;
+    x.sitelinks = Number(b.sl.value);
+    if (b.coord) { const m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.coord.value); if (m) x.coord = [Number(m[1]), Number(m[2])]; }
+    if (b.cont && !x.continents.includes(qid(b.cont.value))) x.continents.push(qid(b.cont.value));
+  }
+  for (const b of dates) {
+    const x = it(b.s.value), key = b.prop.value.endsWith('P571') ? 'inception' : 'dissolved';
+    const d = wdDate(b.t.value, b.p.value), pref = b.rank.value.endsWith('PreferredRank');
+    if (d && !x[key].some(v => v.d === d)) x[key].push({ d, pref });
+  }
+  for (const b of classes) { const x = it(b.s.value); if (!x.classes.some(c => c.q === qid(b.c.value))) x.classes.push({ q: qid(b.c.value), label: b.cl?.value ?? null }); }
+  const KEY = { P1365: 'replaces', P1366: 'replacedBy', P155: 'follows', P156: 'followedBy' };
+  for (const b of links) {
+    const x = it(b.s.value), k = KEY[b.prop.value.split('/').pop()];
+    if (!x[k].some(o => o.q === qid(b.o.value))) x[k].push({ q: qid(b.o.value), label: b.ol?.value ?? null });
+  }
+  return Object.values(items).sort((a, b) => b.sitelinks - a.sitelinks);
+}
+
+// Load the places view the same way geo.html does: run geo/*.js and read GEO.
+export function loadGeo() {
+  const order = JSON.parse(readFileSync(path.join(ROOT, 'geo', 'files.json'), 'utf8'));
+  const ctx = vm.createContext({});
+  for (const f of order) vm.runInContext(readFileSync(path.join(ROOT, 'geo', f), 'utf8'), ctx, { filename: f });
+  return vm.runInContext('GEO', ctx);
+}

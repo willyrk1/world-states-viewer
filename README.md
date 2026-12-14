@@ -111,9 +111,13 @@ node wikidata/review.mjs          # candidates not yet in data/, as TSV (region 
 node wikidata/review.mjs --stub Q170588   # a data/ line to start from
 node wikidata/find.mjs "Kingdom of Fiji"  # search Wikidata by name
 node wikidata/check.mjs           # where our dates and links disagree with Wikidata
+node wikidata/fetch.mjs geo       # the places view's rulers (q on GEO.holders) into wikidata/cache/geo.json
+node wikidata/geocheck.mjs        # where a ruler's first or last date in the places view disagrees with Wikidata
 ```
 
 Settings are in `wikidata/config.mjs`: the years and notability threshold to fetch, which Wikidata classes are not states, candidates to ignore, and differences you have reviewed and accepted (`ACCEPT`). The cache is committed so the review and check scripts run offline and diffs show what changed upstream.
+
+The places view's rulers carry their own `q` (their first and last names can be different items). Only when a ruler first and last holds land is checked; the dates in between (a province changing hands) are the places view's own estimates, and differences reviewed and kept go in `GEO_ACCEPT`.
 
 Wikidata is a guide, not an authority: its items often cover a different span than ours (it dates "United Kingdom" from 1922 and keeps 1801–1922 as a separate item, and gives many states their medieval founding date). Expect `check.mjs` to report differences that are deliberate; accept those in `config.mjs`.
 

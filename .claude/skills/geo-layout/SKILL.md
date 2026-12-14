@@ -130,6 +130,9 @@ There is no `--write`: edit `geo/data.js` by hand.
 1. `node build.mjs`: 0 errors and 0 breaks (else `node geo/lanes.mjs <region> --apply`). `node geo/score.mjs`: the
    score you expected, and no new big stacks.
 2. `node build.mjs`: `places view: ... 0 errors`, writes `geo.html`.
+   If you added a ruler or changed when one first or last holds land, give it a `q` (its Wikidata item, from
+   `node wikidata/find.mjs "name"`), run `node wikidata/fetch.mjs geo` and `node wikidata/geocheck.mjs`, and look at
+   any difference it lists: fix the row, or add the ruler to `GEO_ACCEPT` in `wikidata/config.mjs` if ours is right.
 3. Open `http://localhost:8137/geo.html?debug` and look: one label per ruler you meant to join, lanes in readable
    order, labels still fitting. If the pane lost its tab, `preview_start` with name `timeline` again.
 4. Commit locally with the score before and after and what moved (e.g. "score 305 → 215: Serbia above Montenegro

@@ -45,3 +45,35 @@ export const ACCEPT = {
   // Wikidata succession links we don't draw.
   hre: ['links'], mughal: ['links'], frca: ['links'], grancol: ['links'],
 };
+
+// geocheck.mjs stays quiet about these differences: places-view holder id -> ['start' | 'end'].
+export const GEO_ACCEPT = {
+  // Reviewed 2026-12-14. Nearly all are by design: a ruler starts in the places view when it took the land a row shows
+  // and ends when that land passed to another ruler, while Wikidata dates the polity (Bavaria ends in 1871 when it
+  // joins the German Empire, not in 1918; Venice starts in 1204 with its Greek lands). Others are Wikidata items that
+  // cover more than our ruler (Spain, Hungary, Switzerland) or dates we chose among defensible ones (a capital's fall
+  // vs the peace). New differences after this list are worth a look.
+  abb: ['end'], adal: ['end'], aq: ['start'], ara: ['end'], ash: ['start', 'end'], ayy: ['end'], azt: ['start', 'end'],
+  ba: ['start'], bad: ['end'], bah: ['end'], bas: ['start'], bav: ['end'], bd: ['start'], berg: ['start'],
+  bg: ['start'], bh: ['start'], boh: ['end'], bos0: ['end'], brk: ['end'], bsac: ['start', 'end'], bt: ['start'],
+  bug: ['start', 'end'], buk: ['end'], bur: ['start', 'end'], cas: ['end'], cfs: ['end'], ch: ['start'], cha: ['end'],
+  cl: ['start'], co: ['start'], cr: ['start'], cs: ['end'], cu: ['start'], dj: ['start'], dr: ['start'],
+  dzu: ['start', 'end'], ee: ['start'], egy: ['end'], eic: ['start', 'end'], epi: ['start'], epl: ['start', 'end'],
+  er: ['start'], es: ['start'], fca: ['end'], fi: ['start'], fj: ['end'], frn: ['end'], fry: ['end'], gaz: ['start'],
+  geo0: ['end'], gh: ['start', 'end'], gor: ['end'], gr: ['start'], gt: ['start'], hab: ['end'], ham: ['start'],
+  han: ['end'], hau: ['end'], hbc: ['end'], hej: ['end'], het: ['start', 'end'], hn: ['start'], hou: ['start'],
+  hth: ['start', 'end'], hu: ['start'], hun: ['end'], ie0: ['start'], ifat: ['start'], ilk: ['end'],
+  inc: ['start', 'end'], ion: ['start', 'end'], isis: ['start'], it: ['start'], jaf: ['end'], jal: ['end'],
+  jol: ['start'], jos: ['start'], kal: ['start', 'end'], kgo: ['start', 'end'], kh: ['start', 'end'], kn: ['start'],
+  kqk: ['end'], la: ['start'], lat: ['end'], leo: ['end'], lr: ['start'], lt: ['start'], lu: ['start'], malie: ['end'],
+  malifed: ['start', 'end'], mil: ['end'], mn: ['start'], mon: ['end'], mrv: ['end'],
+  mug: ['start'], mut: ['start', 'end'], mxe: ['start'], nav: ['end'], ncy: ['start'], ng: ['start'], nl: ['start'],
+  nov: ['start'], ntc: ['start'], ofs: ['start', 'end'], ott: ['end'], oyo: ['start', 'end'], par: ['start', 'end'],
+  ph1: ['start'], pl: ['start'], ptl: ['start'], qa: ['start'], qng: ['start'], qq: ['start', 'end'], roc: ['start'],
+  sadr: ['start'], sax: ['end'], sco: ['end'], sdf: ['start'], sha: ['start'], shb: ['start'], sia: ['start'],
+  sic0: ['end'], sic: ['start', 'end'], sik: ['start'], sl: ['start'], srb0: ['end'], srb: ['start'], srv: ['end'],
+  ss: ['start'], sur: ['start', 'end'], svn: ['start'], tah: ['end'], tal: ['start'], tib: ['end'], tlem: ['end'],
+  tng: ['start'], tr: ['start'], trn: ['start'], tun: ['end'], tx: ['end'], tz: ['start'], uar: ['end'], uy: ['start'],
+  ve: ['start'], ven: ['start', 'end'], vfr: ['end'], vij: ['start', 'end'], voc: ['start', 'end'], wls: ['end'],
+  wue: ['end'], zar: ['end'], znz: ['start'], zunr: ['start', 'end'],
+};
