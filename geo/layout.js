@@ -3,8 +3,9 @@
 // time into columns, joins touching pieces into blocks and components, and scores how badly rulers are broken up at each moment.
 // open: a Set of place ids to show expanded (or 'all'); every other expandable place is shown in one row.
 function geoLayout(GEO, NOW, open = new Set()) {
-  const T0 = GEO.startYear, EPS = 1e-6;
-  const D = s => { if (!s) return null; const [y, m = 1, d = 1] = String(s).split('-').map(Number); return y + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
+  // dates as in the states view: '-753-04-21' is 21 April 753 BC, and 1 BC sits at 0 on the number line (there is no year 0)
+  const T0 = GEO.startYear < 0 ? GEO.startYear + 1 : GEO.startYear, EPS = 1e-6;
+  const D = s => { if (!s) return null; s = String(s); const bc = s[0] === '-', [y, m = 1, d = 1] = (bc ? s.slice(1) : s).split('-').map(Number); return (bc ? 1 - y : y) + ((m - 1) * 30.44 + (d - 1)) / 365.25; };
 
   // ---------- model ----------
   // H: holder id -> holder, with nm = [[t, name, short, tiny]], vr = [[a, b, overlord]]. P: places, each with seg = [{a, b, hs: [[id, w]], note, s}].

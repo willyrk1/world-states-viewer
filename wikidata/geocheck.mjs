@@ -22,7 +22,7 @@ if (!existsSync(file)) { console.error('No wikidata/cache/geo.json yet: run  nod
 const wd = Object.fromEntries(JSON.parse(readFileSync(file, 'utf8')).map(c => [c.q, c]));
 const all = process.argv.includes('--all');
 const GEO = loadGeo();
-const START = String(GEO.startYear);
+const START = String(Math.min(...GEO.regions.map(r => r.start))); // the earliest region start; BC dates are not compared well here
 
 // Each holder's span: the first date it holds a lane and the last date it stops (null: still holds one).
 const span = {};

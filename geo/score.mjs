@@ -29,7 +29,7 @@ if (!REG) throw new Error('--region: unknown region; one of ' + GEO.regions.map(
 const ORIG = REG.places;
 
 // a candidate: row order (indices into ORIG) and, per split segment 'row:k', the order of its lanes
-const build = c => ({ ...GEO, places: c.order.map(i => ({ ...ORIG[i], t: ORIG[i].t.map((e, k) => c.lanes[`${i}:${k}`] ? [e[0], c.lanes[`${i}:${k}`], e[2]] : e) })) });
+const build = c => ({ ...GEO, startYear: REG.start, places: c.order.map(i => ({ ...ORIG[i], t: ORIG[i].t.map((e, k) => c.lanes[`${i}:${k}`] ? [e[0], c.lanes[`${i}:${k}`], e[2]] : e) })) });
 const OPEN = arg('--open') === 'all' ? 'all' : new Set(arg('--open')?.split(',') || []);
 const run = c => geoLayout(build(c), NOW, OPEN);
 // --order id,id,...: score another row order (ids not listed keep their place after the listed ones)

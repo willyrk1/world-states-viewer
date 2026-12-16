@@ -132,7 +132,7 @@ const lctx = vm.createContext({});
 for (const f of [...gfiles, 'geo/layout.js']) vm.runInContext(read(f), lctx, { filename: f });
 const gwarn = [];
 for (const r of vm.runInContext('GEO', lctx).regions) for (const open of [new Set(), 'all']) {
-  const L = vm.runInContext('geoLayout', lctx)({ ...vm.runInContext('GEO', lctx), places: r.places }, new Date().getFullYear(), open);
+  const L = vm.runInContext('geoLayout', lctx)({ ...vm.runInContext('GEO', lctx), startYear: r.start, places: r.places }, new Date().getFullYear(), open);
   for (const b of L.BREAKS) gwarn.push(`${r.id}/${b.p.id}: ${b.h.id} jumps to a lane that doesn't touch its last one at ${Math.floor(b.t)} (${open === 'all' ? 'detailed' : 'brief'} view); reorder the lanes`);
 }
 for (const w of gwarn) console.warn('warning (geo):', w);

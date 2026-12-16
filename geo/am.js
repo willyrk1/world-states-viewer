@@ -1,6 +1,12 @@
 // Places view: the Americas (format in geo/data.js). Lighter than Europe: the main rulers and the big changes. Before
 // independence, land that no state controlled is shown as held by indigenous nations; shares are rough.
-geoRegion('am', 'Americas', {
+geoRegion('am', 'Americas', -500, {
+  // AD 1–1200: rulers before the high middle ages
+  ttc: { name: 'Teotihuacan', short: 'Teotihuacan', hue: 20, s: 45, st: 'teotihuacan', note: 'The great city of the Valley of Mexico, whose influence reached the Maya; it burned about 550.' },
+  tlt: { name: 'Toltec Empire', short: 'Toltecs', hue: 10, s: 40, st: 'toltec', note: 'The Toltecs of Tula, in central Mexico (about 950–1150).' },
+  mch: { name: 'Moche', short: 'Moche', hue: 30, s: 40, st: 'moche', note: 'The kingdoms of Peru’s north coast (about 100–700).' },
+  wri: { name: 'Wari Empire', short: 'Wari', hue: 350, s: 35, st: 'wari', note: 'An Andean empire from Ayacucho (about 600–1000).' },
+  tiw: { name: 'Tiwanaku', short: 'Tiwanaku', hue: 270, s: 35, st: 'tiwanaku', note: 'The city and state by Lake Titicaca (about 550–1000).' },
   idg: { many: 1, name: 'Indigenous nations', short: 'Indigenous', hue: 30, s: 15, note: 'Indigenous nations, chiefdoms and peoples outside any empire or colonial state.' },
   may: { name: 'Maya kingdoms', short: 'Maya', hue: 160, s: 30, st: 'mayapan', note: 'The League of Mayapan in Yucatán (1220–1441), then rival city-states; the K’iche’ and Kaqchikel kingdoms in the Guatemalan highlands; the Itza at Petén held out until 1697.' },
   azt: { name: 'Aztec Empire', q: 'Q2608489', short: 'Aztecs', hue: 20, s: 55, st: 'aztec', note: 'The Triple Alliance of Tenochtitlan, Texcoco and Tlacopan (1428); Cortés and his Tlaxcalan allies destroyed it in 1519–21.' },
@@ -89,7 +95,11 @@ geoRegion('am', 'Americas', {
     ['1867-10-18', 'us', 'Alaska was bought from Russia; Hawaii was annexed in 1898, and both became states in 1959.'],
   ] },
   { id: 'mexico', name: 'Mexico', t: [
-    [null, [['idg', .93], ['may', .07]], 'Toltec Tula had fallen; the League of Mayapan ruled Yucatán (1220–1441).'],
+    [null, [['idg', .93], ['may', .07]], 'Monte Albán, the Zapotec capital in Oaxaca, from about 500 BC; the Olmec centres on the Gulf coast had faded by 400 BC. Many peoples; the Maya in Yucatán and Chiapas.'],
+    ['100', [['ttc', .05], ['idg', .88], ['may', .07]], 'Teotihuacan dominated central Mexico; Monte Albán ruled the Zapotecs.'],
+    ['550', [['idg', .93], ['may', .07]], 'Teotihuacan burned.'],
+    ['950', [['tlt', .05], ['idg', .88], ['may', .07]], 'The Toltecs ruled from Tula.'],
+    ['1150', [['idg', .93], ['may', .07]], 'Tula fell. Toltec Tula had fallen; the League of Mayapan ruled Yucatán (1220–1441).'],
     ['1300', [['tar', .05], ['idg', .88], ['may', .07]], 'The Tarascan State rose in Michoacán.'],
     ['1428', [['tar', .05], ['azt', .15], ['idg', .73], ['may', .07]], 'The Triple Alliance of Tenochtitlan, Texcoco and Tlacopan.'],
     ['1521-08-13', [['tar', .05], ['es', .3], ['idg', .58], ['may', .07]], 'Cortés took Tenochtitlan.'],
@@ -115,7 +125,9 @@ geoRegion('am', 'Americas', {
     ['1981-09-21', 'bz', 'Independent from Britain.'],
   ] },
   { id: 'honduras', name: 'Honduras', t: [
-    [null, 'idg', 'Maya Copán had long been abandoned; Lenca chiefdoms in the west.'],
+    [null, 'idg', 'Lenca and other peoples.'],
+    ['426', [['may', .1], ['idg', .9]], 'Yax K’uk’ Mo’ founded Copán’s Maya dynasty.'],
+    ['822', 'idg', 'Copán’s last king; the city was abandoned. Maya Copán had long been abandoned; Lenca chiefdoms in the west.'],
     ['1524', [['es', .8], ['idg', .2]], 'The Spanish conquest; the Lenca leader Lempira fought on until 1537. La Mosquitia, in the east, stayed outside Spanish rule.'],
     ['1655', [['es', .8], ['msq', .2]], 'The Miskito Kingdom, under British protection.'],
     ['1822-01-05', [['mx', .8], ['msq', .2]], 'Central America joined Iturbide’s Mexican Empire.'],
@@ -198,7 +210,8 @@ geoRegion('am', 'Americas', {
     ['1830-01-13', 've', 'Broke away from Gran Colombia under José Antonio Páez.'],
   ] },
   { id: 'colombia', name: 'Colombia', t: [
-    [null, [['mui', .05], ['idg', .95]], 'The Muisca in the highlands round Bogotá; the Tairona in the Sierra Nevada.'],
+    [null, 'idg', 'Many peoples.'],
+    ['800', [['mui', .05], ['idg', .95]], 'The Muisca chiefdoms grew up round Bogotá and Tunja. The Muisca in the highlands round Bogotá; the Tairona in the Sierra Nevada.'],
     ['1525-07-29', [['mui', .05], ['es', .05], ['idg', .9]], 'Bastidas founded Santa Marta; Cartagena followed in 1533.'],
     ['1538-08-06', [['es', .5], ['idg', .5]], 'Jiménez de Quesada founded Bogotá; the Amazon and the Pacific forests stayed outside Spanish rule.'],
     ['1819-12-17', 'gco', 'Bolívar won at Boyacá.'],
@@ -212,7 +225,12 @@ geoRegion('am', 'Americas', {
     ['1830-05-13', 'ec', 'Broke away from Gran Colombia.'],
   ] },
   { id: 'peru', name: 'Peru', t: [
-    [null, [['chm', .2], ['idg', .8]], 'Chimú on the north coast; the Incas were one of many Andean kingdoms.'],
+    [null, 'idg', 'Andean peoples; the Nazca on the south coast.'],
+    ['100', [['mch', .1], ['idg', .9]], 'The Moche rose on the north coast.'],
+    ['600', [['mch', .1], ['wri', .4], ['idg', .5]], 'The Wari Empire spread from Ayacucho.'],
+    ['700', [['wri', .4], ['idg', .6]], 'The Moche faded.'],
+    ['900', [['chm', .2], ['wri', .4], ['idg', .4]], 'Chimú grew up round Chan Chan.'],
+    ['1000', [['chm', .2], ['idg', .8]], 'The Wari Empire fell apart. Chimú on the north coast; the Incas were one of many Andean kingdoms.'],
     ['1438', [['chm', .2], ['inc', .3], ['idg', .5]], 'Pachacuti beat the Chanka.'],
     ['1470', [['inc', .7], ['idg', .3]], 'The Incas took Chimor.'],
     ['1533-11-15', [['es', .6], ['idg', .4]], 'Pizarro took Cusco; the Neo-Inca state held out in Vilcabamba until 1572, and the Amazon stayed outside Spanish rule.'],
@@ -222,7 +240,9 @@ geoRegion('am', 'Americas', {
     ['1839-08-25', 'pe', 'The confederation dissolved after Chile won at Yungay.'],
   ] },
   { id: 'bolivia', name: 'Bolivia', t: [
-    [null, 'idg', 'Aymara kingdoms round Lake Titicaca.'],
+    [null, 'idg', 'Andean peoples.'],
+    ['550', [['tiw', .15], ['idg', .85]], 'Tiwanaku ruled the Titicaca basin.'],
+    ['1000', 'idg', 'Tiwanaku faded. Aymara kingdoms round Lake Titicaca.'],
     ['1470', [['inc', .4], ['idg', .6]], 'The Inca conquered the Collao around Lake Titicaca.'],
     ['1533-11-15', [['es', .5], ['idg', .5]], 'Pizarro took Cusco; Upper Peru, with Potosí’s silver from 1545.'],
     ['1825-08-06', 'bo', 'The Chuquisaca assembly declared independence.'],

@@ -4,12 +4,16 @@
 {
 // ---------- helpers ----------
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const fmtD = s => { if (!s) return ''; const p = String(s).split('-').map(Number); return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${p[0]}` : p.length === 2 ? `${MON[p[1] - 1]} ${p[0]}` : String(p[0]); };
+// Years: dates are written as in the states view ('-753-04-21' is 21 April 753 BC); on the number line 1 BC is 0, 2 BC is -1.
+const hy = y => y < 0 ? `${-y} BC` : y < 100 ? 'AD ' + y : String(y); // a historian's year as text: 753 BC, AD 9, 476
+const yl = t => { const y = Math.floor(t + 1e-6); return hy(y <= 0 ? y - 1 : y); }; // a number-line year as text
+const parseD = s => { s = String(s); const bc = s[0] === '-', p = (bc ? s.slice(1) : s).split('-').map(Number); if (bc) p[0] = -p[0]; return p; };
+const fmtD = s => { if (!s) return ''; const p = parseD(s); return p.length === 3 ? `${p[2]} ${MON[p[1] - 1]} ${hy(p[0])}` : p.length === 2 ? `${MON[p[1] - 1]} ${hy(p[0])}` : hy(p[0]); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FONT = 'Overpass, system-ui, sans-serif';
 const now = new Date();
 const NOW = now.getFullYear() + (now.getMonth() * 30.44 + now.getDate() - 1) / 365.25;
-const T0 = GEO.startYear, AX = 30, EPS = 1e-6;
+let T0, AX = 30, EPS = 1e-6;
 const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 let pal;
 function theme() {
@@ -28,7 +32,10 @@ function theme() {
 // one row each, by one switch in the header. ?brief in the URL opens the brief view; switching re-runs the layout.
 // One region at a time (?r=af; Europe by default): its rows are laid out, but search covers every region.
 const Q = new URLSearchParams(location.search);
-const REG = GEO.regions.find(r => r.id === Q.get('r')) || GEO.regions[0], RV = { ...GEO, places: REG.places };
+// Each region starts with its earliest state (REG.start, a historian's year: -3100 is 3100 BC).
+const REG = GEO.regions.find(r => r.id === Q.get('r')) || GEO.regions[0], RV = { ...GEO, startYear: REG.start, places: REG.places };
+const astro = y => y < 0 ? y + 1 : y;
+T0 = astro(REG.start);
 let OPEN = Q.has('brief') ? new Set() : 'all';
 let L, H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS;
 function relayout() { L = geoLayout(RV, NOW, OPEN); ({ H, P, PH, pick, nameAt, ofAt, stAt, segAt, COLS, BLK, COMPS } = L); }
@@ -77,7 +84,7 @@ function hatchOf(o) {
   g.beginPath(); g.moveTo(-2, 10); g.lineTo(10, -2); g.moveTo(6, 10); g.lineTo(10, 6); g.moveTo(-2, 2); g.lineTo(2, -2); g.stroke();
   return hatch[o] = ctx.createPattern(c, 'repeat');
 }
-function tickStep() { const want = 90 / v.ppy; for (const s of [1, 2, 5, 10, 20, 25, 50, 100]) if (s >= want) return s; return 100; }
+function tickStep() { const want = 90 / v.ppy; for (const s of [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000]) if (s >= want) return s; return 1000; }
 const dimmed = b => sel?.type === 'h' && b.h.id !== sel.id;
 // One line around the area a set of rectangles covers (a ruler's lanes in a row, {a, b, y0, y1} in years and rows):
 // every rectangle edge less the parts another rectangle shares, stroked inside the area only.
@@ -208,11 +215,13 @@ function draw() {
   ctx.strokeStyle = pal.grid; ctx.beginPath(); ctx.moveTo(0, AX - .5); ctx.lineTo(W, AX - .5); ctx.stroke();
   const st = tickStep();
   ctx.font = `600 12px ${FONT}`; ctx.fillStyle = pal.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let y = Math.ceil(t0 / st) * st; y <= t1; y += st) {
-    const x = xOf(y); if (x < LW + 14) continue;
-    ctx.fillText(String(y), x, AX / 2 + 1);
+  for (let y = Math.ceil((t0 - 1) / st) * st; y <= t1; y += st) { // ticks at round historians' years (100 BC, not 99 BC)
+    if (y === 0) continue;
+    const x = xOf(astro(y)); if (x < LW + 14) continue;
+    ctx.fillText(hy(y), x, AX / 2 + 1);
     ctx.fillRect(x - .5, AX - 6, 1, 6);
   }
+  updNav();
   if (DEBUG) { ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#c0392b'; ctx.fillText(`score ${L.score} · ${L.splits} split-off stacks`, 8, AX / 2 + 1); }
 }
 
@@ -263,7 +272,7 @@ function runOf(p, g, id, y0, y1) {
   return { a: p.seg[ka].a, b: p.seg[kb].b, s: p.seg[ka].s, e: p.seg[kb].e, parts };
 }
 const pct = w => `${Math.round(w * 100)}%`;
-const span = g => `${g.s ? fmtD(g.s) : T0} – ${g.e ? fmtD(g.e) : 'today'}`;
+const span = g => `${g.s ? fmtD(g.s) : yl(T0)} – ${g.e ? fmtD(g.e) : 'today'}`;
 const label = (h, t) => { const o = ofAt(h, t); return esc(nameAt(h, t)) + (o ? ` <span class="note">(under ${esc(nameAt(H[o], t))})</span>` : ''); };
 // every name (and overlord) a ruler had during a period, in order: 'Holy Roman Empire states → Confederation of the Rhine → ...'
 const labelSpan = (h, g) => {
@@ -296,8 +305,8 @@ ${ex(`background:repeating-linear-gradient(135deg,${s.fill} 0 4px,${o.strong} 4p
 ${ex(`background:linear-gradient(90deg,${H.hab.fill} 0 48%,${pal.muted} 48% 52%,${H.hab.fill} 52%)`, 'Dashed line: same state, new name or status')}
 </div>
 <p class="note">Rows with more than one ruler are drawn taller, so their lanes are easier to read${P.some(p => p.dx) ? `; ${P.filter(p => p.dx).map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1')} also show their smaller states as lanes of their own` : ''}. <b>Collapse rows</b> shows every country as one row.</p>
-<p class="note">Click a block for that ruler’s time in that country, and a country’s name for its whole history. Drag to pan; Ctrl + scroll or + and − zoom the years.</p>
-<p class="note">${P.length} countries in this region since ${T0}; pick another region at the top, or search them all. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
+<p class="note">Click a block for that ruler’s time in that country, and a country’s name for its whole history. Drag to pan; the years navigator at the top picks the years shown (drag its ends or slide it), and Ctrl + scroll or + and − zoom them.</p>
+<p class="note">${P.length} countries in this region since ${yl(T0)}; pick another region at the top, or search them all. Shares are rough estimates of today’s area, and wartime occupations are shown as the occupier.</p>`;
 }
 function showPlace(p, at) {
   const cur = at ? segAt(p, at) : null;
@@ -368,7 +377,7 @@ function reveal(i, t) {
 // Countries, rulers (by any of their names) and the events in each country's notes, as in the states view's search.
 const q = document.getElementById('q'), res = document.getElementById('res');
 let hits = [], hi = 0;
-const yr = d => { if (!d) return T0; const [y, m = 1, dd = 1] = String(d).split('-').map(Number); return y + (m - 1) / 12 + (dd - 1) / 365.25; };
+const yr = (d, t0 = T0) => { if (!d) return t0; const [y, m = 1, dd = 1] = parseD(d); return astro(y) + (m - 1) / 12 + (dd - 1) / 365.25; };
 const IDX = (() => {
   const out = [], held = {};
   // rows of other regions are found by id and open that region's page (see go())
@@ -376,14 +385,14 @@ const IDX = (() => {
     const far = R !== REG ? { r: R.id, pid: p.id } : {}, rk = R !== REG ? ` · ${R.title}` : '';
     out.push({ type: 'p', i, ...far, t: null, txt: p.name.toLowerCase(), lbl: p.name, k: 'Country' + rk });
     p.t.forEach(([d, hs, note], k) => {
-      const a = Math.max(yr(d), T0), b = k + 1 < p.t.length ? yr(p.t[k + 1][0]) : NOW;
+      const R0 = astro(R.start), a = Math.max(yr(d, R0), R0), b = k + 1 < p.t.length ? yr(p.t[k + 1][0]) : NOW;
       for (const id of typeof hs === 'string' ? [hs] : hs.map(x => x[0])) {
         // shown at the first place it ruled, in this region if it ruled here
         const r = held[id] ??= { a, b, at: null }, c = { i, a, here: R === REG, ...far };
         r.a = Math.min(r.a, a); r.b = Math.max(r.b, b);
         if (!r.at || (c.here && !r.at.here) || (c.here === r.at.here && a < r.at.a)) r.at = c;
       }
-      if (note) out.push({ type: 'e', i, ...far, t: Math.min(a + .01, NOW), txt: note.toLowerCase(), note, lbl: note, k: `${p.name} · ${d ? String(d).slice(0, 4) : T0}${rk}` });
+      if (note) out.push({ type: 'e', i, ...far, t: Math.min(a + .01, NOW), txt: note.toLowerCase(), note, lbl: note, k: `${p.name} · ${d ? hy(parseD(d)[0]) : yl(R0)}${rk}` });
     });
   });
   for (const [id, r] of Object.entries(held)) {
@@ -441,6 +450,7 @@ stage.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
 });
 stage.addEventListener('pointermove', e => {
+  if (!drag && e.target !== cv) { if (hov) { hov = null; req(); } tip.style.display = 'none'; return; } // over the navigator
   const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -486,8 +496,6 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { v.x0 += 60 / v.ppy; clamp(); req(); }
   else if (e.key === 'Escape') select(null);
 });
-document.getElementById('zx+').onclick = () => zoomX(1.5);
-document.getElementById('zx-').onclick = () => zoomX(1 / 1.5);
 document.getElementById('zy+').onclick = () => zoomY(1.2);
 document.getElementById('zy-').onclick = () => zoomY(1 / 1.2);
 document.getElementById('fit').onclick = fitAll;
@@ -498,6 +506,118 @@ function foldHeader(min) { hdr.classList.toggle('min', min); htog.textContent = 
 htog.onclick = () => foldHeader(!hdr.classList.contains('min'));
 new ResizeObserver(resize).observe(stage);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { theme(); select(sel); });
+
+// ---------- years navigator ----------
+// As in the states view (app.js): a line for all the years with the span on screen highlighted. Drag either end of the
+// highlight to change the first or last year shown, drag the highlight to slide both, click the line to centre there.
+// It starts docked in the header; undocked it floats over the chart, moved by its top bar and resized by its corner.
+// Docked or not, and where it floats, are remembered with the states view's (localStorage wst-nav).
+const nav = document.getElementById('nav'), nbar = nav.querySelector('.bar'), ntrk = nav.querySelector('.trk'), nhl = nav.querySelector('.hl'), nrz = nav.querySelector('.rz');
+const nhd = [...nav.querySelectorAll('.hd')], nlbl = document.getElementById('navlbl'), navdk = document.getElementById('navdk'), navdock = document.getElementById('navdock');
+const NA = T0 - 2, NB = NOW + 2;           // the same limits clamp() puts on the view
+const nSpan = () => chartW() / v.ppy, nMin = () => chartW() / 400;
+let nst = { docked: true, fx: 0, fy: 1, w: null };
+try { Object.assign(nst, JSON.parse(localStorage.getItem('wst-nav')) || {}); } catch {}
+const nSave = () => { try { localStorage.setItem('wst-nav', JSON.stringify(nst)); } catch {} };
+const fmtY = (t, sp) => {
+  t = Math.min(NOW, Math.max(T0, t));
+  if (sp >= 8) return yl(Math.min(now.getFullYear(), Math.round(t)));
+  const y = Math.floor(t), m = Math.min(11, Math.floor((t - y) * 12));
+  return `${MON[m]} ${yl(y)}`;
+};
+function updNav() {
+  const w = ntrk.clientWidth; if (!w) return;
+  const a = v.x0, s = nSpan(), k = w / (NB - NA);
+  nhl.style.left = (a - NA) * k + 'px'; nhl.style.width = Math.max(2, s * k) + 'px';
+  nlbl.textContent = `${fmtY(a, s)} – ${fmtY(a + s, s)}`;
+  nhd[0].setAttribute('aria-valuetext', fmtY(a, s)); nhd[1].setAttribute('aria-valuetext', fmtY(a + s, s));
+}
+function navTicks() {
+  const w = ntrk.clientWidth; if (!w) return;
+  ntrk.querySelectorAll('.tk').forEach(n => n.remove());
+  const px = t => (t - NA) / (NB - NA) * w;
+  const gap = REG.start < 0 ? 62 : 46; // BC labels are wider
+  const step = [10, 25, 50, 100, 200, 250, 500, 1000].find(s => s / (NB - NA) * w >= gap) || 1000;
+  let h = '';
+  for (let y = Math.ceil(NA / step) * step; y <= NB; y += step) if (y && astro(y) >= T0 && px(astro(y)) - px(T0) >= gap) h += `<div class="tk" style="left:${px(astro(y))}px">${y < 0 ? -y + ' BC' : y}</div>`;
+  h += `<div class="tk" style="left:${px(T0)}px">${REG.start < 0 ? -REG.start + ' BC' : REG.start < 100 ? REG.start + ' AD' : REG.start}</div>`;
+  ntrk.insertAdjacentHTML('afterbegin', h);
+}
+function layoutNav() {
+  if (nst.docked) { navTicks(); updNav(); return; }
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  nav.style.width = Math.max(180, Math.min(nst.w ?? Math.min(340, sw - 110), sw - 8)) + 'px'; // default leaves room for the phone Details button
+  const fw = Math.max(0, sw - nav.offsetWidth - 8), fh = Math.max(0, sh - AX - nav.offsetHeight - 8);
+  nav.style.left = 4 + nst.fx * fw + 'px'; nav.style.top = AX + 4 + nst.fy * fh + 'px';
+  navTicks(); updNav();
+}
+function setDock(d) {
+  nst.docked = d; nSave();
+  (d ? navdock : stage).appendChild(nav); nav.classList.toggle('dk', d);
+  if (d) nav.style.left = nav.style.top = nav.style.width = '';
+  navdk.textContent = d ? 'Undock' : 'Dock';
+  navdk.title = d ? 'Float the navigator over the chart' : 'Put the navigator back in the header';
+  nbar.title = d ? '' : 'Drag to move';
+  layoutNav();
+}
+// show years a..b (the caller keeps them inside NA..NB and at least nMin() apart)
+function setSpan(a, b) { v.ppy = chartW() / (b - a); clamp(); v.x0 = a; clamp(); req(); }
+const moveA = (d, a, b) => setSpan(Math.max(NA, Math.min(a + d, b - nMin())), b);
+const moveB = (d, a, b) => setSpan(a, Math.min(NB, Math.max(b + d, a + nMin())));
+let nd = null;
+ntrk.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  e.preventDefault();
+  const w = ntrk.clientWidth, r = ntrk.getBoundingClientRect();
+  let kind = e.target.closest('.hd.a') ? 'a' : e.target.closest('.hd.b') ? 'b' : e.target.closest('.hl') ? 'm' : null;
+  if (!kind) { v.x0 = NA + (e.clientX - r.left) / w * (NB - NA) - nSpan() / 2; clamp(); req(); kind = 'm'; }
+  nd = { kind, x: e.clientX, a: v.x0, b: v.x0 + nSpan(), ypp: (NB - NA) / w };
+  nhl.classList.toggle('drag', kind === 'm'); ntrk.setPointerCapture(e.pointerId);
+});
+ntrk.addEventListener('pointermove', e => {
+  if (!nd) return;
+  const d = (e.clientX - nd.x) * nd.ypp;
+  if (nd.kind === 'm') { v.x0 = nd.a + d; clamp(); req(); }
+  else if (nd.kind === 'a') moveA(d, nd.a, nd.b);
+  else moveB(d, nd.a, nd.b);
+});
+const ndEnd = () => { nd = null; nhl.classList.remove('drag'); };
+ntrk.addEventListener('pointerup', ndEnd); ntrk.addEventListener('pointercancel', ndEnd);
+nhd.forEach((h, i) => h.addEventListener('keydown', e => {
+  const dir = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : 0;
+  if (!dir) return;
+  e.preventDefault(); e.stopPropagation();
+  const a = v.x0, b = a + nSpan(), d = dir * Math.max(nMin(), (b - a) * (e.shiftKey ? 0.2 : 0.05));
+  (i ? moveB : moveA)(d, a, b);
+}));
+// moving and resizing the box
+let nm = null;
+nbar.addEventListener('pointerdown', e => {
+  if (e.button > 0 || nst.docked || e.target.closest('button')) return;
+  e.preventDefault(); nm = { kind: 'move', x: e.clientX, y: e.clientY, l: nav.offsetLeft, t: nav.offsetTop }; nbar.setPointerCapture(e.pointerId);
+});
+nrz.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  e.preventDefault(); nm = { kind: 'size', x: e.clientX, w: nav.offsetWidth }; nrz.setPointerCapture(e.pointerId);
+});
+function nmMove(e) {
+  if (!nm) return;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  if (nm.kind === 'move') {
+    const fw = Math.max(1, sw - nav.offsetWidth - 8), fh = Math.max(1, sh - AX - nav.offsetHeight - 8);
+    nst.fx = Math.min(1, Math.max(0, (nm.l + e.clientX - nm.x - 4) / fw));
+    nst.fy = Math.min(1, Math.max(0, (nm.t + e.clientY - nm.y - AX - 4) / fh));
+  } else {
+    // keep the left edge where it is while the width changes
+    const l = nav.offsetLeft; nst.w = Math.max(180, Math.min(sw - l - 4, nm.w + e.clientX - nm.x));
+    nav.style.width = nst.w + 'px'; const fw = sw - nst.w - 8; nst.fx = fw > 0 ? Math.min(1, (l - 4) / fw) : 0;
+  }
+  layoutNav();
+}
+const nmEnd = () => { if (nm) { nm = null; nSave(); } };
+for (const el of [nbar, nrz]) { el.addEventListener('pointermove', nmMove); el.addEventListener('pointerup', nmEnd); el.addEventListener('pointercancel', nmEnd); }
+navdk.onclick = () => setDock(!nst.docked);
+new ResizeObserver(layoutNav).observe(stage); new ResizeObserver(() => { if (nst.docked) layoutNav(); }).observe(navdock);
 
 // ---------- regions ----------
 // Switching region loads the page again with ?r=, keeping ?brief and ?debug; a search hit in another region passes what
@@ -548,10 +668,10 @@ function fromHash() {
 const segHas = (p, id, t) => p.seg.some(g => (t == null || (g.a <= t && t < g.b)) && g.hs.some(x => x[0] === id));
 
 // ---------- boot ----------
-document.getElementById('sub').textContent = `${REG.title}, ${T0} to today: rows are today’s countries, blocks the states that ruled them`;
+document.getElementById('sub').textContent = `${REG.title}, ${yl(T0)} to today: rows are today’s countries, blocks the states that ruled them`;
 document.title = `${REG.title}: who ruled this land? · World States Timeline`;
 if (matchMedia('(max-width:820px)').matches) { panel.classList.add('min'); foldHeader(true); }
-theme(); resize(); fitAll(); syncOpen(); intro(); fromHash();
+theme(); resize(); setDock(nst.docked !== false); fitAll(); syncOpen(); intro(); fromHash();
 addEventListener('hashchange', fromHash); booted = true; queueHash();
 // the names column is measured again in the web font; keep the years on screen as they were (as a link gave them)
 if (document.fonts) document.fonts.ready.then(() => { const a = v.x0, b = tOf(W); resize(); v.ppy = chartW() / (b - a); clamp(); v.x0 = a; clamp(); req(); });

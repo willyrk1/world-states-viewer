@@ -1,6 +1,12 @@
 // Places view: Africa south of the Sahara (format in geo/data.js). Lighter than Europe: before the colonial conquest most
 // rows are shown as "Local peoples" (chiefdoms, small kingdoms and stateless peoples) unless one state held most of the land.
-geoRegion('af', 'Sub-Saharan Africa', {
+geoRegion('af', 'Sub-Saharan Africa', -2500, {
+  // Before AD 1: ancient rulers
+  krm: { name: 'Kingdom of Kerma', short: 'Kerma', hue: 15, s: 40, st: 'kerma', note: 'The first kingdom of Nubia, ruled from Kerma near the Third Cataract; Thutmose I of Egypt conquered it.' },
+  dmt: { name: 'Dʿmt', short: 'Dʿmt', hue: 260, s: 35, st: 'dmt', note: 'A kingdom of the Eritrean and Tigray highlands, with ties to Saba across the Red Sea, centred on Yeha.' },
+  // AD 1–1200: rulers before the high middle ages
+  wgd: { name: 'Ghana Empire', short: 'Ghana', hue: 45, s: 45, st: 'ghanaemp', note: 'Wagadu, the Soninke kingdom of the gold trade, ruled from Koumbi Saleh; it faded after the Almoravids took the capital (1076), and the Sosso overran it about 1180.' },
+  ksh: { name: 'Kingdom of Kush', short: 'Kush', hue: 30, s: 40, st: 'kush', note: 'The Nubian kingdom of Meroë, on the Nile; Aksum destroyed it about 350.' },
   afc: { many: 1, name: 'Local peoples', n: [[null, 'Local chiefdoms and peoples', 'Local peoples']], short: 'Local peoples', hue: 30, s: 10, note: 'No single state held most of the land: chiefdoms, small kingdoms, city-states and stateless peoples.' },
   uni: { many: 1, name: 'Uninhabited', hue: 200, s: 5, note: 'No one lived there before Europeans settled it.' },
   voc: { name: 'Dutch East India Company', q: 'Q159766', short: 'VOC', hue: 30, s: 70, note: 'The Dutch company that ruled the Cape, Ceylon, the East Indies and Formosa in the Dutch Republic’s name; dissolved in 1799.' },
@@ -76,7 +82,7 @@ geoRegion('af', 'Sub-Saharan Africa', {
   rsf: { name: 'Rapid Support Forces', short: 'RSF', hue: 40, s: 40, note: 'The paramilitary that went to war with the army in April 2023, holding Darfur and much of Kordofan (and Khartoum until March 2025).' },
   spla: { name: 'SPLA', n: [[null, 'Sudan People’s Liberation Army', 'SPLA']], short: 'SPLA', hue: 60, s: 45, note: 'John Garang’s rebels in the south, who fought from 1983 to the peace of 2005.' },
   ss: { name: 'South Sudan', q: 'Q958', n: [[null, 'Southern Sudan (autonomous)', 'S. Sudan'], ['2011-07-09', 'South Sudan']], short: 'South Sudan', hue: 210, s: 55, v: [[null, '2011-07-09', 'sd']], st: 'southsudan' },
-  eth: { name: 'Ethiopia', n: [[null, 'Ethiopia (Zagwe)', 'Ethiopia'], ['1270-08-10', 'Ethiopian Empire', 'Ethiopia'], ['1974-09-12', 'Ethiopia (Derg)', 'Ethiopia'], ['1987-09-22', 'People’s Democratic Republic of Ethiopia', 'Ethiopia'], ['1991-05-28', 'Ethiopia']], short: 'Ethiopia', hue: 120, s: 45, st: 'ethiopia', note: 'The Zagwe kings, then from 1270 the Solomonic emperors; Menelik II doubled its size in the 1880s–90s. Haile Selassie was overthrown by the Derg in 1974.' },
+  eth: { name: 'Ethiopia', n: [[null, 'Ethiopia (late Aksum)', 'Ethiopia'], ['1137', 'Ethiopia (Zagwe)', 'Ethiopia'], ['1270-08-10', 'Ethiopian Empire', 'Ethiopia'], ['1974-09-12', 'Ethiopia (Derg)', 'Ethiopia'], ['1987-09-22', 'People’s Democratic Republic of Ethiopia', 'Ethiopia'], ['1991-05-28', 'Ethiopia']], short: 'Ethiopia', hue: 120, s: 45, st: 'ethiopia', note: 'The Zagwe kings, then from 1270 the Solomonic emperors; Menelik II doubled its size in the 1880s–90s. Haile Selassie was overthrown by the Derg in 1974.' },
   ifat: { name: 'Ifat Sultanate', q: 'Q157727', short: 'Ifat', hue: 150, s: 35, st: 'ifat', note: 'The Walashma sultans of the eastern Shewa lowlands, conquered by Ethiopia in 1415.' },
   adal: { name: 'Adal Sultanate', q: 'Q2365048', short: 'Adal', hue: 160, s: 40, st: 'adal', note: 'From Harar; its imam Ahmad Gragn overran most of Ethiopia in 1529–43.' },
   epl: { name: 'EPLF', q: 'Q889543', n: [[null, 'Eritrean People’s Liberation Front', 'EPLF']], short: 'EPLF', hue: 200, s: 40, note: 'The rebels who held most of Eritrea’s countryside from 1988 and took Asmara in 1991.' },
@@ -123,7 +129,10 @@ geoRegion('af', 'Sub-Saharan Africa', {
   sc: { name: 'Seychelles', q: 'Q1042', hue: 210, s: 60, st: 'seychelles' },
 }, [
   { id: 'mauritania', name: 'Mauritania', t: [
-    [null, 'sah', 'Berber and, later, Hassaniya Arab tribes; the Ghana Empire’s capital, Koumbi Saleh, was in the south-east, and Mali held the south for a time.'],
+    [null, 'sah', 'Berber peoples of the Sahara.'],
+    ['750', [['sah', .75], ['wgd', .25]], 'The Ghana Empire held the south-east, with its capital at Koumbi Saleh.'],
+    ['1040', [['alm', .75], ['wgd', .25]], 'Abdallah ibn Yasin founded the Almoravid movement among the Sanhaja.'],
+    ['1147', 'sah', 'The Almoravids fell to the Almohads in Morocco and their desert tribes went their own way. Berber and, later, Hassaniya Arab tribes; the Ghana Empire’s capital, Koumbi Saleh, was in the south-east, and Mali held the south for a time.'],
     ['1905', [['fr', .5], ['sah', .5]], 'France made protectorates over Trarza and Brakna (1902–03) and pushed north; Adrar fell in 1909.'],
     ['1912', 'fr', 'French Mauritania. Under Vichy from 1940 to late 1942.'],
     ['1960-11-28', 'mrt', 'Independent from France.'],
@@ -140,7 +149,8 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1960-08-20', 'sn', 'Senegal left the Mali Federation.'],
   ] },
   { id: 'gambia', name: 'The Gambia', t: [
-    [null, 'senk', 'Mandinka kingdoms along the river, under Mali’s sway in the 1300s–1400s, then Kaabu’s.'],
+    [null, 'afc', 'Local peoples, who raised the Senegambian stone circles.'],
+    ['1200', 'senk', 'Mandinka, Wolof and Serer kingdoms grew up along the river. Mandinka kingdoms along the river, under Mali’s sway in the 1300s–1400s, then Kaabu’s.'],
     ['1894', 'uk', 'Britain had held Bathurst (Banjul) since 1816; it made the riverbanks a protectorate.'],
     ['1965-02-18', 'gm', 'In the Senegambia Confederation with Senegal from 1982 to 1989.'],
   ] },
@@ -224,7 +234,9 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1960-08-05', 'bf', 'Upper Volta became independent from France.'],
   ] },
   { id: 'mali', name: 'Mali', t: [
-    [null, [['afc', .5], ['sah', .5]], 'The Sosso kingdom had overrun the old Ghana Empire in the west; the Sahara north, half of today’s Mali, was Tuareg and Berber land.'],
+    [null, [['afc', .5], ['sah', .5]], 'Mande, Soninke and other peoples; Berbers in the Sahara.'],
+    ['750', [['wgd', .2], ['afc', .3], ['sah', .5]], 'The Ghana Empire held the west.'],
+    ['1180', [['afc', .5], ['sah', .5]], 'The Sosso overran what was left of Ghana. The Sosso kingdom had overrun the old Ghana Empire in the west; the Sahara north, half of today’s Mali, was Tuareg and Berber land.'],
     ['1235', [['malie', .5], ['sah', .5]], 'Sundiata Keita beat the Sosso at Kirina.'],
     ['1325', [['malie', .7], ['sah', .3]], 'Mansa Musa’s Mali took Timbuktu and Gao.'],
     ['1468-01', [['malie', .25], ['son', .45], ['sah', .3]], 'Sunni Ali of Songhai took Timbuktu, and Djenné in 1473.'],
@@ -241,7 +253,8 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['2013-01-30', 'ml', 'French troops retook Timbuktu, Gao and Kidal. Jihadist groups have held much of the countryside since.'],
   ] },
   { id: 'niger', name: 'Niger', t: [
-    [null, [['sah', .7], ['kan', .3]], 'Kanem held Kawar and the east; Tuareg confederations the Aïr and the desert.'],
+    [null, [['sah', .7], ['afc', .3]], 'Berber and Tuareg peoples of the Sahara; Hausa and other peoples in the south.'],
+    ['1085', [['sah', .7], ['kan', .3]], 'The Sayfawa kings of Kanem, Muslim from 1085, took Kawar and the land west of Lake Chad. Kanem held Kawar and the east; Tuareg confederations the Aïr and the desert.'],
     ['1500', [['sah', .4], ['son', .3], ['kan', .3]], 'Askia Muhammad of Songhai held the west and took tribute from the Sultanate of Agadez.'],
     ['1591-03-13', [['sah', .7], ['kan', .3]], 'Songhai fell to Morocco.'],
     ['1900', [['fr', .4], ['sah', .6]], 'France took Zinder (1899) and made the Military Territory of Niger.'],
@@ -251,7 +264,9 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1960-08-03', 'ne', 'Independent from France.'],
   ] },
   { id: 'nigeria', name: 'Nigeria', t: [
-    [null, [['kan', .2], ['hau', .3], ['afc', .501]], 'The Hausa city-states in the north, Kanem’s lands by Lake Chad; Ife in the south-west and the Igbo villages in the south-east.'],
+    [null, 'afc', 'The Nok culture and other peoples.'],
+    ['900', [['kan', .2], ['afc', .8]], 'Kanem ruled the land by Lake Chad.'],
+    ['1000', [['kan', .2], ['hau', .3], ['afc', .501]], 'The Hausa city-states grew up: Daura, Kano, Katsina, Zazzau and Gobir. The Hausa city-states in the north, Kanem’s lands by Lake Chad; Ife in the south-west and the Igbo villages in the south-east.'],
     ['1440', [['kan', .2], ['hau', .3], ['afc', .45], ['bnk', .05]], 'Ewuare the Great made Benin a kingdom of walled cities.'],
     ['1600', [['kan', .2], ['hau', .3], ['oyo', .15], ['afc', .3], ['bnk', .05]], 'Oyo’s cavalry empire spread over the Yoruba lands.'],
     ['1804-02-21', [['kan', .15], ['sok', .45], ['oyo', .15], ['afc', .2], ['bnk', .05]], 'Usman dan Fodio’s jihad took the Hausa states, Nupe and Ilorin.'],
@@ -270,7 +285,8 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1960-01-01', 'cm', 'French Cameroon became independent.'],
   ] },
   { id: 'chad', name: 'Chad', t: [
-    [null, [['kan', .4], ['sah', .6]], 'The Kanem Empire, north-east of Lake Chad, under Dunama Dabbalemi.'],
+    [null, [['afc', .4], ['sah', .6]], 'Peoples of Lake Chad; the Sahara had no state.'],
+    ['700', [['kan', .4], ['sah', .6]], 'The Zaghawa founded Kanem, north-east of Lake Chad. The Kanem Empire, north-east of Lake Chad, under Dunama Dabbalemi.'],
     ['1390', [['afc', .4], ['sah', .6]], 'The Bulala drove Kanem’s kings to Bornu; Wadai (about 1635) and Bagirmi (1522) rose later.'],
     ['1900-04-22', [['fr', .4], ['sah', .6]], 'The French beat Rabih at Kousséri.'],
     ['1913', 'fr', 'France took Wadai (1909), Borkou and Ennedi; Tibesti held out longer.'],
@@ -332,7 +348,11 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['2002-04-04', 'ao', 'Savimbi was killed and UNITA laid down its arms.'],
   ] },
   { id: 'sudan', name: 'Sudan', t: [
-    [null, [['mak', .2], ['afc', .55], ['alo', .25]], 'The Christian Nubian kingdoms, Makuria and Alodia; the Daju and Tunjur of Darfur, and the Beja of the east.'],
+    [null, [['krm', .45], ['afc', .55]], 'The Kingdom of Kerma in Nubia.'],
+    ['-1504', [['aeg', .45], ['afc', .55]], 'Thutmose I conquered Kerma: Nubia became Egypt’s.'],
+    ['-1070', [['ksh', .45], ['afc', .55]], 'Kush became independent of Egypt, ruled from Napata and, later, Meroë. The Kingdom of Kush, from Meroë, held the Nile valley.'],
+    ['350', 'afc', 'Aksum destroyed Meroë; the Noba settled the valley.'],
+    ['540', [['mak', .2], ['afc', .55], ['alo', .25]], 'The Christian Nubian kingdoms took shape: Nobatia (merged into Makuria about 700), Makuria and Alodia; Makuria held off the Arabs in 652. The Christian Nubian kingdoms, Makuria and Alodia; the Daju and Tunjur of Darfur, and the Beja of the east.'],
     ['1365', [['afc', .75], ['alo', .25]], 'Makuria collapsed; Arab tribes moved up the Nile.'],
     ['1504', [['sen', .35], ['afc', .65]], 'The Funj Sultanate of Sennar took Alodia.'],
     ['1603', [['sen', .35], ['afc', .4], ['dar', .25]], 'The Keira Sultanate of Darfur.'],
@@ -355,7 +375,11 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['2011-07-09', 'ss', 'Independent. Civil war from 2013 to 2018.'],
   ] },
   { id: 'eritrea', name: 'Eritrea', t: [
-    [null, [['afc', .6], ['eth', .4]], 'The highlands (Medri Bahri) under Ethiopia; the lowlands Beja and Afar land. The Ottomans held Massawa from 1557.'],
+    [null, 'afc', 'Local peoples.'],
+    ['-980', 'dmt', 'The Kingdom of Dʿmt.'],
+    ['-400', 'afc', 'Dʿmt broke up into smaller kingdoms. Peoples of the highlands and the Red Sea coast.'],
+    ['100', [['afc', .6], ['aks', .4]], 'Aksum ruled the highlands and the port of Adulis.'],
+    ['960', [['afc', .6], ['eth', .4]], 'Aksum’s last kings had moved south; Queen Gudit is said to have sacked Aksum, and the Zagwe took over in 1137. The highlands (Medri Bahri) under Ethiopia; the lowlands Beja and Afar land. The Ottomans held Massawa from 1557.'],
     ['1890-01-01', 'it', 'Italy’s Colony of Eritrea; it had held Massawa since 1885.'],
     ['1941-04-01', 'uk', 'British military administration.'],
     ['1952-09-15', 'eth', 'Federated with Ethiopia, which annexed it in 1962.'],
@@ -363,7 +387,9 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1991-05-24', 'er', 'The EPLF took Asmara; independent after the referendum of 1993.'],
   ] },
   { id: 'ethiopia', name: 'Ethiopia', t: [
-    [null, [['eth', .35], ['afc', .65]], 'The Zagwe kings ruled the northern highlands from Lalibela; Muslim sultanates, the Sidama kingdoms and Somali, Afar and Oromo peoples held the rest.'],
+    [null, 'afc', 'The Kingdom of Dʿmt held Tigray from about 980 to 400 BC. Peoples of the highlands.'],
+    ['100', [['aks', .35], ['afc', .65]], 'The Kingdom of Aksum ruled the northern highlands; King Ezana became Christian about 330.'],
+    ['960', [['eth', .35], ['afc', .65]], 'Aksum’s kings had moved south into Amhara; the Zagwe took over about 1137. The Zagwe kings ruled the northern highlands from Lalibela; Muslim sultanates, the Sidama kingdoms and Somali, Afar and Oromo peoples held the rest.'],
     ['1330', [['eth', .55], ['ifat', .15], ['afc', .3]], 'Amda Seyon (1314–44) conquered the south and made Ifat a tributary.'],
     ['1415', [['eth', .55], ['adal', .15], ['afc', .3]], 'Ifat fell; Adal carried on from Harar.'],
     ['1529-03-09', [['eth', .4], ['adal', .6]], 'Ahmad Gragn beat Emperor Lebna Dengel at Shimbra Kure and overran the highlands.'],
@@ -383,7 +409,8 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1977-06-27', 'dj', 'Independent from France.'],
   ] },
   { id: 'somalia', name: 'Somalia', t: [
-    [null, 'som'],
+    [null, 'afc', 'Local peoples; Egypt’s Land of Punt may have lain on this coast, and Greek and Roman traders called at its ports.'],
+    ['900', 'som', 'Muslim trading towns grew up on the coast (Zeila, Mogadishu).'],
     ['1889', [['som', .8], ['uk', .2]], 'British Somaliland in the north (1884–87) and Italy’s first protectorates on the coast.'],
     ['1908-04-05', [['it', .8], ['uk', .2]], 'Italian Somaliland; the Dervish State held the north’s interior until 1920.'],
     ['1940-08-19', 'it', 'Italy took British Somaliland.'],
@@ -501,7 +528,8 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1750', 'swz', 'The Dlamini kingdom of the Swazi.'],
   ] },
   { id: 'madagascar', name: 'Madagascar', t: [
-    [null, 'afc', 'Malagasy chiefdoms; the Merina kingdom of the highlands from the 1500s.'],
+    [null, 'uni', 'Uninhabited.'],
+    ['500', 'afc', 'Austronesian seafarers from Borneo settled the island, and Bantu peoples from Africa after them. Malagasy chiefdoms; the Merina kingdom of the highlands from the 1500s.'],
     ['1700', [['sak', .3], ['afc', .7]], 'The Sakalava kingdoms of the west.'],
     ['1824', [['mer', .6], ['afc', .4]], 'Radama I’s Merina conquered most of the island.'],
     ['1895-09-30', 'fr', 'France took Antananarivo; a colony from 1896.'],
@@ -511,7 +539,8 @@ geoRegion('af', 'Sub-Saharan Africa', {
     ['1960-06-26', 'mg', 'Independent from France.'],
   ] },
   { id: 'comoros', name: 'Comoros', t: [
-    [null, 'com'],
+    [null, 'uni', 'Uninhabited.'],
+    ['800', 'com', 'Bantu and Austronesian settlers; Swahili towns and their sultans grew up from the 10th century.'],
     ['1886', 'fr', 'French protectorates; a colony from 1912.'],
     ['1975-07-06', 'km', 'Mayotte stayed French.'],
   ] },
