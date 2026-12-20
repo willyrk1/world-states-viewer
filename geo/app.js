@@ -274,10 +274,12 @@ function runOf(p, g, id, y0, y1) {
 const pct = w => `${Math.round(w * 100)}%`;
 const span = g => `${g.s ? fmtD(g.s) : yl(T0)} – ${g.e ? fmtD(g.e) : 'today'}`;
 const label = (h, t) => { const o = ofAt(h, t); return esc(nameAt(h, t)) + (o ? ` <span class="note">(under ${esc(nameAt(H[o], t))})</span>` : ''); };
-// every name (and overlord) a ruler had during a period, in order: 'Holy Roman Empire states → Confederation of the Rhine → ...'
+// every name (and overlord) a ruler had during a period, in order, each change with its year:
+// 'Holy Roman Empire states → 1806 Confederation of the Rhine → ...'
 const labelSpan = (h, g) => {
   const ts = [g.a, ...h.nm.map(x => x[0]), ...h.vr.flatMap(x => [x[0], x[1]])].filter(t => t >= g.a && t < g.b - 1e-6).sort((p, q) => p - q);
-  return ts.map(t => label(h, t)).filter((x, i, a) => i === 0 || x !== a[i - 1]).join(' → ');
+  const steps = ts.map(t => [t, label(h, t)]).filter((x, i, a) => i === 0 || x[1] !== a[i - 1][1]);
+  return `<span>${steps.map(([t, x], i) => i ? `→ <span class="yr">${yl(t)}</span> ${x}` : x).join(' ')}</span>`;
 };
 
 // ---------- panel ----------

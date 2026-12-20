@@ -53,6 +53,7 @@ ol.per{list-style:none;margin:0;padding:0}
 ol.per li{display:grid;gap:3px;padding:7px 4px;border-top:1px solid var(--line);border-radius:4px}
 ol.per li.on{background:var(--soft)}
 ol.per .d{color:var(--muted);font-size:13px;font-weight:600}
+.yr{color:var(--muted);font-size:12px;font-weight:600}
 ol.per p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 .hs{display:flex;flex-wrap:wrap;gap:5px}
 .hs button{min-height:28px;font-size:14px;border-radius:14px;display:flex;align-items:center;gap:6px;padding:2px 10px;text-align:left;line-height:1.25}
@@ -4249,10 +4250,12 @@ function runOf(p, g, id, y0, y1) {
 const pct = w => `${Math.round(w * 100)}%`;
 const span = g => `${g.s ? fmtD(g.s) : yl(T0)} – ${g.e ? fmtD(g.e) : 'today'}`;
 const label = (h, t) => { const o = ofAt(h, t); return esc(nameAt(h, t)) + (o ? ` <span class="note">(under ${esc(nameAt(H[o], t))})</span>` : ''); };
-// every name (and overlord) a ruler had during a period, in order: 'Holy Roman Empire states → Confederation of the Rhine → ...'
+// every name (and overlord) a ruler had during a period, in order, each change with its year:
+// 'Holy Roman Empire states → 1806 Confederation of the Rhine → ...'
 const labelSpan = (h, g) => {
   const ts = [g.a, ...h.nm.map(x => x[0]), ...h.vr.flatMap(x => [x[0], x[1]])].filter(t => t >= g.a && t < g.b - 1e-6).sort((p, q) => p - q);
-  return ts.map(t => label(h, t)).filter((x, i, a) => i === 0 || x !== a[i - 1]).join(' → ');
+  const steps = ts.map(t => [t, label(h, t)]).filter((x, i, a) => i === 0 || x[1] !== a[i - 1][1]);
+  return `<span>${steps.map(([t, x], i) => i ? `→ <span class="yr">${yl(t)}</span> ${x}` : x).join(' ')}</span>`;
 };
 
 // ---------- panel ----------
